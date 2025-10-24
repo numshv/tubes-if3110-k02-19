@@ -3,10 +3,18 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    # TODO
+    container_name: wbdpedia-php-k19
+    ports:
+      - 8000:80
+    volumes:
+      - ./php/src/:/var/www/html/
+      - ./php/php.ini:/usr/local/etc/php/php.ini
+    depends_on:
+      - db
+
   db:
     image: postgres:latest
-    container_name: wbdpedia-k19
+    container_name: wbdpedia-db-k19
     restart: always
     environment:
       POSTGRES_DB: wbdpedia
