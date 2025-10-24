@@ -6,3 +6,5 @@ Pastikan Anda sudah memiliki Docker pada perangkat Anda
 ```sh
 docker-compose up -d --build
 ```
+
+Akses website di `localhost:8000`
