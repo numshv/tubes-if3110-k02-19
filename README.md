@@ -1,2 +1,8 @@
-This is the README file for the project.
-Follow the instructions on the specifications provided.
+# Milestone 1 Tugas Besar IF3110 Pengembangan Aplikasi Web
+> Kelompok 19 K2
+
+## Getting Started
+Pastikan Anda sudah memiliki Docker pada perangkat Anda
+```sh
+docker-compose up -d --build
+```
