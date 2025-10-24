@@ -3,6 +3,29 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    # TODO
+    container_name: wbdpedia-php-k19
+    ports:
+      - 8000:80
+    volumes:
+      - ./php/src/:/var/www/html/
+      - ./php/php.ini:/usr/local/etc/php/php.ini
+    depends_on:
+      - db
+
   db:
-# TODO
+    image: postgres:latest
+    container_name: wbdpedia-db-k19
+    restart: always
+    environment:
+      POSTGRES_DB: wbdpedia
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+
+volumes:
+  postgres_data:
+
