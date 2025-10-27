@@ -35,7 +35,7 @@ body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: bold;
   font-size: 36px;
-  letter-spacing: 5%;
+  letter-spacing: 0.05em;
   color: #42B549;
   margin: 0;
 }
@@ -135,17 +135,32 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   width: 100%;
 }
 
 .register-buyer {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, auto);
   gap: 16px;
-  width: 40%;
+  width: 80%;
   align-items: stretch;
   box-sizing: border-box;
   margin-bottom: 20px;
+}
+
+.buyer-input {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  width: 100%;
+}
+
+.buyer-alamat {
+  grid-column: 2;
+  grid-row: 1 / span 2;
 }
 
 .register-buyer p {
@@ -177,6 +192,24 @@ body {
   color: #40444E;
 }
 
+.register-buyer textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 5px;
+  border: 1px solid #AAB4C8;
+  box-sizing: border-box;
+  font-family: 'Nunito Sans', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  color: #40444E;
+  resize: vertical;
+}
+
+#register-buyer-alamat {
+  height: 105px;
+  vertical-align: top;
+}
+
 .register-buyer input:focus {
   outline: none;
   border: 1px solid #40444E;
@@ -191,6 +224,7 @@ body {
 
 .password {
   position: relative;
+  width: 100%;
 }
 
 .password img {
@@ -252,7 +286,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  width: 50%;
+  width: 45%;
   align-items: stretch;
   box-sizing: border-box;
 }

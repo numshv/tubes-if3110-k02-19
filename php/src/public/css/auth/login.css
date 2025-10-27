@@ -44,7 +44,7 @@ body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: bold;
   font-size: 40px;
-  letter-spacing: 5%;
+  letter-spacing: 0.05em;
   color: #42B549;
   margin: 0;
 }
