@@ -5,7 +5,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Login</title>
+    <title>Login Page</title>
     <link rel="stylesheet" href="../public/css/auth/login.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,7 @@
             Masuk ke wbdpedia
           </h2>
           <h3>
-            Belum punya akun? <a href="register.php">Daftar</a>
+            Belum punya akun? <a href="register">Daftar</a>
           </h3>
         </div>
         
