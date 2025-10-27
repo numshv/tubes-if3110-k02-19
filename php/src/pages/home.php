@@ -1,5 +1,7 @@
 <?php
-session_start();
+// session_start();
+
+require_once __DIR__ . '/../includes/utils.php';
 
 if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
   $userRole = $_SESSION['role'];
@@ -14,10 +16,12 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 <html>
   <head>
     <title>Home</title>
+    <link rel="stylesheet" href="../public/css/components/NavbarGuest.css">
     <link rel="stylesheet" href="../public/css/home.css">
   </head>
 
-  <body>
+  <body style="margin: 0;">
+    <?php loadNavbar(); ?>
     <h1>Welcome to wbdpedia</h1>
     <p>This is the home page.</p>
     <h2><?php echo $welcomeMessage; ?></h2>

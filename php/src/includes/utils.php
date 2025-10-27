@@ -37,3 +37,17 @@ function getFieldValue($field, $formData, $default = '') {
 function isLoggedIn() {
   return isset($_SESSION['user_id']);
 }
+
+function loadNavbar() {
+    $baseDir = __DIR__ . '/partials/';
+
+    if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+        require_once $baseDir . 'NavbarSeller.php';
+    } elseif (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'BUYER') {
+        require_once $baseDir . 'NavbarBuyer.php';
+    } else {
+        require_once $baseDir . 'NavbarGuest.php';
+    }
+}
+
+?>

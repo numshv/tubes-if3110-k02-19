@@ -1,0 +1,73 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
+.navbar {
+  width: 100%;
+  background: white;
+  box-shadow: 0px 0px 10px 2px rgba(170, 180, 200, 0.5); 
+  border-bottom: 1px #E4EBF5 solid;
+  box-sizing: border-box; 
+}
+
+.navbar-container {
+  padding: 12px 138px; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 60px; 
+}
+
+.navbar-logo {
+  color: #42B549;
+  font-size: 32px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1.60px;
+  text-decoration: none; 
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px; 
+}
+
+.button {
+  box-sizing: border-box; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  min-width: 96px;
+  height: 32px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  
+  font-size: 16px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-weight: 700;
+  text-decoration: none; 
+  
+  transition: all 0.2s ease; 
+}
+
+.button-outline {
+  border: 1px #00AA5B solid; 
+  background-color: white;
+  color: #00AA5B;
+}
+
+.button-outline:hover {
+  background-color: #f0fff8; 
+}
+
+.button-solid {
+  background: #00AA5B;
+  color: white;
+  border: 1px solid #00AA5B;
+}
+
+.button-solid:hover {
+  background: #008f4c; 
+  border-color: #008f4c;
+}
