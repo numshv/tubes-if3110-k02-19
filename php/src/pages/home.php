@@ -1,12 +1,15 @@
 <?php
 session_start();
 
-if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
-  $userRole = $_SESSION['role'];
-  $welcomeMessage = "Welcome, " . htmlspecialchars($_SESSION['username'] ?? 'User') . " (" . htmlspecialchars($userRole) . ")";
+// Test sessionn
+if (!isset($_SESSION['test'])) {
+  $_SESSION['test'] = 'Session is working!';
+  echo '<p>Session created</p>';
 } else {
-  $welcomeMessage = "Welcome to wbdpedia";
+  echo '<p>' . $_SESSION['test'] . '</p>';
 }
+
+echo '<p>Session ID: ' . session_id() . '</p>';
 
 ?>
 
@@ -20,6 +23,5 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
   <body>
     <h1>Welcome to wbdpedia</h1>
     <p>This is the home page.</p>
-    <h2><?php echo $welcomeMessage; ?></h2>
   </body>
 </html>

@@ -57,7 +57,7 @@ $sellerFormData = getFormData('seller');
             <div class="register-buyer">
               <div class="buyer-input buyer-nama">
                 <p>Nama <span>*</span></p>
-                <input type="text" name="nama" id="register-buyer-nama" placeholder="Masukkan nama..." 
+                <input type="text" name="name" id="register-buyer-nama" placeholder="Masukkan nama..." 
                     value="<?php echo getFieldValue('name', $buyerFormData); ?>" required>
                 <?php if (isset($buyerErrors['name'])): ?>
                   <div class="error-text"><?php echo htmlspecialchars($buyerErrors['name']); ?></div>
@@ -66,7 +66,7 @@ $sellerFormData = getFormData('seller');
 
               <div class="buyer-input buyer-alamat">
                 <p>Alamat <span>*</span></p>
-                <textarea name="alamat" id="register-buyer-alamat" placeholder="Masukkan alamat..." required><?php echo getFieldValue('address', $buyerFormData); ?></textarea>
+                <textarea name="address" id="register-buyer-alamat" placeholder="Masukkan alamat..." required><?php echo getFieldValue('address', $buyerFormData); ?></textarea>
                 <?php if (isset($buyerErrors['address'])): ?>
                   <div class="error-text"><?php echo htmlspecialchars($buyerErrors['address']); ?></div>
                 <?php endif; ?>
@@ -107,12 +107,12 @@ $sellerFormData = getFormData('seller');
             <button type="submit" id="register-buyer-button">Daftar</button>
           </form>
               
-          <form class="form-seller" id="register-seller-form" method="POST" action="/auth/register/seller">
+          <form class="form-seller" id="register-seller-form" method="POST" action="/auth/register/seller" enctype="multipart/form-data">
             <div class="register-seller">
               <div class="seller-col-1">
                 <div class="seller-nama">
                   <p>Nama <span>*</span></p>
-                  <input type="text" name="nama" id="register-seller-nama" placeholder="Masukkan nama..." 
+                  <input type="text" name="name" id="register-seller-nama" placeholder="Masukkan nama..." 
                          value="<?php echo getFieldValue('name', $sellerFormData); ?>" required>
                   <?php if (isset($sellerErrors['name'])): ?>
                     <div class="error-text"><?php echo htmlspecialchars($sellerErrors['name']); ?></div>
@@ -125,6 +125,15 @@ $sellerFormData = getFormData('seller');
                          value="<?php echo getFieldValue('email', $sellerFormData); ?>" required>
                   <?php if (isset($sellerErrors['email'])): ?>
                     <div class="error-text"><?php echo htmlspecialchars($sellerErrors['email']); ?></div>
+                  <?php endif; ?>
+                </div>
+
+                <div class="seller-address">
+                  <p>Alamat <span>*</span></p>
+                  <input type="text" name="address" id="register-seller-address" placeholder="Masukkan alamat..." 
+                         value="<?php echo getFieldValue('address', $sellerFormData); ?>" required>
+                  <?php if (isset($sellerErrors['address'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['address']); ?></div>
                   <?php endif; ?>
                 </div>
       
@@ -154,7 +163,7 @@ $sellerFormData = getFormData('seller');
               <div class="seller-col-2">
                 <div class="seller-nama-toko">
                   <p>Nama toko <span>*</span></p>
-                  <input type="text" name="nama_toko" id="register-seller-nama-toko" placeholder="Masukkan nama toko..." 
+                  <input type="text" name="store_name" id="register-seller-nama-toko" placeholder="Masukkan nama toko..." 
                          value="<?php echo getFieldValue('store_name', $sellerFormData); ?>" required>
                   <?php if (isset($sellerErrors['store_name'])): ?>
                     <div class="error-text"><?php echo htmlspecialchars($sellerErrors['store_name']); ?></div>
@@ -164,7 +173,7 @@ $sellerFormData = getFormData('seller');
                 <div class="seller-deskripsi-toko">
                   <p>Deskripsi toko <span>*</span></p>
                   <div id="register-seller-deskripsi-toko"></div>
-                  <textarea name="deskripsi_toko" id="hidden-deskripsi-toko"><?php echo getFieldValue('store_description', $sellerFormData); ?></textarea>
+                  <textarea name="store_description" id="hidden-deskripsi-toko"><?php echo getFieldValue('store_description', $sellerFormData); ?></textarea>
                   <?php if (isset($sellerErrors['store_description'])): ?>
                     <div class="error-text"><?php echo htmlspecialchars($sellerErrors['store_description']); ?></div>
                   <?php endif; ?>
@@ -172,9 +181,9 @@ $sellerFormData = getFormData('seller');
       
                 <div class="gambar-toko">
                   <p>Gambar toko <span>*</span></p>
-                  <input type="file" name="gambar_toko" id="register-seller-gambar-toko" accept="image/*" required>
-                  <?php if (isset($sellerErrors['store_image'])): ?>
-                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['store_image']); ?></div>
+                  <input type="file" name="store_logo" id="register-seller-gambar-toko" accept="image/*" required>
+                  <?php if (isset($sellerErrors['store_logo'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['store_logo']); ?></div>
                   <?php endif; ?>
                 </div>
               </div>

@@ -24,7 +24,7 @@ class User {
           ':password' => $hashedPassword,
           ':role' => $userData['role'],
           ':name' => $userData['name'],
-          ':address' => $userData['address']
+          ':address' => $userData['address'] ?? ''
       ]);
       
       $result = $stmt->fetch();
@@ -148,8 +148,19 @@ class User {
     // password
     if (empty($userData['password'])) {
         $errors['password'] = 'Password tidak boleh kosong';
-    } elseif (strlen($userData['password']) < 6) {
-        $errors['password'] = 'Password harus setidaknya 6 karakter';
+    } elseif (strlen($userData['password']) < 8) {
+        $errors['password'] = 'Password harus setidaknya 8 karakter';
+    } elseif (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&\-_])[A-Za-z\d@$!%*?&\-_]{8,}$/', $userData['password'])) {
+        $errors['password'] = 'Password harus mengandung huruf besar, kecil, angka, dan simbol (@$!%*?&)';
+    }
+    
+    // address validation for both buyer and seller
+    if (isset($userData['address'])) {
+        if (empty($userData['address'])) {
+            $errors['address'] = 'Alamat tidak boleh kosong';
+        } elseif (strlen(trim($userData['address'])) < 10) {
+            $errors['address'] = 'Alamat harus minimal 10 karakter';
+        }
     }
     
     // confirm password

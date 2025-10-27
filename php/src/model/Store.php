@@ -85,7 +85,7 @@ class Store {
       $errors['store_name'] = 'Nama toko sudah terdaftar';
     }
     
-    if (empty($storeData['store_description'])) {
+    if (empty($storeData['store_description']) || trim(strip_tags($storeData['store_description'])) === '') {
       $errors['store_description'] = 'Deskripsi toko tidak boleh kosong';
     } 
     

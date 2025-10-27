@@ -40,7 +40,7 @@ class AuthController {
 
       $userId = $this->userModel->createUser($formData);
       $this->createUserSession($userId, $formData);
-      $this->redirect('/', 'Pendaftaran berhasil!');
+      $this->redirect('/');
     } catch (Exception $e) {
       error_log('Buyer registration error: ' . $e->getMessage());
       $this->showRegistrationFormErrors(['general' => 'Pendaftaran gagal. Silakan coba lagi.'], $formData ?? [], 'buyer');
@@ -57,6 +57,7 @@ class AuthController {
       $userData = [
         'name' => trim($_POST['name'] ?? ''),
         'email' => trim($_POST['email'] ?? ''),
+        'address' => trim($_POST['address'] ?? ''),
         'password'=> trim($_POST['password'] ??''),
         'role' => 'SELLER'
       ];
@@ -77,13 +78,13 @@ class AuthController {
       $storeErrors = $this->storeModel->validateRegistrationStore($storeData);
 
       if (!empty($storeErrors)) {
-        $this->showRegistrationFormErrors($storeErrors, $storeData, 'seller');
+        $this->showRegistrationFormErrors($storeErrors, array_merge($userData, $storeData), 'seller');
         return;
       }
 
       $logoPath = $this->handleLogoUpload($storeData['store_logo']);
       if (!$logoPath) {
-        $this->showRegistrationFormErrors(['store_logo' => 'Gagal mengunggah logo toko.'], $userData, 'seller');
+        $this->showRegistrationFormErrors(['store_logo' => 'Gagal mengunggah logo toko.'], array_merge($userData, $storeData), 'seller');
         return;
       }
 
@@ -97,7 +98,7 @@ class AuthController {
         $this->db->commit();
 
         $this->createUserSession($userId, $userData, $storeId);
-        $this->redirect('/dashboard', 'Pendaftaran toko berhasil!');
+        $this->redirect('/', 'Pendaftaran toko berhasil!');
       } catch (Exception $e) {
         $this->db->rollBack();
         if ($logoPath && file_exists($logoPath)) {
@@ -107,7 +108,7 @@ class AuthController {
       }
     } catch (Exception $e) {
       error_log($e->getMessage());
-      $this->showRegistrationFormErrors(['general' => 'Pendaftaran gagal. Silakan coba lagi'], array_merge($formData ?? [], $storeData ?? []), 'seller');
+      $this->showRegistrationFormErrors(['general' => 'Pendaftaran gagal. Silakan coba lagi'], array_merge($userData ?? [], $storeData ?? []), 'seller');
     }
   }
 
