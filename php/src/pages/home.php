@@ -23,8 +23,30 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 
   <body style="margin: 0;">
     <?php loadNavbar(); ?>
-    <h1>Welcome to wbdpedia</h1>
-    <p>This is the home page.</p>
-    <h2><?php echo $welcomeMessage; ?></h2>
+    <main>
+      <h1>Welcome to wbdpedia</h1>
+      <p>This is the home page.</p>
+      <h2><?php echo $welcomeMessage; ?></h2>
+      <h2>Daftar Produk:</h2>
+      <ul>
+          <?php 
+          if (empty($products)): 
+          ?>
+              <li>Belum ada produk untuk ditampilkan.</li>
+          <?php 
+          else: 
+              foreach ($products as $product): 
+          ?>
+              <li>
+                  <a href="/product/<?php echo htmlspecialchars($product['product_id']); ?>">
+                      <?php echo htmlspecialchars($product['product_name']); ?>
+                  </a>
+              </li>
+          <?php 
+              endforeach; 
+          endif;
+          ?>
+      </ul>
+    </main>
   </body>
 </html>
