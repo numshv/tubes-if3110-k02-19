@@ -1,12 +1,16 @@
 <?php
+require_once __DIR__ . '/../../includes/utils.php';
 
+// Get errors and flash messages
+$errors = getFormErrors('login');
+$flashMessage = getFlashMessage();
 ?>
 
 <!DOCTYPE html>
 <html>
   <head>
     <title>Login Page</title>
-    <link rel="stylesheet" href="../public/css/auth/login.css">
+    <link rel="stylesheet" href="../../public/css/auth/login.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
@@ -25,6 +29,18 @@
           </h1>
         </div>
         
+        <?php if ($flashMessage): ?>
+          <div class="flash-message success">
+            <?= htmlspecialchars($flashMessage) ?>
+          </div>
+        <?php endif; ?>
+        
+        <?php if (!empty($errors['general'])): ?>
+          <div class="flash-message error">
+            <?= htmlspecialchars($errors['general']) ?>
+          </div>
+        <?php endif; ?>
+        
         <div class="login-header">
           <h2>
             Masuk ke wbdpedia
@@ -42,6 +58,8 @@
                   Email <span>*</span>
                 </p>
                 <input type="email" name="email" id="login-email" placeholder="Masukkan email..." required>
+                <div class="error-text">
+                </div>
               </div>
       
               <div class="input-password">
@@ -52,6 +70,7 @@
                   <input type="password" name="password" id="login-password" placeholder="Masukkan password..." required>
                   <img src="../../public/assets/icons/eye.svg" alt="show password" title="Show/Hide Password">
                 </div>
+                <div class="error-text"></div>
               </div>
             </div>
             

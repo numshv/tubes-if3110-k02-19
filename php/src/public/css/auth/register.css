@@ -334,7 +334,7 @@ body {
 
 #register-seller-deskripsi-toko .ql-editor {
   font-family: 'Nunito Sans', sans-serif;
-  font-size: 10px;
+  font-size: 12px;
   color: #40444E;
   height: 50px; 
   overflow-y: auto; 
@@ -385,4 +385,71 @@ body {
   background-color: #E4EBF5;
   color: #AAB4C8;
   cursor: not-allowed;
+}
+
+.flash-message {
+  width: 75%;
+  padding: 10px 15px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
+
+.flash-message.success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.flash-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.field-error {
+  color: #B54242;
+  font-family: 'Nunito Sans', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.error-text {
+  color: #B54242;
+  font-family: 'Nunito Sans', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  margin-top: 3px;
+  display: block;
+}
+
+/* Input error states */
+input.error, textarea.error {
+  border-color: #B54242 !important;
+  box-shadow: 0 0 0 2px rgba(181, 66, 66, 0.1);
+}
+
+/* Loading spinner */
+.loading-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  border-top-color: transparent;
+  animation: spin 0.8s ease-in-out infinite;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Enhanced flash message transitions */
+.flash-message {
+  transition: opacity 0.3s ease;
 }

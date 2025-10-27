@@ -1,5 +1,12 @@
 <?php
+require_once __DIR__ . '/../../includes/utils.php';
 
+// Get flash messages and form data
+$flashMessage = getFlashMessage();
+$buyerErrors = getFormErrors('buyer');
+$sellerErrors = getFormErrors('seller');
+$buyerFormData = getFormData('buyer');
+$sellerFormData = getFormData('seller');
 ?>
 
 <!DOCTYPE html>
@@ -22,6 +29,11 @@
       </div>
 
       <div class="register-body">
+        <?php if ($flashMessage): ?>
+          <div class="flash-message <?php echo $flashMessage['type']; ?>">
+            <?php echo htmlspecialchars($flashMessage['message']); ?>
+          </div>
+        <?php endif; ?>
 
         <div class="register-header">
           <div class="header-text">
@@ -43,30 +55,52 @@
         <div class="input">
           <form class="form-buyer" id="register-buyer-form" method="POST" action="/auth/register/buyer">
             <div class="register-buyer">
-              <div class="buyer-nama">
+              <div class="buyer-input buyer-nama">
                 <p>Nama <span>*</span></p>
-                <input type="text" name="nama" id="register-buyer-nama" placeholder="Masukkan nama..." required>
+                <input type="text" name="nama" id="register-buyer-nama" placeholder="Masukkan nama..." 
+                    value="<?php echo getFieldValue('name', $buyerFormData); ?>" required>
+                <?php if (isset($buyerErrors['name'])): ?>
+                  <div class="error-text"><?php echo htmlspecialchars($buyerErrors['name']); ?></div>
+                <?php endif; ?>
+              </div>
+
+              <div class="buyer-input buyer-alamat">
+                <p>Alamat <span>*</span></p>
+                <textarea name="alamat" id="register-buyer-alamat" placeholder="Masukkan alamat..." required><?php echo getFieldValue('address', $buyerFormData); ?></textarea>
+                <?php if (isset($buyerErrors['address'])): ?>
+                  <div class="error-text"><?php echo htmlspecialchars($buyerErrors['address']); ?></div>
+                <?php endif; ?>
               </div>
         
-              <div class="buyer-email">
+              <div class="buyer-input buyer-email">
                 <p>Email <span>*</span></p>
-                <input type="email" name="email" id="register-buyer-email" placeholder="Masukkan email..." required>
+                <input type="email" name="email" id="register-buyer-email" placeholder="Masukkan email..." 
+                    value="<?php echo getFieldValue('email', $buyerFormData); ?>" required>
+                <?php if (isset($buyerErrors['email'])): ?>
+                  <div class="error-text"><?php echo htmlspecialchars($buyerErrors['email']); ?></div>
+                <?php endif; ?>
               </div>
         
-              <div class="buyer-password">
+              <div class="buyer-input buyer-password">
                 <p>Password <span>*</span></p>
                 <div class="password">
                   <input type="password" name="password" id="register-buyer-password" placeholder="Masukkan password..." required>
                   <img src="../../public/assets/icons/eye.svg" alt="show password" title="Show/Hide Password">
                 </div>
+                <?php if (isset($buyerErrors['password'])): ?>
+                  <div class="error-text"><?php echo htmlspecialchars($buyerErrors['password']); ?></div>
+                <?php endif; ?>
               </div>
-        
-              <div class="buyer-confirm-password">
+
+              <div class="buyer-input buyer-confirm-password">
                 <p>Konfirmasi password <span>*</span></p>
                 <div class="password">
                   <input type="password" name="confirm_password" id="register-buyer-confirm-password" placeholder="Konfirmasi password..." required>
                   <img src="../../public/assets/icons/eye.svg" alt="show password" title="Show/Hide Password">
                 </div>
+                <?php if (isset($buyerErrors['confirm_password'])): ?>
+                  <div class="error-text"><?php echo htmlspecialchars($buyerErrors['confirm_password']); ?></div>
+                <?php endif; ?>
               </div>
               
             </div>
@@ -78,12 +112,20 @@
               <div class="seller-col-1">
                 <div class="seller-nama">
                   <p>Nama <span>*</span></p>
-                  <input type="text" name="nama" id="register-seller-nama" placeholder="Masukkan nama..." required>
+                  <input type="text" name="nama" id="register-seller-nama" placeholder="Masukkan nama..." 
+                         value="<?php echo getFieldValue('name', $sellerFormData); ?>" required>
+                  <?php if (isset($sellerErrors['name'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['name']); ?></div>
+                  <?php endif; ?>
                 </div>
       
                 <div class="seller-email">
                   <p>Email <span>*</span></p>
-                  <input type="email" name="email" id="register-seller-email" placeholder="Masukkan email..." required>
+                  <input type="email" name="email" id="register-seller-email" placeholder="Masukkan email..." 
+                         value="<?php echo getFieldValue('email', $sellerFormData); ?>" required>
+                  <?php if (isset($sellerErrors['email'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['email']); ?></div>
+                  <?php endif; ?>
                 </div>
       
                 <div class="seller-password">
@@ -92,6 +134,9 @@
                     <input type="password" name="password" id="register-seller-password" placeholder="Masukkan password..." required>
                     <img src="../../public/assets/icons/eye.svg" alt="show password" title="Show/Hide Password">
                   </div>
+                  <?php if (isset($sellerErrors['password'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['password']); ?></div>
+                  <?php endif; ?>
                 </div>
       
                 <div class="seller-confirm-password">
@@ -100,24 +145,37 @@
                     <input type="password" name="confirm_password" id="register-seller-confirm-password" placeholder="Konfirmasi password..." required>
                     <img src="../../public/assets/icons/eye.svg" alt="show password" title="Show/Hide Password">
                   </div>
+                  <?php if (isset($sellerErrors['confirm_password'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['confirm_password']); ?></div>
+                  <?php endif; ?>
                 </div>
               </div>
       
               <div class="seller-col-2">
                 <div class="seller-nama-toko">
                   <p>Nama toko <span>*</span></p>
-                  <input type="text" name="nama_toko" id="register-seller-nama-toko" placeholder="Masukkan nama toko..." required>
+                  <input type="text" name="nama_toko" id="register-seller-nama-toko" placeholder="Masukkan nama toko..." 
+                         value="<?php echo getFieldValue('store_name', $sellerFormData); ?>" required>
+                  <?php if (isset($sellerErrors['store_name'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['store_name']); ?></div>
+                  <?php endif; ?>
                 </div>
       
                 <div class="seller-deskripsi-toko">
                   <p>Deskripsi toko <span>*</span></p>
                   <div id="register-seller-deskripsi-toko"></div>
-                  <textarea name="deskripsi_toko" id="hidden-deskripsi-toko"></textarea>
+                  <textarea name="deskripsi_toko" id="hidden-deskripsi-toko"><?php echo getFieldValue('store_description', $sellerFormData); ?></textarea>
+                  <?php if (isset($sellerErrors['store_description'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['store_description']); ?></div>
+                  <?php endif; ?>
                 </div>
       
                 <div class="gambar-toko">
                   <p>Gambar toko <span>*</span></p>
                   <input type="file" name="gambar_toko" id="register-seller-gambar-toko" accept="image/*" required>
+                  <?php if (isset($sellerErrors['store_image'])): ?>
+                    <div class="error-text"><?php echo htmlspecialchars($sellerErrors['store_image']); ?></div>
+                  <?php endif; ?>
                 </div>
               </div>
       

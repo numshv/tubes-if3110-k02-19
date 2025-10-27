@@ -1,0 +1,228 @@
+<?php
+
+require_once __DIR__ . '/../model/User.php';
+require_once __DIR__ . '/../model/Store.php';
+require_once __DIR__ . '/../config.php';
+
+class AuthController {
+  private $userModel;
+  private $storeModel;
+  private $db;
+  
+  public function __construct() {
+    $this->db = getDatabase();
+    $this->userModel = new User();
+    $this->storeModel = new Store();
+  }
+    
+  public function registerBuyer() {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+      $this->redirect('/register');
+      return;
+    }
+
+    try {
+      $formData = [
+        'name' => trim($_POST['name'] ?? ''),
+        'email' => trim($_POST['email'] ?? ''),
+        'address' => trim($_POST['address'] ?? ''),
+        'password'=> trim($_POST['password'] ??''),
+        'role' => 'BUYER'
+      ];
+
+      $confirmPassword = $_POST['confirm_password'] ?? '';
+
+      $errors = $this->userModel->validateRegistrationUser($formData, $confirmPassword);
+      if (!empty($errors)) {
+        $this->showRegistrationFormErrors($errors, $formData, 'buyer');
+        return;
+      }
+
+      $userId = $this->userModel->createUser($formData);
+      $this->createUserSession($userId, $formData);
+      $this->redirect('/', 'Pendaftaran berhasil!');
+    } catch (Exception $e) {
+      error_log('Buyer registration error: ' . $e->getMessage());
+      $this->showRegistrationFormErrors(['general' => 'Pendaftaran gagal. Silakan coba lagi.'], $formData ?? [], 'buyer');
+    }
+  }
+
+  public function registerSeller() {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+      $this->redirect('/register');
+      return;
+    }
+
+    try {
+      $userData = [
+        'name' => trim($_POST['name'] ?? ''),
+        'email' => trim($_POST['email'] ?? ''),
+        'password'=> trim($_POST['password'] ??''),
+        'role' => 'SELLER'
+      ];
+      $confirmPassword = $_POST['confirm_password'] ?? '';
+
+      $userErrors = $this->userModel->validateRegistrationUser($userData, $confirmPassword);
+      if (!empty($userErrors)) {
+        $this->showRegistrationFormErrors($userErrors, $userData, 'seller');
+        return;
+      }
+
+      $storeData = [
+        'store_name' => trim($_POST['store_name'] ?? ''),
+        'store_description' => trim($_POST['store_description'] ?? ''),
+        'store_logo' => $_FILES['store_logo'] ?? null,
+      ];
+
+      $storeErrors = $this->storeModel->validateRegistrationStore($storeData);
+
+      if (!empty($storeErrors)) {
+        $this->showRegistrationFormErrors($storeErrors, $storeData, 'seller');
+        return;
+      }
+
+      $logoPath = $this->handleLogoUpload($storeData['store_logo']);
+      if (!$logoPath) {
+        $this->showRegistrationFormErrors(['store_logo' => 'Gagal mengunggah logo toko.'], $userData, 'seller');
+        return;
+      }
+
+      $storeData['store_logo_path'] = $logoPath;
+
+      $this->db->beginTransaction();
+
+      try {
+        $userId = $this->userModel->createUser($userData);
+        $storeId = $this->storeModel->createStore($storeData, $userId);
+        $this->db->commit();
+
+        $this->createUserSession($userId, $userData, $storeId);
+        $this->redirect('/dashboard', 'Pendaftaran toko berhasil!');
+      } catch (Exception $e) {
+        $this->db->rollBack();
+        if ($logoPath && file_exists($logoPath)) {
+          unlink($logoPath);
+        }
+        throw $e;
+      }
+    } catch (Exception $e) {
+      error_log($e->getMessage());
+      $this->showRegistrationFormErrors(['general' => 'Pendaftaran gagal. Silakan coba lagi'], array_merge($formData ?? [], $storeData ?? []), 'seller');
+    }
+  }
+
+  public function login() {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+      $this->redirect('/login');
+      return;
+    }
+
+    try {
+      $email = trim($_POST['email'] ?? '');
+      $password = trim($_POST['password'] ?? '');
+
+      if (empty($email) || empty($password)) {
+        $this->showLoginFormErrors(['general' => 'Tidak boleh ada masukan kosong']);
+        return;
+      }
+
+      $user = $this->userModel->authenticate($email, $password);
+
+      if (!$user) {
+        $this->showLoginFormErrors(['general' => 'Email atau password tidak valid']);
+        return;
+      }
+
+      $this->createUserSession($user['user_id'], $user);
+
+      $redirectUrl = '';
+      if ($user['role'] == 'BUYER') {
+        $redirectUrl = '/';
+      } elseif ($user['role'] == 'SELLER') {
+        $redirectUrl = '/dashboard';
+      } else {
+        throw new Exception("User tidak valid");
+      }
+
+      $this->redirect($redirectUrl);
+    } catch (Exception $e) {
+      error_log('Login error: ' . $e->getMessage());
+      $this->showLoginFormErrors(['general' => 'Login gagal. Silakan coba lagi']);
+    }
+  }
+
+  public function logout() {
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+      $params = session_get_cookie_params();
+      setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+    }
+
+    session_destroy();
+
+    session_start();
+
+    $this->redirect('/', 'Logout berhasil!');
+  }
+    
+  private function createUserSession($userId, $userData, $storeId = null) {
+    session_regenerate_id(true);
+    
+    $_SESSION['user_id'] = $userId;
+    $_SESSION['user_name'] = $userData['name'];
+    $_SESSION['user_email'] = $userData['email'];
+    $_SESSION['user_role'] = $userData['role'];
+    
+    if ($storeId && $userData['role'] === 'SELLER') {
+      $_SESSION['store_id'] = $storeId;
+    }
+    
+    $_SESSION['login_time'] = time();
+  }
+    
+  private function handleLogoUpload($file) {
+    if (!$file || $file['error'] !== UPLOAD_ERR_OK) {
+      return false;
+    }
+    
+    $uploadDir = UPLOAD_PATH . 'store-logo/';
+    if (!is_dir($uploadDir)) {
+      mkdir($uploadDir, 0755, true);
+    }
+    
+    $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+    $filename = 'store_' . uniqid() . '_' . time() . '.' . $extension;
+    $uploadPath = $uploadDir . $filename;
+    
+    if (move_uploaded_file($file['tmp_name'], $uploadPath)) {
+      return '/uploads/store-logo/' . $filename; 
+    }
+    
+    return false;
+  }
+      
+  private function showRegistrationFormErrors($errors = [], $formData = [], $formType = 'general') {
+      $_SESSION[$formType . '_errors'] = $errors;
+      $_SESSION[$formType . '_form_data'] = $formData;
+      $this->redirect('/register');
+  }
+    
+  private function showLoginFormErrors($errors = []) {
+      $_SESSION['login_errors'] = $errors;
+      $this->redirect('/login');
+  }
+    
+
+  private function redirect($url, $message = null, $messageType = 'success') {
+    if ($message) {
+      $_SESSION['flash_message'] = [
+        'message' => $message,
+        'type' => $messageType
+      ];
+    }
+    
+    header('Location: ' . $url);
+    exit;
+  }
+}

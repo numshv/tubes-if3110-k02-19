@@ -1,6 +1,7 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/controllers/AuthController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -16,8 +17,23 @@ switch($path) {
     break;
   case 'register':
     require __DIR__ . '/pages/auth/register.php';
+    break;  
+  case 'auth/login':
+    $authController = new AuthController();
+    $authController->login();
     break;
-  // add routes here
+  case 'auth/register/buyer':
+    $authController = new AuthController();
+    $authController->registerBuyer();
+    break;
+  case 'auth/register/seller':
+    $authController = new AuthController();
+    $authController->registerSeller();
+    break;
+  case 'auth/logout':
+    $authController = new AuthController();
+    $authController->logout();
+    break;
 
   default:
     http_response_code(404);
