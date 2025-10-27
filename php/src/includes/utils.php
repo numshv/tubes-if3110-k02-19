@@ -46,8 +46,7 @@ function loadNavbar() {
     } elseif (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'BUYER') {
         require_once $baseDir . 'NavbarBuyer.php';
     } else {
-        require_once $baseDir . 'NavbarSeller.php';
-        // balikin ke NavbarGuest.php woy janlup
+        require_once $baseDir . 'NavbarGuest.php';
     }
 }
 
