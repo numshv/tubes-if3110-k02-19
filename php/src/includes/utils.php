@@ -50,4 +50,54 @@ function loadNavbar() {
     }
 }
 
+function renderQuantitySelector(
+    $initialValue = 1, 
+    $maxValue = 100, 
+    $idPrefix = 'qty',
+    $inputName = null 
+) {
+    $currentValue = max(1, min($initialValue, $maxValue));
+    
+    $minusDisabled = ($currentValue <= 1) ? 'disabled' : '';
+    $plusDisabled = ($currentValue >= $maxValue) ? 'disabled' : '';
+    
+    $containerId = htmlspecialchars($idPrefix) . '-selector';
+    $minusId = htmlspecialchars($idPrefix) . '-minus';
+    $plusId = htmlspecialchars($idPrefix) . '-plus';
+    $valueId = htmlspecialchars($idPrefix) . '-value';
+    $inputId = htmlspecialchars($idPrefix) . '-input';
+?>
+    <div class="quantity-selector" 
+         id="<?php echo $containerId; ?>" 
+         data-max="<?php echo $maxValue; ?>" 
+         data-value-id="<?php echo $valueId; ?>"
+         data-minus-id="<?php echo $minusId; ?>"
+         data-plus-id="<?php echo $plusId; ?>"
+         data-input-id="<?php echo $inputId; ?>"> 
+        
+        <button type="button" 
+                class="quantity-button quantity-button--minus" 
+                id="<?php echo $minusId; ?>" 
+                <?php echo $minusDisabled; ?>>-</button>
+        
+        <span class="quantity-value" id="<?php echo $valueId; ?>">
+            <?php echo $currentValue; ?>
+        </span>
+        
+        <button type="button" 
+                class="quantity-button quantity-button--plus" 
+                id="<?php echo $plusId; ?>" 
+                <?php echo $plusDisabled; ?>>+</button>
+
+        <?php if ($inputName): ?>
+            <input type="hidden" 
+                   name="<?php echo htmlspecialchars($inputName); ?>" 
+                   id="<?php echo $inputId; ?>"
+                   value="<?php echo $currentValue; ?>">
+        <?php endif; ?>
+    </div>
+<?php
+}
+?>
+
 ?>
