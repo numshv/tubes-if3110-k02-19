@@ -58,16 +58,14 @@
 }
 
 .button-outline:hover {
-  background-color: #f0fff8; 
+  background-color: #E5FFF3; 
 }
 
 .button-solid {
   background: #00AA5B;
   color: white;
-  border: 1px solid #00AA5B;
 }
 
 .button-solid:hover {
   background: #008f4c; 
-  border-color: #008f4c;
 }
