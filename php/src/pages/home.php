@@ -1,5 +1,4 @@
 <?php
-// session_start();
 
 require_once __DIR__ . '/../includes/utils.php';
 
@@ -7,10 +6,9 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
   $userRole = $_SESSION['role'];
   $welcomeMessage = "Welcome, " . htmlspecialchars($_SESSION['username'] ?? 'User') . " (" . htmlspecialchars($userRole) . ")";
 } else {
-  echo '<p>' . $_SESSION['test'] . '</p>';
+  $userRole = "GUEST";
+  $welcomeMessage = "Welcome, GUEST" ;
 }
-
-echo '<p>Session ID: ' . session_id() . '</p>';
 
 ?>
 
@@ -28,6 +26,9 @@ echo '<p>Session ID: ' . session_id() . '</p>';
     <main>
       <h1>Welcome to wbdpedia</h1>
       <p>This is the home page.</p>
+      <?php
+        echo '<p>Session ID: ' . session_id() . '</p>';
+      ?>
       <h2><?php echo $welcomeMessage; ?></h2>
       <h2>Daftar Produk:</h2>
       <ul>
