@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/utils.php';
 
 $imagePath = $productData['main_image_path'] ?? null;
+$isLoggedIn = isLoggedIn();
 
 ?>
 <!DOCTYPE html>
@@ -13,6 +14,7 @@ $imagePath = $productData['main_image_path'] ?? null;
     <link rel="stylesheet" href="/public/css/components/NavbarGuest.css">
     <link rel="stylesheet" href="/public/css/components/NavbarBuyer.css">
     <link rel="stylesheet" href="/public/css/components/QuantitySelector.css">
+    <link rel="stylesheet" href="/public/css/components/Modal.css">
     <link rel="stylesheet" href="/public/css/productdetail.css">
 </head>
 <body style="margin: 0;">
@@ -97,9 +99,10 @@ $imagePath = $productData['main_image_path'] ?? null;
         </main>
 
         <aside class="right-column">
-            <div class="add-to-cart-top">
+            <div class="add-to-cart-top"> 
                 Tambahkan ke Keranjang
             </div>
+            <form id="add-to-cart-form" method="POST" action="/cart/add">
             <div class="action-box">
                 <h3 class="action-box-title">Atur jumlah</h3>
                 
@@ -132,13 +135,20 @@ $imagePath = $productData['main_image_path'] ?? null;
                     </div>
                 </div>
 
-                <button type="submit" class="button button-solid add-to-cart-box">+ Keranjang</button>
+                <button type="submit" 
+                        class="button button-solid add-to-cart-box <?php echo !$isLoggedIn ? 'requires-login' : ''; ?>"
+                        <?php echo $productData['stock'] <= 0 ? 'disabled' : ''; ?>>
+                    + Keranjang
+                </button>
+
             </div>
+            </form>
         </aside>
 
     </div> 
-    
-    <script src="/public/js/components/quantitySelector.js"></script>
+    <?php renderLoginRequiredModal(); ?>
+    <script src="/public/js/components/QuantitySelector.js"></script>
+    <script src="/public/js/components/ModalTrigger.js"></script>
     <script src="/public/js/productdetail.js"></script> 
 </body>
 </html>

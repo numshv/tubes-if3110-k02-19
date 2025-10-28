@@ -98,4 +98,29 @@ function renderQuantitySelector(
     </div>
 <?php
 }
+
+
+function renderLoginRequiredModal($modalId = 'login-required-modal') {
+?>
+    <div class="modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
+    
+    <div class="modal" id="<?php echo htmlspecialchars($modalId); ?>">
+        <div class="modal-content login-required-modal">
+            
+            <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+            
+            <img src="/public/assets/icons/dinkie.svg" alt="Dinkie" class="placeholder-icon">
+            
+            <div class="modal-text">
+                <h2>Walah, belum login</h2>
+                <p>Login untuk menambahkan ke keranjang</p>
+            </div>
+            
+            <a href="/login" class="button button-solid modal-action-btn">Masuk</a>
+            
+        </div>
+    </div>
+<?php
+} 
+
 ?>
