@@ -99,5 +99,3 @@ function renderQuantitySelector(
 <?php
 }
 ?>
-
-?>
