@@ -6,6 +6,7 @@ $request_uri = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/controllers/UserController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -13,6 +14,7 @@ $request = parse_url($request, PHP_URL_PATH);
 $path = trim($request,'/');
 
 $productController = new ProductController();
+$userController = new UserController();
 
 switch($path) {
   case '':
@@ -36,6 +38,13 @@ switch($path) {
     $authController = new AuthController();
     $authController->registerSeller();
     break;
+  case '/balance/topup': 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+          $userController->topUpBalance();
+    } else {
+          header('Location: /'); 
+    }
+    break; 
   case 'auth/logout':
     $authController = new AuthController();
     $authController->logout();

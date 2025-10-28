@@ -175,6 +175,42 @@ class User {
     
     return $errors;
   }
+
+  public function getCartItemCount($userId) {
+    try {
+        $sql = "SELECT COUNT(DISTINCT product_id) AS item_count 
+                FROM cart_item 
+                WHERE buyer_id = :user_id";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':user_id' => $userId]);
+
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $result ? (int)$result['item_count'] : 0;
+
+    } catch (PDOException $e) {
+        error_log('Failed to fetch cart item count: ' . $e->getMessage());
+        return 0; 
+    }
+  }
+
+  public function validateTopUpAmount($amount) {
+        $errors = [];
+
+        if (empty($amount) && $amount !== 0 && $amount !== '0') { 
+             $errors['amount'] = 'Jumlah top-up tidak boleh kosong';
+        } elseif (!is_numeric($amount)) {
+             $errors['amount'] = 'Jumlah top-up harus berupa angka';
+        } elseif ($amount < 1000) {
+             $errors['amount'] = 'Jumlah minimum top-up adalah Rp 1.000';
+        } elseif ($amount > 100000000000000000) { 
+             $errors['amount'] = 'Jumlah maksimum top-up adalah Rp 100.000.000';
+        }
+
+        return $errors;
+    }
+
 }
 
 ?>

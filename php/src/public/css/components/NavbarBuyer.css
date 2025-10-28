@@ -49,12 +49,13 @@
   color: white;
   display: flex;
   align-items: center;
+  justify-content: flex-start !important;
   gap: 10px;
-  padding: 5px 15px;
-  height: 44px; 
-  min-width: 0; 
+  padding: 5px 15px !important;
+  height: 44px !important; 
+  min-width: 140px !important; 
   border: none;
-  max-width: 180px; 
+  max-width: 180px !important; 
   cursor: pointer;
   border-radius: 5px; 
 }

@@ -15,11 +15,14 @@ $isLoggedIn = isLoggedIn();
     <link rel="stylesheet" href="/public/css/components/NavbarBuyer.css">
     <link rel="stylesheet" href="/public/css/components/QuantitySelector.css">
     <link rel="stylesheet" href="/public/css/components/Modal.css">
+    <link rel="stylesheet" href="/public/css/components/TopupModal.css">
     <link rel="stylesheet" href="/public/css/productdetail.css">
 </head>
 <body style="margin: 0;">
     
     <?php loadNavbar(); ?>
+    <?php renderLoginRequiredModal();  ?>
+    <?php renderTopUpModal();  ?>
 
     <div class="product-detail-page">
 
@@ -149,6 +152,7 @@ $isLoggedIn = isLoggedIn();
     <?php renderLoginRequiredModal(); ?>
     <script src="/public/js/components/QuantitySelector.js"></script>
     <script src="/public/js/components/ModalTrigger.js"></script>
+    <script src="/public/js/components/TopupModal.js"></script>
     <script src="/public/js/productdetail.js"></script> 
 </body>
 </html>

@@ -123,4 +123,68 @@ function renderLoginRequiredModal($modalId = 'login-required-modal') {
 <?php
 } 
 
+function renderTopUpModal($modalId = 'topup-modal') {
+    $presetAmounts = [10000, 50000, 100000, 200000, 500000];
+    $amountDisplayId = htmlspecialchars($modalId) . '-amount-display'; // Visible input ID
+    $amountInputId = htmlspecialchars($modalId) . '-amount-input'; // Hidden input ID
+    $clearBtnId = htmlspecialchars($modalId) . '-clear-btn';
+    $submitBtnId = htmlspecialchars($modalId) . '-submit-btn';
+?>
+    <div class="modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
+    
+    <div class="modal topup-modal" id="<?php echo htmlspecialchars($modalId); ?>">
+        <form id="<?php echo htmlspecialchars($modalId); ?>-form" action="/balance/topup" method="POST"> 
+            <div class="modal-content">
+                
+                <button type="button" class="modal-close-btn" aria-label="Close modal">&times;</button>
+                
+                <h2 class="modal-title">Balance Top-Up</h2>
+                <hr class="modal-separator">
+
+                <div class="topup-amount-section">
+                    <label class="topup-label" for="<?php echo $amountDisplayId; ?>">Top-Up Amount</label> 
+                    <div class="amount-display">
+                        <span class="currency">Rp</span>
+                        
+                        <input 
+                            type="number" 
+                            class="amount-input-display" 
+                            id="<?php echo $amountDisplayId; ?>" 
+                            placeholder="0" 
+                            min="1000" /* Atur minimum top-up */
+                            step="1000" /* Atur kelipatan jika perlu */
+                            value="" /* Value awal kosong, diisi JS */
+                            inputmode="numeric" /* Keyboard numerik di mobile */
+                            pattern="[0-9]*" /* Validasi sederhana */
+                        >
+                        <button type="button" class="amount-clear-btn" id="<?php echo $clearBtnId; ?>">&times;</button>
+                    </div>
+                    <input type="hidden" name="amount" id="<?php echo $amountInputId; ?>" value="0"> 
+                </div>
+
+                <div class="preset-buttons-container">
+                    <?php foreach ($presetAmounts as $amount): ?>
+                        <button 
+                            type="button" 
+                            class="preset-amount-btn" 
+                            data-amount="<?php echo $amount; ?>">
+                            Rp <?php echo number_format($amount); ?>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="button button-solid topup-submit-btn" 
+                    id="<?php echo $submitBtnId; ?>" 
+                    disabled> 
+                    Top Up
+                </button>
+                
+            </div>
+        </form>
+    </div>
+<?php
+}
+
 ?>

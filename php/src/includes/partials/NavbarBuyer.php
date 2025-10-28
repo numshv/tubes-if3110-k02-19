@@ -2,10 +2,23 @@
 // janlup nanti ambil $cartCount dan $balance akan diambil dari db/session pas login idk
 // for now masih statis/dummy dulu
 
-$userName = htmlspecialchars($_SESSION['user_name'] ?? 'UserDenganNamaYangSangatPanjangSekali');
-$balance = "Rp 10.125.000.000"; 
-$cartCount = 100; 
-$userImage = ""; 
+require_once __DIR__ . '/../../model/User.php';
+$user = new User();
+$currentUserId = $_SESSION['user_id'] ?? null;
+$cartCount = 0;
+$balance = 0;
+$userName = htmlspecialchars($_SESSION['user_name'] ?? 'User');
+$userImage = "";
+
+if ($currentUserId){
+    $cartCount = $user->getCartItemCount($currentUserId);
+    $currentUserData = $user->findById($currentUserId);
+
+    if($currentUserData){
+        $balance = "Rp " . number_format($currentUserData['balance'] ?? 0);
+    }
+}
+
 ?>
 
 <nav class="navbar">
