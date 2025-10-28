@@ -18,9 +18,10 @@
   
   font-family: 'Nunito Sans', sans-serif;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 20px;
   text-align: center;
   color: #00AA5B; 
+  font-weight: bold;
   
   cursor: pointer;
   line-height: 1; 
@@ -30,12 +31,12 @@
 
 .quantity-value {
   color: #40444E;
-  font-size: 12px;
+  font-size: 14px;
   font-family: 'Nunito Sans', sans-serif;
   font-weight: 600;
   text-align: center;
   user-select: none; 
-  min-width: 12px; 
+  min-width: 14px; 
 }
 
 .quantity-button:disabled {

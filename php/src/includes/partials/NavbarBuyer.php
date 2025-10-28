@@ -11,7 +11,7 @@ $userImage = "";
 <nav class="navbar">
     <div class="navbar-container">
         
-        <a href="/" class="navbar-logo">wbdpedia</a>
+        <a href="/" class="navbar-logo">nimonspedia</a>
         
         <div class="navbar-buyer-actions">
 

@@ -29,9 +29,9 @@ class ProductController {
      */
     public function show($id) {
         try {
-            $product = $this->productModel->getProductById((int)$id);
+            $productData = $this->productModel->getProductDetailById((int)$id);
             
-            if ($product) {
+            if ($productData) {
                 require __DIR__ . '/../pages/productdetail.php';
             } else {
                 $this->showNotFound();
