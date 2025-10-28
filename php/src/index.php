@@ -1,16 +1,22 @@
 <?php
 
 session_start();
+
+$request_uri = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
+
 require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/ProductController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
 
 $path = trim($request,'/');
 
+$productController = new ProductController();
+
 switch($path) {
   case '':
-    require __DIR__ . '/pages/home.php';
+    $productController->index();
     break;
   case 'login':
     require __DIR__ . '/pages/auth/login.php';
@@ -36,8 +42,12 @@ switch($path) {
     break;
 
   default:
-    http_response_code(404);
-    echo '<h1>404 Not Found</h1>';
+    if (preg_match('#^/product/(\d+)$#', $request_uri, $matches)) {
+        $productId = $matches[1];
+        $productController->show($productId);
+    } else {
+        echo '<h1>Error 404</h1>';
+    }
     break;
 }
 
