@@ -1,18 +1,5 @@
 <?php
 
-// Test sessionn
-if (!isset($_SESSION['test'])) {
-  $_SESSION['test'] = 'Session is working!';
-  echo '<p>Session created</p>';
-} else {
-  echo '<p>' . $_SESSION['test'] . '</p>';
-}
-
-echo '<p>Session ID: ' . session_id() . '</p>';
-echo '<p>Session Data:</p>';
-echo '<p>' . $_SESSION['user_name'] . '</p>';
-
-
 ?>
 
 <!DOCTYPE html>
@@ -26,16 +13,16 @@ echo '<p>' . $_SESSION['user_name'] . '</p>';
     <!-- navbar -->
 
     <div class="home-page">
-      <div class="home-header">
+      <form class="home-header" id="form-filter-search" method="GET" action="/products/filter-search">
         <div class="home-search">
           <input type="text" class="search-bar" id="home-search-bar" placeholder="Cari produk...">
         </div>
         <div class="home-categories">
-          <button class="category-button" id="categoryButton">
+          <button class="category-button" id="home-category-button">
             <span>Kategori</span>
             <span>▼</span>
           </button>
-          <div class="category-dropdown" id="categoryDropdown">             
+          <div class="category-dropdown" id="home-category-dropdown">
 
           </div>
         </div>
@@ -44,16 +31,18 @@ echo '<p>' . $_SESSION['user_name'] . '</p>';
           <span> - </span>
           <input type="number" class="price-input" id="max-price" placeholder="Harga Max">
         </div>
-      </div>
+      </form>
       <div class="home-body">
-        <div class="products-grid" id="productsGrid">
+        <div class="products-grid" id="home-products-grid">
 
         </div>
 
-        <div class="pagination" id="pagination">
+        <div class="pagination" id="home-pagination">
 
         </div>
       </div>
     </div>
+
+    <script src="../public/js/home.js"></script>
   </body>
 </html>

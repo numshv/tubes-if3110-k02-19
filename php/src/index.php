@@ -17,13 +17,9 @@ switch($path) {
     $homeController = new ProductDiscoveryController();
     $homeController->getAllProducts();
     break;
-  case 'products/search':
+  case 'products/categories':
     $homeController = new ProductDiscoveryController();
-    $homeController->searchProducts();
-    break;
-  case 'products/category':
-    $homeController = new ProductDiscoveryController();
-    $homeController->filterByCategory();
+    $homeController->getCategories();
     break;
   case 'products/filter':
     $homeController = new ProductDiscoveryController();
