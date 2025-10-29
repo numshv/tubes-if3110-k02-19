@@ -163,7 +163,7 @@ class Product {
     }
   }
 
-  public function getFillteredProducts($filters, $limit = 10, $offset = 0) {
+  public function getFilteredProducts($filters, $limit = 10, $offset = 0) {
     $sql = "SELECT * FROM product WHERE 1=1";
     $params = [];
 
