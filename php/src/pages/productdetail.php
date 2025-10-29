@@ -17,6 +17,7 @@ $isLoggedIn = isLoggedIn();
     <link rel="stylesheet" href="/public/css/components/Modal.css">
     <link rel="stylesheet" href="/public/css/components/Toast.css">
     <link rel="stylesheet" href="/public/css/components/TopupModal.css">
+    <link rel="stylesheet" href="/public/css/components/Loading.css">
     <link rel="stylesheet" href="/public/css/productdetail.css">
 </head>
 <body style="margin: 0;">
