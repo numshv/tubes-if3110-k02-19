@@ -44,7 +44,6 @@ class ProductController {
 
     private function showNotFound() {
         http_response_code(404);
-        // Nanti kamu bisa ganti ini untuk memuat file /pages/404.php
         echo "<h1>404 Not Found</h1><p>Produk tidak ditemukan.</p>";
     }
 

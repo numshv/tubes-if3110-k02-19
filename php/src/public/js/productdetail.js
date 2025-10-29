@@ -27,20 +27,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Panggil fungsi untuk set state awal (jika perlu)
-        // checkInitialHeight(button); 
+        checkInitialHeight(button); 
     });
 
     // Opsional: Fungsi untuk menyembunyikan tombol jika teksnya pendek
-    /*
+
     function checkInitialHeight(button) {
         const targetId = button.dataset.target;
         const contentElement = document.getElementById(targetId);
         if (contentElement) {
-            // Cek apakah tinggi scroll lebih besar dari tinggi offset
             if (contentElement.scrollHeight <= contentElement.offsetHeight) {
-                button.style.display = 'none'; // Sembunyikan tombol jika tidak perlu
+                button.style.display = 'none'; 
             }
         }
     }
-    */
+    
 });
