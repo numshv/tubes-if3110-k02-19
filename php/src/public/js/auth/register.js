@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return storeName.trim().length >= 2 && storeName.trim().length <= 100;
     },
     address: (address) => {
-      return address.trim();
+      return address.trim().length >= 10;
     }
   };
 
@@ -216,6 +216,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function validateSellerForm() {
     const nama = document.getElementById('register-seller-nama');
     const email = document.getElementById('register-seller-email');
+    const alamat = document.getElementById('register-seller-address');
     const password = document.getElementById('register-seller-password');
     const confirmPassword = document.getElementById('register-seller-confirm-password');
     const namaToko = document.getElementById('register-seller-nama-toko');
@@ -231,6 +232,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (!validators.email(email.value.trim())) {
       showError(email, 'Format email tidak valid');
+      isValid = false;
+    }
+
+    if (!validators.address(alamat.value)) {
+      showError(alamat, 'Alamat harus minimal 10 karakter');
       isValid = false;
     }
 
@@ -341,7 +347,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const sellerInputs = {
       'register-seller-nama': (value) => validators.name(value) ? null : 'Nama harus minimal 2 karakter',
       'register-seller-email': (value) => validators.email(value.trim()) ? null : 'Format email tidak valid',
-      'register-seller-address': (value) => validators.address(value) ? null : 'Alamat tidak boleh kosong',
+      'register-seller-address': (value) => validators.address(value) ? null : 'Alamat harus minimal 10 karakter',
       'register-seller-password': (value) => validators.password(value) ? null : 'Password minimal 8 karakter, mengandung huruf besar, kecil, angka, dan simbol (@$!%*?&)',
       'register-seller-nama-toko': (value) => validators.storeName(value) ? null : 'Nama toko harus 2-100 karakter'
     };
