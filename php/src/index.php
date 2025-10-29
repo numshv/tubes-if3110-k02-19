@@ -18,34 +18,21 @@ $path = trim($request,'/');
 $productController = new ProductController();
 $userController = new UserController();
 $storeController = new StoreController();
+$authController = new AuthController();
+$productDiscoveryController = new ProductDiscoveryController();
 
 switch($path) {
   case '':
     require __DIR__ . '/pages/home.php';
     break;
   case 'products':
-    $homeController = new ProductDiscoveryController();
-    $homeController->getAllProducts();
+    $productDiscoveryController->getAllProducts();
     break;
   case 'products/categories':
-    $homeController = new ProductDiscoveryController();
-    $homeController->getCategories();
+    $productDiscoveryController->getCategories();
     break;
   case 'products/filter':
-    $homeController = new ProductDiscoveryController();
-    $homeController->getFilteredProducts();
-    break;
-  case 'products':
-    $homeController = new ProductDiscoveryController();
-    $homeController->getAllProducts();
-    break;
-  case 'products/categories':
-    $homeController = new ProductDiscoveryController();
-    $homeController->getCategories();
-    break;
-  case 'products/filter':
-    $homeController = new ProductDiscoveryController();
-    $homeController->getFilteredProducts();
+    $productDiscoveryController->getFilteredProducts();
     break;
   case 'login':
     require __DIR__ . '/pages/auth/login.php';
@@ -54,15 +41,12 @@ switch($path) {
     require __DIR__ . '/pages/auth/register.php';
     break;  
   case 'auth/login':
-    $authController = new AuthController();
     $authController->login();
     break;
   case 'auth/register/buyer':
-    $authController = new AuthController();
     $authController->registerBuyer();
     break;
   case 'auth/register/seller':
-    $authController = new AuthController();
     $authController->registerSeller();
     break;
 
@@ -81,7 +65,6 @@ switch($path) {
     break;
 
   case 'logout':
-    $authController = new AuthController();
     $authController->logout();
     break;
 
