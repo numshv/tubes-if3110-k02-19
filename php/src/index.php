@@ -38,13 +38,16 @@ switch($path) {
     $authController = new AuthController();
     $authController->registerSeller();
     break;
-  case '/balance/topup': 
+
+  case 'balance/topup':
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-          $userController->topUpBalance();
+        $userController->topUpBalance(); 
     } else {
-          header('Location: /'); 
+        http_response_code(405); 
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
     }
-    break; 
+    break;
+
   case 'auth/logout':
     $authController = new AuthController();
     $authController->logout();

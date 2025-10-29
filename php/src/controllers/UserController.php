@@ -14,14 +14,12 @@ class UserController {
     }
 
     public function topUpBalance() {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect('/');
-            return;
-        }
+        header('Content-Type: application/json'); 
 
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-             $this->redirect('/login', 'Anda harus login sebagai Buyer untuk top up.', 'error');
-             return;
+             http_response_code(401); // Unauthorized
+             echo json_encode(['status' => 'error', 'message' => 'Anda harus login sebagai Buyer.']);
+             exit;
         }
 
         $amount = $_POST['amount'] ?? 0;
@@ -30,34 +28,34 @@ class UserController {
         $errors = $this->userModel->validateTopUpAmount($amount);
 
         if (!empty($errors)) {
-            $errorMessage = implode(', ', array_values($errors));
-            $this->redirect('/', 'Top up gagal: ' . $errorMessage, 'error');
-            return;
+            http_response_code(400); // Bad Request
+            echo json_encode(['status' => 'error', 'message' => implode(', ', array_values($errors))]);
+            exit;
         }
 
         try {
             $success = $this->userModel->addBalance($userId, $amount);
 
             if ($success) {
-                $this->redirect('/', 'Top up balance berhasil!');
+                // Ambil balance terbaru
+                $updatedUser = $this->userModel->findById($userId);
+                $newBalanceFormatted = "Rp " . number_format($updatedUser['balance'] ?? 0);
+
+                echo json_encode([
+                    'status' => 'success',
+                    'message' => 'Top up balance berhasil!',
+                    'new_balance_formatted' => $newBalanceFormatted
+                ]);
             } else {
-                $this->redirect('/', 'Top up balance gagal. Silakan coba lagi.', 'error');
+                 http_response_code(500); // Internal Server Error
+                echo json_encode(['status' => 'error', 'message' => 'Gagal memperbarui balance.']);
             }
         } catch (Exception $e) {
-            error_log('Top up error: ' . $e->getMessage());
-            $this->redirect('/', 'Terjadi kesalahan saat top up.', 'error');
+            error_log('API Top up error: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
         }
-    }
-
-    private function redirect($url, $message = null, $messageType = 'success') {
-        if ($message) {
-            $_SESSION['flash_message'] = [
-                'message' => $message,
-                'type' => $messageType
-            ];
-        }
-        header('Location: ' . $url);
-        exit;
+        exit; 
     }
 }
 ?>

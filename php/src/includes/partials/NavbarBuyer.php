@@ -48,7 +48,7 @@ if ($currentUserId){
             <button type="button" class="button button-balance" id="top-up-button">
                 <img src="/public/assets/icons/wallet.svg" alt="Dompet" class="button-balance-icon">
                 
-                <span class="button-balance-text"><?php echo $balance; ?></span>
+                <span class="button-balance-text" id="balance-display" ><?php echo $balance; ?></span>
             </button>
             
             <div class="navbar-dropdown">
