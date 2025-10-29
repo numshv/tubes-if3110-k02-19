@@ -1,17 +1,37 @@
 <?php
 
 session_start();
+
+$request_uri = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
+
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductDiscoveryController.php';
+require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/controllers/UserController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
 
 $path = trim($request,'/');
 
+$productController = new ProductController();
+$userController = new UserController();
+
 switch($path) {
   case '':
     require __DIR__ . '/pages/home.php';
+    break;
+  case 'products':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getAllProducts();
+    break;
+  case 'products/categories':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getCategories();
+    break;
+  case 'products/filter':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getFilteredProducts();
     break;
   case 'products':
     $homeController = new ProductDiscoveryController();
@@ -43,14 +63,28 @@ switch($path) {
     $authController = new AuthController();
     $authController->registerSeller();
     break;
-  case 'auth/logout':
+
+  case 'balance/topup':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $userController->topUpBalance(); 
+    } else {
+        http_response_code(405); 
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+
+  case 'logout':
     $authController = new AuthController();
     $authController->logout();
     break;
 
   default:
-    http_response_code(404);
-    echo '<h1>404 Not Found</h1>';
+    if (preg_match('#^/product/(\d+)$#', $request_uri, $matches)) {
+        $productId = $matches[1];
+        $productController->show($productId);
+    } else {
+        echo '<h1>Error 404</h1>';
+    }
     break;
 }
 

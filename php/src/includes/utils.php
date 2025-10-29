@@ -37,3 +37,175 @@ function getFieldValue($field, $formData, $default = '') {
 function isLoggedIn() {
   return isset($_SESSION['user_id']);
 }
+
+function loadNavbar() {
+    $baseDir = __DIR__ . '/partials/';
+
+    if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+        require_once $baseDir . 'NavbarSeller.php';
+    } elseif (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'BUYER') {
+        require_once $baseDir . 'NavbarBuyer.php';
+    } else {
+        require_once $baseDir . 'NavbarGuest.php';
+    }
+}
+
+function renderQuantitySelector(
+    $initialValue = 1, 
+    $maxValue = 100, 
+    $idPrefix = 'qty',
+    $inputName = null 
+) {
+    $currentValue = max(1, min($initialValue, $maxValue));
+    
+    $minusDisabled = ($currentValue <= 1) ? 'disabled' : '';
+    $plusDisabled = ($currentValue >= $maxValue) ? 'disabled' : '';
+    
+    $containerId = htmlspecialchars($idPrefix) . '-selector';
+    $minusId = htmlspecialchars($idPrefix) . '-minus';
+    $plusId = htmlspecialchars($idPrefix) . '-plus';
+    $valueId = htmlspecialchars($idPrefix) . '-value';
+    $inputId = htmlspecialchars($idPrefix) . '-input';
+?>
+    <div class="quantity-selector" 
+         id="<?php echo $containerId; ?>" 
+         data-max="<?php echo $maxValue; ?>" 
+         data-value-id="<?php echo $valueId; ?>"
+         data-minus-id="<?php echo $minusId; ?>"
+         data-plus-id="<?php echo $plusId; ?>"
+         data-input-id="<?php echo $inputId; ?>"> 
+        
+        <button type="button" 
+                class="quantity-button quantity-button--minus" 
+                id="<?php echo $minusId; ?>" 
+                <?php echo $minusDisabled; ?>>-</button>
+        
+        <span class="quantity-value" id="<?php echo $valueId; ?>">
+            <?php echo $currentValue; ?>
+        </span>
+        
+        <button type="button" 
+                class="quantity-button quantity-button--plus" 
+                id="<?php echo $plusId; ?>" 
+                <?php echo $plusDisabled; ?>>+</button>
+
+        <?php if ($inputName): ?>
+            <input type="hidden" 
+                   name="<?php echo htmlspecialchars($inputName); ?>" 
+                   id="<?php echo $inputId; ?>"
+                   value="<?php echo $currentValue; ?>">
+        <?php endif; ?>
+    </div>
+<?php
+}
+
+function renderLoadingOverlay($id = 'global-loading', $text = 'Processing...') {
+?>
+    <div class="loading-overlay" id="<?php echo htmlspecialchars($id); ?>">
+        <div class="spinner"></div>
+        <span><?php echo htmlspecialchars($text); ?></span>
+    </div>
+<?php
+}
+
+
+function renderLoginRequiredModal($modalId = 'login-required-modal') {
+?>
+    <div class="modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
+    
+    <div class="modal" id="<?php echo htmlspecialchars($modalId); ?>">
+        <div class="modal-content login-required-modal">
+            
+            <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+            
+            <img src="/public/assets/icons/dinkie.svg" alt="Dinkie" class="placeholder-icon">
+            
+            <div class="modal-text">
+                <h2>Walah, belum login</h2>
+                <p>Login untuk menambahkan ke keranjang</p>
+            </div>
+            
+            <a href="/login" class="button button-solid modal-action-btn">Masuk</a>
+            
+        </div>
+    </div>
+<?php
+} 
+
+
+function renderTopUpModal($modalId = 'topup-modal') {
+    $presetAmounts = [10000, 50000, 100000, 200000, 500000];
+    $amountDisplayId = htmlspecialchars($modalId) . '-amount-display';
+    $amountInputId = htmlspecialchars($modalId) . '-amount-input';
+    $clearBtnId = htmlspecialchars($modalId) . '-clear-btn';
+    $submitBtnId = htmlspecialchars($modalId) . '-submit-btn';
+?>
+    <div class="modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
+
+    <div class="modal topup-modal" id="<?php echo htmlspecialchars($modalId); ?>">
+        <form id="<?php echo htmlspecialchars($modalId); ?>-form" action="/balance/topup" method="POST">
+            <div class="modal-content">
+                <!-- <div class="modal-loading-overlay" id="<?php echo htmlspecialchars($modalId); ?>-loading">
+                     <div class="spinner"></div>
+                     <span>Processing...</span>
+                 </div> -->
+                 
+                <button type="button" class="modal-close-btn" aria-label="Close modal">&times;</button>
+
+                <h2 class="modal-title">Balance Top-Up</h2>
+                <hr class="modal-separator">
+
+                <div class="topup-amount-section">
+                    <label class="topup-label" for="<?php echo $amountDisplayId; ?>">Top-Up Amount</label>
+                    <div class="amount-display">
+                        <span class="currency">Rp</span>
+
+                        <input
+                            type="text"
+                            class="amount-input-display"
+                            id="<?php echo $amountDisplayId; ?>"
+                            placeholder="0"
+                            data-min="1000"
+                            value=""
+                            inputmode="numeric"
+                        >
+                        <button type="button" class="amount-clear-btn" id="<?php echo $clearBtnId; ?>">&times;</button>
+                    </div>
+                    <input type="hidden" name="amount" id="<?php echo $amountInputId; ?>" value="0">
+                </div>
+
+                <div class="preset-buttons-container">
+                    <?php foreach ($presetAmounts as $amount): ?>
+                        <button
+                            type="button"
+                            class="preset-amount-btn"
+                            data-amount="<?php echo $amount; ?>">
+                            Rp <?php echo number_format($amount); ?>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+
+                <button
+                    type="submit"
+                    class="button button-solid topup-submit-btn"
+                    id="<?php echo $submitBtnId; ?>"
+                    disabled>
+                    Top Up
+                </button>
+
+            </div>
+        </form>
+    </div>
+<?php
+}
+
+
+function renderToastContainer($containerId = 'toast-container') {
+?>
+    <div id="<?php echo htmlspecialchars($containerId); ?>" class="toast-container">
+        </div>
+<?php
+}
+
+
+?>

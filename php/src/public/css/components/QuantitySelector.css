@@ -1,0 +1,45 @@
+
+.quantity-selector {
+  padding: 3px 5px;
+  background: white;
+  border-radius: 5px;
+  border: 1px solid rgba(170, 180, 200, 0.50); 
+  display: inline-flex; 
+  align-items: center;
+  gap: 16px;
+  height: 28px; 
+}
+
+.quantity-button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  
+  font-family: 'Nunito Sans', sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  text-align: center;
+  color: #00AA5B; 
+  font-weight: bold;
+  
+  cursor: pointer;
+  line-height: 1; 
+  min-width: 16px; 
+  transition: color 0.2s ease;
+}
+
+.quantity-value {
+  color: #40444E;
+  font-size: 14px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-weight: 600;
+  text-align: center;
+  user-select: none; 
+  min-width: 14px; 
+}
+
+.quantity-button:disabled {
+  color: #AAB4C8; 
+  cursor: not-allowed;
+}
