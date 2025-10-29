@@ -7,6 +7,7 @@ $request_uri = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/UserController.php';
+require_once __DIR__ . '/controllers/StoreController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -15,6 +16,7 @@ $path = trim($request,'/');
 
 $productController = new ProductController();
 $userController = new UserController();
+$storeController = new StoreController();
 
 switch($path) {
   case '':
@@ -46,6 +48,11 @@ switch($path) {
         http_response_code(405); 
         echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
     }
+    break;
+  
+  case (preg_match('#^/store/(\d+)$#', $request_uri, $matches) ? true : false):
+    $storeId = $matches[1];
+    $storeController->show($storeId);
     break;
 
   case 'logout':

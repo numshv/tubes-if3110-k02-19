@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
 
 body {
-    background-color: #f8f9fa;
+    background-color: #ffffff;
     font-family: 'Nunito Sans', sans-serif;
     line-height: 1.6;
 }
@@ -177,6 +177,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 15px;
+    max-width: 30%;
 }
 
 .add-to-cart-top {
@@ -219,6 +220,8 @@ body {
     display: flex;
     align-items: center;
     gap: 18px;
+    min-width: 0 !important;
+    /* overflow: hidden !important; */
 }
 .action-product-image {
     width: 44px;
@@ -253,7 +256,12 @@ body {
     color: black;
     font-size: 16px;
     font-weight: 600;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap ;
+    white-space: nowrap ; 
+    overflow: hidden ; 
+    text-overflow: ellipsis ; 
+    min-width: 0 ;
+    flex: 1;
 }
 
 .action-box-divider {
