@@ -18,6 +18,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <title>Home</title>
     <link rel="stylesheet" href="../public/css/components/NavbarGuest.css">
     <link rel="stylesheet" href="../public/css/components/NavbarBuyer.css">
+    <link rel="stylesheet" href="../public/css/components/NavbarSeller.css">
     <link rel="stylesheet" href="../public/css/components/TopupModal.css">
     <link rel="stylesheet" href="../public/css/components/Toast.css">
     <link rel="stylesheet" href="../public/css/home.css">
