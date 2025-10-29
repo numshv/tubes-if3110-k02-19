@@ -21,6 +21,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <link rel="stylesheet" href="../public/css/components/NavbarSeller.css">
     <link rel="stylesheet" href="../public/css/components/TopupModal.css">
     <link rel="stylesheet" href="../public/css/components/Toast.css">
+    <link rel="stylesheet" href="../public/css/components/Loading.css">
     <link rel="stylesheet" href="../public/css/home.css">
     <link rel="stylesheet" href="../public/css/components/Modal.css">
   </head>
