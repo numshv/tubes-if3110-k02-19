@@ -213,17 +213,17 @@ class Product {
         $sql .= " AND product_id IN (SELECT product_id FROM product_category WHERE category_id IN (" . implode(',', $placeholders) . "))";
     }
 
-      if (isset($filters['min_price']) && isset($filters['max_price']) && 
-          is_numeric($filters['min_price']) && is_numeric($filters['max_price'])) {
-        $sql .= " AND price BETWEEN :min_price AND :max_price";
-        $params[':min_price'] = (float)$filters['min_price'];
-        $params[':max_price'] = (float)$filters['max_price'];
-      }
+    if ((isset($filters['min_price']) && is_numeric($filters['min_price'])) || 
+        (isset($filters['max_price']) && is_numeric($filters['max_price']))) {
+      $sql .= " AND price BETWEEN :min_price AND :max_price";
+      $params[':min_price'] = isset($filters['min_price']) ? (float)$filters['min_price'] : 0;
+      $params[':max_price'] = isset($filters['max_price']) ? (float)$filters['max_price'] : 99999999;
+    }
 
-      if (isset($filters['keyword']) && !empty($filters['keyword'])) {
-        $sql .= " AND product_name ILIKE :keyword";
-        $params[':keyword'] = '%' . $filters['keyword'] . '%';
-      }
+    if (isset($filters['keyword']) && !empty($filters['keyword'])) {
+      $sql .= " AND product_name ILIKE :keyword";
+      $params[':keyword'] = '%' . $filters['keyword'] . '%';
+    }
 
     if ($limit > 0) {
       $sql .= " LIMIT :limit";
@@ -268,10 +268,11 @@ class Product {
         $sql .= " AND product_id IN (SELECT product_id FROM product_category WHERE category_id IN (" . implode(',', $placeholders) . "))";
       }
 
-      if (isset($filters['min_price']) && isset($filters['max_price']) && is_numeric($filters['min_price']) && is_numeric($filters['max_price'])) {
+      if ((isset($filters['min_price']) && is_numeric($filters['min_price'])) || 
+          (isset($filters['max_price']) && is_numeric($filters['max_price']))) {
         $sql .= " AND price BETWEEN :min_price AND :max_price";
-        $params[':min_price'] = (float)$filters['min_price'];
-        $params[':max_price'] = (float)$filters['max_price'];
+        $params[':min_price'] = isset($filters['min_price']) ? (float)$filters['min_price'] : 0;
+        $params[':max_price'] = isset($filters['max_price']) ? (float)$filters['max_price'] : 99999999;
       }
 
       if (isset($filters['keyword']) && !empty($filters['keyword'])) {

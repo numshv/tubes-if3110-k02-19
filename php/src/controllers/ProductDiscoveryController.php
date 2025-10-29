@@ -91,7 +91,8 @@ class ProductDiscoveryController {
     $filters = [];
 
     if (!empty($_GET['categories']) && is_array($_GET['categories'])) {
-      $filters['categories'] = $this->getCategoryIds($_GET['categories']);
+      // Categories are now sent as IDs directly from JavaScript
+      $filters['categories'] = array_map('intval', $_GET['categories']);
     }
 
     if (!empty($_GET['min_price']) && is_numeric($_GET['min_price'])) {

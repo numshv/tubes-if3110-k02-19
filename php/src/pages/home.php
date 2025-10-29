@@ -29,7 +29,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <?php loadNavbar(); ?>
     <?php renderLoginRequiredModal();  ?>
     <?php renderTopUpModal();  ?>
-    <?php renderLoadingOverlay();?>
+    <!-- <?php renderLoadingOverlay();?> -->
     <!-- navbar -->
 
     <div class="home-page">

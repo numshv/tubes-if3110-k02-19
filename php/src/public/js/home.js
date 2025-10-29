@@ -28,7 +28,6 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function setupEventListeners() {
-    // Search with debounce
     searchBar.addEventListener('input', (e) => {
       clearTimeout(debounceTimeout);
       debounceTimeout = setTimeout(() => {
@@ -39,20 +38,17 @@ document.addEventListener('DOMContentLoaded', function() {
       }, 500);
     });
 
-    // Category dropdown toggle
     categoryButton.addEventListener('click', (e) => {
       e.preventDefault();
       categoryDropdown.classList.toggle('active');
     });
 
-    // Close dropdown when clicking outside
     document.addEventListener('click', (e) => {
       if (!categoryButton.contains(e.target) && !categoryDropdown.contains(e.target)) {
         categoryDropdown.classList.remove('active');
       }
     });
 
-    // Price filters
     minPriceInput.addEventListener('input', debouncePrice);
     maxPriceInput.addEventListener('input', debouncePrice);
   }
@@ -86,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function renderCategories(categories) {
     categoryDropdown.innerHTML = categories.map(category => `
       <div class="category-item">
-        <input type="checkbox" id="category-${category.category_id}" value="${category.name}" />
+        <input type="checkbox" id="category-${category.category_id}" value="${category.category_id}" data-name="${category.name}" />
         <label for="category-${category.category_id}">${category.name}</label>
       </div>
     `).join('');
@@ -104,6 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function updateSelectedCategories() {
     const checkedBoxes = categoryDropdown.querySelectorAll('input[type="checkbox"]:checked');
     currentFilters.categories = Array.from(checkedBoxes).map(cb => cb.value);
+    console.log('Selected categories:', currentFilters.categories);
   }
 
   async function fetchProducts() {
@@ -124,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
       
       if (currentFilters.categories.length > 0) {
         currentFilters.categories.forEach(category => {
-          params.append('categories[]', category);
+          params.append('categories', category);
         });
       }
       
@@ -220,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Previous button
     paginationHTML += `
       <button ${!has_previous ? 'disabled' : ''} onclick="changePage(${current_page - 1})">
-        ← Previous
+        ←
       </button>
     `;
 
@@ -253,7 +250,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Next button
     paginationHTML += `
       <button ${!has_next ? 'disabled' : ''} onclick="changePage(${current_page + 1})">
-        Next →
+        →
       </button>
     `;
 
