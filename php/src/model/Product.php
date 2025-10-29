@@ -35,6 +35,39 @@ class Product {
     }
   }
 
+  public function getAllProductsDetails($limit = 0, $offset = 0) {
+    try {
+      $sql = "SELECT p.*,
+                     s.store_name,
+                     s.store_description,
+                     s.store_logo_path
+              FROM product p
+              INNER JOIN store s ON p.store_id = s.store_id
+              WHERE p.deleted_at IS NULL
+              ORDER BY p.product_name ASC";
+      $params = [];
+
+      if ($limit > 0) {
+        $sql .= " LIMIT :limit";
+        $params[':limit'] = $limit;
+
+        if ($offset > 0) {
+          $sql .= " OFFSET :offset";
+          $params[':offset'] = $offset;
+        }
+      }
+
+      $stmt = $this->db->prepare($sql);
+      $stmt->execute($params);
+
+      $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
+      return $result ?: [];
+    } catch (PDOException $e) {
+      error_log('Error fetching product details: ' . $e->getMessage());
+      return [];
+    }
+  }
+
   public function getProductById($id) {
     try {
       if (!is_numeric($id) || $id <= 0) {
@@ -164,7 +197,10 @@ class Product {
   }
 
   public function getFilteredProducts($filters, $limit = 10, $offset = 0) {
-    $sql = "SELECT * FROM product WHERE 1=1";
+    $sql = "SELECT p.*, s.store_name, s.store_description, s.store_logo_path
+            FROM product p
+            INNER JOIN store s ON p.store_id = s.store_id
+            WHERE p.deleted_at IS NULL AND 1=1";
     $params = [];
 
     if (isset($filters['categories']) && is_array($filters['categories']) && count($filters['categories']) > 0) {
@@ -192,6 +228,11 @@ class Product {
     if ($limit > 0) {
       $sql .= " LIMIT :limit";
       $params[':limit'] = $limit;
+      
+      if ($offset > 0) {
+        $sql .= " OFFSET :offset";
+        $params[':offset'] = $offset;
+      }
     }
 
     $stmt = $this->db->prepare($sql);
@@ -214,7 +255,7 @@ class Product {
 
   public function getTotalProductCount($filters = []) {
     try {
-      $sql = "SELECT COUNT(*) as total FROM product WHERE 1=1";
+      $sql = "SELECT COUNT(*) as total FROM product WHERE deleted_at IS NULL AND 1=1";
       $params = [];
 
       if (isset($filters['categories']) && is_array($filters['categories']) && count($filters['categories']) > 0) {

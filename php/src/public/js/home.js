@@ -101,13 +101,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Update selected categories
   function updateSelectedCategories() {
     const checkedBoxes = categoryDropdown.querySelectorAll('input[type="checkbox"]:checked');
     currentFilters.categories = Array.from(checkedBoxes).map(cb => cb.value);
   }
 
-  // Fetch products with current filters
   async function fetchProducts() {
     if (isLoading) return;
     
@@ -192,13 +190,18 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="product-info">
           <div class="product-name">${product.product_name}</div>
           <div class="product-price">Rp ${formatPrice(product.price)}</div>
-          ${product.store_name ? `<div class="product-store">${product.store_name}</div>` : ''}
+          <div class="product-store">
+            ${product.store_logo_path ? 
+              `<img src="${product.store_logo_path}" alt="${product.store_name}" class="store-logo" />` : 
+              ''
+            }
+            ${product.store_name || 'Unknown Store'}
+          </div>
         </div>
       </div>
     `).join('');
   }
 
-  // Format price with thousands separator
   function formatPrice(price) {
     return new Intl.NumberFormat('id-ID').format(price);
   }

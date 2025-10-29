@@ -61,26 +61,6 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 
         </div>
       </div>
-
-      <ul>
-          <?php 
-          if (empty($products)): 
-          ?>
-              <li>Belum ada produk untuk ditampilkan.</li>
-          <?php 
-          else: 
-              foreach ($products as $product): 
-          ?>
-              <li>
-                  <a href="/product/<?php echo htmlspecialchars($product['product_id']); ?>">
-                      <?php echo htmlspecialchars($product['product_name']); ?>
-                  </a>
-              </li>
-          <?php 
-              endforeach; 
-          endif;
-          ?>
-      </ul>
     </div>
     <?php renderToastContainer(); ?>
     <script src="/public/js/global.js"></script>

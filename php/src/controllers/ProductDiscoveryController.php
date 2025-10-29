@@ -17,7 +17,7 @@ class ProductDiscoveryController {
       $limit = max(1, min(20, (int)($_GET['limit'] ?? 12)));
       $offset = ($page - 1) * $limit;
 
-      $products = $this->productModel->getAllProducts($limit, $offset);
+      $products = $this->productModel->getAllProductsDetails($limit, $offset);
       
       $totalProducts = $this->productModel->getTotalProductCount([]);
       $totalPages = ceil($totalProducts / $limit);
