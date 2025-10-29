@@ -48,7 +48,7 @@ switch($path) {
     }
     break;
 
-  case 'auth/logout':
+  case 'logout':
     $authController = new AuthController();
     $authController->logout();
     break;
