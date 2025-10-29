@@ -2,8 +2,8 @@ Options -Indexes
 
 RewriteEngine On
 
-# Stop processing if already in the /public directory
 RewriteRule ^public/ - [L]
 
-# Push every other request to index.php
+RewriteRule ^uploads/ - [L]
+
 RewriteRule ^(.+)$ index.php [QSA]

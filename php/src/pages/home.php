@@ -30,40 +30,43 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <?php loadNavbar(); ?>
     <?php renderLoginRequiredModal();  ?>
     <?php renderTopUpModal();  ?>
-    <?php renderLoadingOverlay();?>
+    <!-- <?php renderLoadingOverlay();?> -->
+    <!-- navbar -->
 
+    <div class="home-page">
+      <form class="home-header" id="form-filter-search" method="GET" action="/products/filter-search">
+        <div class="home-search">
+          <input type="text" class="search-bar" id="home-search-bar" placeholder="Cari produk...">
+        </div>
+        <div class="home-categories">
+          <button class="category-button" id="home-category-button">
+            <span>Kategori</span>
+            <span>▼</span>
+          </button>
+          <div class="category-dropdown" id="home-category-dropdown">
 
-    <main>
-      <h1>Welcome to wbdpedia</h1>
-      <p>This is the home page.</p>
-      <?php
-        echo '<p>Session ID: ' . session_id() . '</p>';
-      ?>
-      <h2><?php echo $welcomeMessage; ?></h2>
-      <h2>Daftar Produk:</h2>
-      <ul>
-          <?php 
-          if (empty($products)): 
-          ?>
-              <li>Belum ada produk untuk ditampilkan.</li>
-          <?php 
-          else: 
-              foreach ($products as $product): 
-          ?>
-              <li>
-                  <a href="/product/<?php echo htmlspecialchars($product['product_id']); ?>">
-                      <?php echo htmlspecialchars($product['product_name']); ?>
-                  </a>
-              </li>
-          <?php 
-              endforeach; 
-          endif;
-          ?>
-      </ul>
-    </main>
+          </div>
+        </div>
+        <div class="home-price">
+          <input type="number" class="price-input" id="min-price" placeholder="Harga Min">
+          <span> - </span>
+          <input type="number" class="price-input" id="max-price" placeholder="Harga Max">
+        </div>
+      </form>
+      <div class="home-body">
+        <div class="products-grid" id="home-products-grid">
+
+        </div>
+
+        <div class="pagination" id="home-pagination">
+
+        </div>
+      </div>
+    </div>
     <?php renderToastContainer(); ?>
     <script src="/public/js/global.js"></script>
     <script src="../public/js/components/ModalTrigger.js"></script> 
     <script src="../public/js/components/TopupModal.js"></script>
+    <script src="../public/js/home.js"></script>
   </body>
 </html>

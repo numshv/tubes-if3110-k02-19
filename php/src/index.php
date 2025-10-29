@@ -5,6 +5,7 @@ session_start();
 $request_uri = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 
 require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/ProductDiscoveryController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/StoreController.php';
@@ -20,7 +21,31 @@ $storeController = new StoreController();
 
 switch($path) {
   case '':
-    $productController->index();
+    require __DIR__ . '/pages/home.php';
+    break;
+  case 'products':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getAllProducts();
+    break;
+  case 'products/categories':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getCategories();
+    break;
+  case 'products/filter':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getFilteredProducts();
+    break;
+  case 'products':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getAllProducts();
+    break;
+  case 'products/categories':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getCategories();
+    break;
+  case 'products/filter':
+    $homeController = new ProductDiscoveryController();
+    $homeController->getFilteredProducts();
     break;
   case 'login':
     require __DIR__ . '/pages/auth/login.php';
