@@ -121,8 +121,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     balanceDisplay.textContent = result.new_balance_formatted;
                 }
                 hideModal();
+                showToast(result.message || 'Top up berhasil!', 'success');
                 // alert(result.message || 'Top up berhasil!'); 
             } else {
+                showToast(result.message || 'Top up gagal. Silakan coba lagi.', 'error');   
                 // alert(result.message || 'Top up gagal. Silakan coba lagi.');
             }
 

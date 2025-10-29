@@ -19,6 +19,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <link rel="stylesheet" href="../public/css/components/NavbarGuest.css">
     <link rel="stylesheet" href="../public/css/components/NavbarBuyer.css">
     <link rel="stylesheet" href="../public/css/components/TopupModal.css">
+    <link rel="stylesheet" href="../public/css/components/Toast.css">
     <link rel="stylesheet" href="../public/css/home.css">
     <link rel="stylesheet" href="../public/css/components/Modal.css">
   </head>
@@ -58,6 +59,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
           ?>
       </ul>
     </main>
+    <?php renderToastContainer(); ?>
     <script src="/public/js/global.js"></script>
     <script src="../public/js/components/ModalTrigger.js"></script> 
     <script src="../public/js/components/TopupModal.js"></script>
