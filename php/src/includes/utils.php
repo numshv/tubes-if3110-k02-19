@@ -200,4 +200,12 @@ function renderTopUpModal($modalId = 'topup-modal') {
 }
 
 
+function renderToastContainer($containerId = 'toast-container') {
+?>
+    <div id="<?php echo htmlspecialchars($containerId); ?>" class="toast-container">
+        </div>
+<?php
+}
+
+
 ?>

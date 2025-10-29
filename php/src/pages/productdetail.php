@@ -15,6 +15,7 @@ $isLoggedIn = isLoggedIn();
     <link rel="stylesheet" href="/public/css/components/NavbarBuyer.css">
     <link rel="stylesheet" href="/public/css/components/QuantitySelector.css">
     <link rel="stylesheet" href="/public/css/components/Modal.css">
+    <link rel="stylesheet" href="/public/css/components/Toast.css">
     <link rel="stylesheet" href="/public/css/components/TopupModal.css">
     <link rel="stylesheet" href="/public/css/productdetail.css">
 </head>
@@ -151,6 +152,7 @@ $isLoggedIn = isLoggedIn();
 
     </div> 
     <?php renderLoginRequiredModal(); ?>
+    <?php renderToastContainer(); ?>
     <script src="/public/js/global.js"></script>
     <script src="/public/js/components/QuantitySelector.js"></script>
     <script src="/public/js/components/ModalTrigger.js"></script>
