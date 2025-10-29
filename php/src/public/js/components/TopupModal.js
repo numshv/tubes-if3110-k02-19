@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const amount = amountHiddenInput.value;
         if (amount <= 0) return; 
 
-        loadingOverlay.classList.add('show');
+        showLoading();
         submitBtn.disabled = true;
         closeBtn.disabled = true; 
 
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Fetch error:', error);
             // alert('Terjadi kesalahan koneksi. Silakan coba lagi.');
         } finally {
-            loadingOverlay.classList.remove('show');
+            hideLoading();
             updateAmountState(amountHiddenInput.value);
             closeBtn.disabled = false;
         }

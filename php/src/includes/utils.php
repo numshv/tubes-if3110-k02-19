@@ -99,6 +99,15 @@ function renderQuantitySelector(
 <?php
 }
 
+function renderLoadingOverlay($id = 'global-loading', $text = 'Processing...') {
+?>
+    <div class="loading-overlay" id="<?php echo htmlspecialchars($id); ?>">
+        <div class="spinner"></div>
+        <span><?php echo htmlspecialchars($text); ?></span>
+    </div>
+<?php
+}
+
 
 function renderLoginRequiredModal($modalId = 'login-required-modal') {
 ?>
@@ -136,10 +145,10 @@ function renderTopUpModal($modalId = 'topup-modal') {
     <div class="modal topup-modal" id="<?php echo htmlspecialchars($modalId); ?>">
         <form id="<?php echo htmlspecialchars($modalId); ?>-form" action="/balance/topup" method="POST">
             <div class="modal-content">
-                <div class="modal-loading-overlay" id="<?php echo htmlspecialchars($modalId); ?>-loading">
+                <!-- <div class="modal-loading-overlay" id="<?php echo htmlspecialchars($modalId); ?>-loading">
                      <div class="spinner"></div>
                      <span>Processing...</span>
-                 </div>
+                 </div> -->
                  
                 <button type="button" class="modal-close-btn" aria-label="Close modal">&times;</button>
 

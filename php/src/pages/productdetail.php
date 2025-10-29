@@ -23,6 +23,7 @@ $isLoggedIn = isLoggedIn();
     <?php loadNavbar(); ?>
     <?php renderLoginRequiredModal();  ?>
     <?php renderTopUpModal();  ?>
+    <?php renderLoadingOverlay();?>
 
     <div class="product-detail-page">
 
@@ -150,6 +151,7 @@ $isLoggedIn = isLoggedIn();
 
     </div> 
     <?php renderLoginRequiredModal(); ?>
+    <script src="/public/js/global.js"></script>
     <script src="/public/js/components/QuantitySelector.js"></script>
     <script src="/public/js/components/ModalTrigger.js"></script>
     <script src="/public/js/components/TopupModal.js"></script>

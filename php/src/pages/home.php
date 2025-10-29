@@ -27,6 +27,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <?php loadNavbar(); ?>
     <?php renderLoginRequiredModal();  ?>
     <?php renderTopUpModal();  ?>
+    <?php renderLoadingOverlay();?>
 
 
     <main>
@@ -57,6 +58,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
           ?>
       </ul>
     </main>
+    <script src="/public/js/global.js"></script>
     <script src="../public/js/components/ModalTrigger.js"></script> 
     <script src="../public/js/components/TopupModal.js"></script>
   </body>
