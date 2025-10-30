@@ -1,14 +1,18 @@
 <?php
 require_once __DIR__ . '/../model/Product.php';
+require_once __DIR__ . '/../model/Cart.php';
+require_once __DIR__ . '/../includes/utils.php';
 require_once __DIR__ . '/../config.php';
 
 class ProductController {
     private $db;
     private $productModel;
+    private $cartModel;
 
     public function __construct() {
         $this->db = getDatabase(); 
         $this->productModel = new Product();
+        $this->cartModel = new Cart();
     }
 
     public function index() {
@@ -33,6 +37,15 @@ class ProductController {
             
             if ($productData) {
                 require __DIR__ . '/../pages/productdetail.php';
+                $currentCartQuantity = 0;
+                if(isLoggedIn() && ($_SESSION['user_role'] ??'') === 'BUYER'){
+                    $userId = $_SESSION['user_id'];
+                    $currentCartQuantity = $this->cartModel->getQuantityOfItemInCart($userId, (int)$id);
+                }
+
+                $productData['current_cart_quantity'] = $currentCartQuantity;
+
+
             } else {
                 $this->showNotFound();
             }

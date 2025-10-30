@@ -1,0 +1,166 @@
+.cart-page-container {
+    padding: 30px 138px; 
+    background-color: #f8f9fa; 
+    min-height: calc(100vh - 64px); 
+    box-sizing: border-box;
+    padding: 50px auto;
+}
+
+.cart-page-title {
+    color: #212121;
+    font-size: 36px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 800;
+    margin: 0 0 17px 0;
+}
+
+.cart-layout {
+    display: flex;
+    align-items: flex-start; 
+    gap: 20px;
+}
+
+.cart-main-content {
+    flex-grow: 1; 
+    min-width: 0; 
+}
+
+.empty-cart-container {
+    width: 100%; 
+    min-height: 240px; 
+    background: white;
+    border-radius: 10px;
+    padding: 20px 40px; 
+    box-sizing: border-box;
+    display: flex;
+    /* justify-content: center;  */
+    align-items: center;
+}
+
+.empty-cart-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 60px; 
+    flex-wrap: wrap; 
+}
+
+/* .empty-cart-image {
+    width: 100px;
+    height: 100px;
+    background-color: #f0f0f0; 
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #999;
+    font-size: 14px;
+    text-align: center;
+    flex-shrink: 0;
+} */
+
+.empty-cart-text {
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.empty-cart-text h2 {
+    color: black;
+    font-size: 30px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    margin: 0;
+}
+
+.empty-cart-text p {
+    color: #6F7071;
+    font-size: 20px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+    margin: 0;
+    margin-bottom: 30px;
+}
+
+.empty-cart-text .button-start-shopping {
+    width: 160px;
+    height: 40px;
+    font-size: 16px;
+}
+
+
+/* --- Ringkasan Belanja (Kanan) --- */
+.cart-summary {
+    flex-shrink: 0; 
+    width: 335px;
+}
+
+.cart-summary-box {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.cart-summary-box h3 {
+    color: black;
+    font-size: 24px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    margin: 0;
+}
+
+.summary-details {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.summary-itemization {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #6F7071;
+    font-size: 18px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+}
+
+.summary-divider {
+    height: 1px; 
+    background-color: rgba(170, 180, 200, 0.25);
+    border: none;
+}
+
+.summary-checkout-btn {
+    width: 100%;
+    height: 40px;
+    font-size: 18px;
+    border: none;
+    background-color: #00AA5B;
+    color: white;
+}
+.summary-checkout-btn[disabled] {
+    background: #E4EBF5;
+    color: #AAB4C8;
+    cursor: not-allowed;
+    border: none;
+}
+
+/* --- Placeholder untuk 'Cart Penuh' --- */
+.cart-item-list {
+    /* (Style untuk daftar item akan ada di sini) */
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+}

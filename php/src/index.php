@@ -8,6 +8,7 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/StoreController.php';
+require_once __DIR__ . '/controllers/CartController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -17,6 +18,7 @@ $path = trim($request,'/');
 $productController = new ProductController();
 $userController = new UserController();
 $storeController = new StoreController();
+$cartController = new CartController();
 
 switch($path) {
   case '':
@@ -27,6 +29,9 @@ switch($path) {
     break;
   case 'register':
     require __DIR__ . '/pages/auth/register.php';
+    break;  
+  case 'cart':
+    $cartController->index();
     break;  
   case 'auth/login':
     $authController = new AuthController();
@@ -47,6 +52,15 @@ switch($path) {
     } else {
         http_response_code(405); 
         echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+  
+  case 'cart/add':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+          $cartController->add();
+    } else {
+          header('Location: /'); 
+          exit;
     }
     break;
   
