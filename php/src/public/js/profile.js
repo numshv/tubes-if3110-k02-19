@@ -43,6 +43,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       
+      const originalText = submitUpdateProfileBtn.textContent;
+      submitUpdateProfileBtn.disabled = true;
+      submitUpdateProfileBtn.innerHTML = '<span class="loading-spinner"></span> Memproses...';
+      submitUpdateProfileBtn.style.opacity = '0.7';
+      
       submitUpdateProfileBtn.classList.add('active');
       submitChangePasswordBtn.classList.remove('active');
       
@@ -54,6 +59,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.showConfirmationModal) {
         window.showConfirmationModal();
       }
+      
+      setTimeout(() => {
+        if (submitUpdateProfileBtn.disabled) {
+          submitUpdateProfileBtn.disabled = false;
+          submitUpdateProfileBtn.innerHTML = originalText;
+          submitUpdateProfileBtn.style.opacity = '1';
+        }
+      }, 100);
     });
   }
 
@@ -61,10 +74,14 @@ document.addEventListener('DOMContentLoaded', () => {
     submitChangePasswordBtn.addEventListener('click', (e) => {
       e.preventDefault();
       
-      // Check if button is disabled
       if (submitChangePasswordBtn.disabled) {
         return;
       }
+      
+      const originalText = submitChangePasswordBtn.textContent;
+      submitChangePasswordBtn.disabled = true;
+      submitChangePasswordBtn.innerHTML = '<span class="loading-spinner"></span> Memproses...';
+      submitChangePasswordBtn.style.opacity = '0.7';
       
       submitChangePasswordBtn.classList.add('active');
       submitUpdateProfileBtn.classList.remove('active');
@@ -77,6 +94,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.showConfirmationModal) {
         window.showConfirmationModal();
       }
+      
+      setTimeout(() => {
+        if (submitChangePasswordBtn.disabled) {
+          submitChangePasswordBtn.disabled = false;
+          submitChangePasswordBtn.innerHTML = originalText;
+          submitChangePasswordBtn.style.opacity = '1';
+        }
+      }, 100);
     });
   }
 
@@ -178,16 +203,22 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateButtonStates() {
     if (submitUpdateProfileBtn) {
       const isValid = checkProfileFormValidity();
-      submitUpdateProfileBtn.disabled = !isValid;
-      submitUpdateProfileBtn.style.opacity = isValid ? '1' : '0.5';
-      submitUpdateProfileBtn.style.cursor = isValid ? 'pointer' : 'not-allowed';
+      
+      if (!submitUpdateProfileBtn.innerHTML.includes('loading-spinner')) {
+        submitUpdateProfileBtn.disabled = !isValid;
+        submitUpdateProfileBtn.style.opacity = isValid ? '1' : '0.5';
+        submitUpdateProfileBtn.style.cursor = isValid ? 'pointer' : 'not-allowed';
+      }
     }
     
     if (submitChangePasswordBtn) {
       const isValid = checkPasswordFormValidity();
-      submitChangePasswordBtn.disabled = !isValid;
-      submitChangePasswordBtn.style.opacity = isValid ? '1' : '0.5';
-      submitChangePasswordBtn.style.cursor = isValid ? 'pointer' : 'not-allowed';
+      
+      if (!submitChangePasswordBtn.innerHTML.includes('loading-spinner')) {
+        submitChangePasswordBtn.disabled = !isValid;
+        submitChangePasswordBtn.style.opacity = isValid ? '1' : '0.5';
+        submitChangePasswordBtn.style.cursor = isValid ? 'pointer' : 'not-allowed';
+      }
     }
   }
 
