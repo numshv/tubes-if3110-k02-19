@@ -226,16 +226,6 @@ class User {
         $params[':address'] = $userData['address'];
       }
 
-      if (isset($userData['newPassword']) && !empty($userData['newPassword']) && isset($userData['oldPassword']) && !empty($userData['oldPassword'])) {
-        if ($this->verifyPassword($userId, $userData['oldPassword'])) {
-          $hashedNewPassword = password_hash($userData['newPassword'], PASSWORD_DEFAULT);
-          $sql .= "password = :password, ";
-          $params[':password'] = $hashedNewPassword;
-        } else {
-          return false; 
-        }
-      }
-
       $sql .= "updated_at = NOW() WHERE user_id = :user_id";
       $params[':user_id'] = $userId;
 
@@ -244,21 +234,6 @@ class User {
 
     } catch (PDOException $e) {
       error_log('Update profile failed: ' . $e->getMessage());
-      return false;
-    }
-  }
-
-  private function verifyPassword($userId, $password) {
-    try {
-      $user = $this->findById($userId);
-      
-      if ($user && password_verify($password, $user['password'])) {
-        return true;
-      }
-      
-      return false;
-    } catch (Exception $e) {
-      error_log('Password verification failed: ' . $e->getMessage());
       return false;
     }
   }

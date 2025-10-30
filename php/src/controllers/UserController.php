@@ -108,10 +108,8 @@ class UserController {
 		// validasi input
 		$name = trim($_POST['name']);
 		$address = trim($_POST['address']);
-		$newPassword = trim($_POST['newPassword']);
-		$oldPassword = trim($_POST['oldPassword']);
 
-		if (!$userId || !$name || !$address || !$newPassword || !$oldPassword) {
+		if (!$userId || !$name || !$address) {
 			http_response_code(400); 
 			echo json_encode(['status' => 'error', 'message' => 'Semua field harus diisi.']);
 			exit;
@@ -120,8 +118,6 @@ class UserController {
 		$userData = [
 			'name' => $name,
 			'address' => $address,
-			'newPassword' => $newPassword,
-			'oldPassword' => $oldPassword
 		];
 
 		try {
@@ -138,6 +134,48 @@ class UserController {
 			}
 		} catch (Exception $e) {
 			error_log('API Update User Profile error: ' . $e->getMessage());
+			http_response_code(500);
+			echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
+		}
+	}
+
+	public function updatePassword() {
+		header('Content-Type: application/json');
+
+		if (!isLoggedIn()) {
+			http_response_code(401); 
+			echo json_encode(['status' => 'error', 'message' => 'Anda harus login.']);
+			exit;
+		}
+
+		$userId = $_SESSION['user_id'];
+
+		$currentPassword = trim($_POST['old_password']);
+		$newPassword = trim($_POST['new_password']);
+		$confirmNewPassword = trim($_POST['confirm_new_password']);
+
+		if (!$currentPassword || !$newPassword) {
+			http_response_code(400); 
+			echo json_encode(['status' => 'error', 'message' => 'Semua field harus diisi.']);
+			exit;
+		}
+
+		if ($newPassword !== $confirmNewPassword) {
+			http_response_code(400); 
+			echo json_encode(['status' => 'error', 'message' => 'Password baru dan konfirmasi tidak cocok.']);
+			exit;
+		}
+
+		try {
+			$update = $this->userModel->changePassword($userId, $currentPassword, $newPassword);
+			if ($update) {
+				echo json_encode(['status' => 'success', 'message' => 'Password berhasil diperbarui.']);
+			} else {
+				http_response_code(400); 
+				echo json_encode(['status' => 'error', 'message' => 'Gagal memperbarui password. Periksa kembali password lama Anda.']);
+			}
+		} catch (Exception $e) {
+			error_log('API Update Password error: ' . $e->getMessage());
 			http_response_code(500);
 			echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
 		}
