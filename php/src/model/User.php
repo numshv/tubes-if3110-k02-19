@@ -211,6 +211,55 @@ class User {
         return $errors;
     }
 
+  public function updateProfile($userId, $userData) {
+    try {
+      $sql = "UPDATE users SET ";
+      $params = [];
+
+      if (isset($userData['name']) && !empty($userData['name'])) {
+        $sql .= "name = :name, ";
+        $params[':name'] = $userData['name'];
+      }
+
+      if (isset($userData['address']) && !empty($userData['address'])) {
+        $sql .= "address = :address, ";
+        $params[':address'] = $userData['address'];
+      }
+
+      $sql .= "updated_at = NOW() WHERE user_id = :user_id";
+      $params[':user_id'] = $userId;
+
+      $stmt = $this->db->prepare($sql);
+      return $stmt->execute($params);
+
+    } catch (PDOException $e) {
+      error_log('Update profile failed: ' . $e->getMessage());
+      return false;
+    }
+  }
+
+  public function changePassword($userId, $oldPassword, $newPassword) {
+    try {
+      $user = $this->findById($userId);
+      
+      if (!$user || !password_verify($oldPassword, $user['password'])) {
+        return false; 
+      }
+      
+      $hashedNewPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+      
+      $sql = "UPDATE users SET password = :new_password, updated_at = NOW() WHERE user_id = :user_id";
+      $stmt = $this->db->prepare($sql);
+      return $stmt->execute([
+          ':new_password' => $hashedNewPassword,
+          ':user_id' => $userId
+      ]);
+    } catch (PDOException $e) {
+      error_log('Change password failed: ' . $e->getMessage());
+      return false;
+    }
+  }
+
 }
 
 ?>

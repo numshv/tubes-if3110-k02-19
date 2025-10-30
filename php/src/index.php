@@ -49,7 +49,23 @@ switch($path) {
   case 'auth/register/seller':
     $authController->registerSeller();
     break;
-
+  case 'profile':
+    $userController->showProfile();
+    break;
+  case 'profile/update':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+      $userController->updateUserProfile();
+    } else {
+      header('Location: /profile');
+    }
+    break;
+  case 'profile/change-password':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $userController->updatePassword();
+    } else {
+        header('Location: /profile');
+    }
+    break;
   case 'balance/topup':
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $userController->topUpBalance(); 
