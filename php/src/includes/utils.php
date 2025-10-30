@@ -207,5 +207,26 @@ function renderToastContainer($containerId = 'toast-container') {
 <?php
 }
 
+function renderConfirmationModal(
+    $modalId = 'confirmation-modal',
+    $title = 'Apakah Anda yakin ingin mengubah data diri?',
+    $confirmButtonText = 'Ubah Data',
+) {
+    ?>
+    <div class="modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay">
+        <div class="modal-content confirmation-modal">
+            <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+                        
+            <div class="modal-text">
+                <h2><?php echo htmlspecialchars($title) ?></h2>
+            </div>
+
+            <button type="submit" id="confirm-btn" class="button modal-action-btn"><?php echo htmlspecialchars($confirmButtonText) ?></button>            
+        </div>
+    </div>
+
+    <?php
+}
+
 
 ?>

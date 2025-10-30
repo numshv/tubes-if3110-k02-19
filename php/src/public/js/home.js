@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
   
-  const apiEndpoint = '/products';
+  const ajaxEndpoint = '/products';
   let debounceTimeout;
   
   const searchBar = document.getElementById('home-search-bar');
@@ -21,9 +21,9 @@ document.addEventListener('DOMContentLoaded', function() {
     maxPrice: ''
   };
 
-  async function init() {
-    await loadCategories();
-    await fetchProducts();
+  function init() {
+    loadCategories();
+    fetchProducts();
     setupEventListeners();
   }
 
@@ -65,17 +65,35 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // Load categories for dropdown
-  async function loadCategories() {
-    try {
-      const response = await fetch(`${apiEndpoint}/categories`);
-      const data = await response.json();
-      
-      if (data.success && data.data.categories) {
-        renderCategories(data.data.categories);
+  function loadCategories() {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', `${ajaxEndpoint}/categories`, true);
+    
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          try {
+            const data = JSON.parse(xhr.responseText);
+            if (data.success && data.data.categories) {
+              renderCategories(data.data.categories);
+            }
+          } catch (error) {
+            // console.error('Error parsing categories response:', error);
+            showError('Terjadi kesalahan saat memuat kategori');
+          }
+        } else {
+          // console.error('Error loading categories:', xhr.status, xhr.statusText);
+          showError('Terjadi kesalahan saat memuat kategori');
+        }
       }
-    } catch (error) {
-      console.error('Error loading categories:', error);
-    }
+    };
+    
+    xhr.onerror = function() {
+      // console.error('Network error loading categories');
+      showError('Terjadi kesalahan saat memuat kategori');
+    };
+    
+    xhr.send();
   }
 
   // categories dropdown
@@ -103,51 +121,69 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('Selected categories:', currentFilters.categories);
   }
 
-  async function fetchProducts() {
+  function fetchProducts() {
     if (isLoading) return;
     
     isLoading = true;
     showLoadingSkeleton();
 
-    try {
-      const params = new URLSearchParams({
-        page: currentPage,
-        limit: productsPerPage
-      });
+    const params = new URLSearchParams({
+      page: currentPage,
+      limit: productsPerPage
+    });
 
-      if (currentFilters.keyword) {
-        params.append('keyword', currentFilters.keyword);
-      }
-      
-      if (currentFilters.categories.length > 0) {
-        currentFilters.categories.forEach(category => {
-          params.append('categories', category);
-        });
-      }
-      
-      if (currentFilters.minPrice) {
-        params.append('min_price', currentFilters.minPrice);
-      }
-      
-      if (currentFilters.maxPrice) {
-        params.append('max_price', currentFilters.maxPrice);
-      }
-
-      const response = await fetch(`${apiEndpoint}/filter?${params.toString()}`);
-      const data = await response.json();
-
-      if (data.success) {
-        renderProducts(data.data.products);
-        renderPagination(data.data.pagination);
-      } else {
-        showError(data.message || 'Terjadi kesalahan saat memuat produk');
-      }
-    } catch (error) {
-      console.error('Error fetching products:', error);
-      showError('Terjadi kesalahan saat memuat produk');
-    } finally {
-      isLoading = false;
+    if (currentFilters.keyword) {
+      params.append('keyword', currentFilters.keyword);
     }
+    
+    if (currentFilters.categories.length > 0) {
+      currentFilters.categories.forEach(category => {
+        params.append('categories', category);
+      });
+    }
+    
+    if (currentFilters.minPrice) {
+      params.append('min_price', currentFilters.minPrice);
+    }
+    
+    if (currentFilters.maxPrice) {
+      params.append('max_price', currentFilters.maxPrice);
+    }
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', `${ajaxEndpoint}/filter?${params.toString()}`, true);
+    
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        isLoading = false;
+        
+        if (xhr.status === 200) {
+          try {
+            const data = JSON.parse(xhr.responseText);
+            if (data.success) {
+              renderProducts(data.data.products);
+              renderPagination(data.data.pagination);
+            } else {
+              showError(data.message || 'Terjadi kesalahan saat memuat produk');
+            }
+          } catch (error) {
+            // console.error('Error parsing products response:', error);
+            showError('Terjadi kesalahan saat memuat produk');
+          }
+        } else {
+          // console.error('Error fetching products:', xhr.status, xhr.statusText);
+          showError('Terjadi kesalahan saat memuat produk');
+        }
+      }
+    };
+    
+    xhr.onerror = function() {
+      isLoading = false;
+      // console.error('Network error fetching products');
+      showError('Terjadi kesalahan saat memuat produk');
+    };
+    
+    xhr.send();
   }
 
   // skeleton

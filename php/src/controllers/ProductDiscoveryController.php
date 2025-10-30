@@ -110,23 +110,6 @@ class ProductDiscoveryController {
     return $filters;
   }
 
-  private function loadView($viewName, $data = []) {
-    // Extract data to variables
-    extract($data);
-    
-    // Include the view file
-    $viewPath = __DIR__ . "/../view/{$viewName}.php";
-    if (file_exists($viewPath)) {
-      include $viewPath;
-    } else {
-      // Fallback error view
-      echo "<h1>View not found: {$viewName}</h1>";
-      if (isset($data['message'])) {
-        echo "<p>" . htmlspecialchars($data['message']) . "</p>";
-      }
-    }
-  }
-
   public function getFilteredProducts() {
     try {
       header('Content-Type: application/json');

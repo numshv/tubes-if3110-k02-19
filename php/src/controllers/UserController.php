@@ -152,7 +152,7 @@ class UserController {
 
 		$currentPassword = trim($_POST['old_password']);
 		$newPassword = trim($_POST['new_password']);
-		$confirmNewPassword = trim($_POST['confirm_new_password']);
+		$confirmNewPassword = trim($_POST['confirm_password']);
 
 		if (!$currentPassword || !$newPassword) {
 			http_response_code(400); 
@@ -178,6 +178,34 @@ class UserController {
 			error_log('API Update Password error: ' . $e->getMessage());
 			http_response_code(500);
 			echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
+		}
+	}
+
+	public function showProfile() {
+		if (!isLoggedIn()) {
+			header('Location: /login');
+			exit;
+		}
+
+		try {
+			$currentUserId = $_SESSION['user_id'];
+			$user = $this->userModel->findById($currentUserId);
+
+			if (!$user) {
+				session_destroy();
+				header('Location: /');
+				exit;
+			}
+
+			if (is_object($user)) {
+				$user = (array) $user;
+			}
+
+			require __DIR__ . '/../pages/profile.php';
+		} catch (Exception $e) {
+			error_log('Error menampilkan profile: ' . $e->getMessage());
+			header('Location: /login');
+			exit;
 		}
 	}
 }
