@@ -124,6 +124,7 @@ switch($path) {
         $productId = $matches[1];
         $productController->show($productId);
     } else {
+        http_response_code(404);
         echo '<h1>Error 404</h1>';
     }
     break;
