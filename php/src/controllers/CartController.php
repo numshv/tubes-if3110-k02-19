@@ -1,5 +1,4 @@
 <?php
-
 require_once __DIR__ . '/../model/Cart.php';
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/utils.php';
@@ -20,11 +19,38 @@ class CartController {
         }
         
         $userId = $_SESSION['user_id'];
+        
         $cartItems = $this->cartModel->getCartItemsByUserId($userId); 
         
+        $groupedCart = [];
+        $totalItem = 0;
+        $totalPrice = 0;
+
+        foreach ($cartItems as $item) {
+            $isProductAvailable = $item['product_id'] && !$item['product_deleted_at'] && $item['product_stock'] > 0;
+            $isStoreAvailable = $item['store_id']; // Asumsi toko tidak di-soft-delete, jika bisa, cek juga
+            $item['is_available'] = $isProductAvailable && $isStoreAvailable;
+            
+            if (!$isStoreAvailable) {
+                $item['status_message'] = 'Toko tidak tersedia';
+            } else if (!$isProductAvailable) {
+                $item['status_message'] = 'Produk tidak tersedia';
+            } else {
+                $item['status_message'] = null;
+            }
+
+            if ($item['is_available']) {
+                $totalItem += $item['quantity'];
+                $totalPrice += $item['quantity'] * $item['product_price'];
+            }
+            
+            $storeName = $item['store_name'] ?? 'Toko Lainnya'; 
+            $groupedCart[$storeName][] = $item;
+        }
+        
         $cartSummary = [
-            'total_item' => 0,
-            'total_price' => 0
+            'total_item' => $totalItem,
+            'total_price' => $totalPrice
         ];
         
         require __DIR__ . '/../pages/cart.php';
@@ -76,6 +102,67 @@ class CartController {
             } else {
                 $this->redirectBackWithError($result['message']);
             }
+        }
+    }
+
+    public function update() {
+        $this->handleAjaxRequest(function($userId) {
+            $cartItemId = $_POST['cart_item_id'] ?? null;
+            $quantity = $_POST['quantity'] ?? null;
+
+            if (empty($cartItemId) || $quantity === null || !is_numeric($cartItemId) || !is_numeric($quantity)) {
+                return ['success' => false, 'message' => 'Data tidak valid.'];
+            }
+            
+            // Panggil model untuk update
+            return $this->cartModel->updateItemQuantity((int)$userId, (int)$cartItemId, (int)$quantity);
+        });
+    }
+
+    public function delete() {
+        $this->handleAjaxRequest(function($userId) {
+            $cartItemId = $_POST['cart_item_id'] ?? null;
+
+            if (empty($cartItemId) || !is_numeric($cartItemId)) {
+                return ['success' => false, 'message' => 'Item ID tidak valid.'];
+            }
+            
+            // Panggil model untuk hapus
+            return $this->cartModel->removeItem((int)$userId, (int)$cartItemId);
+        }); 
+    }
+
+    private function handleAjaxRequest(callable $action) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->jsonResponse(405, 'error', 'Method not allowed.');
+            return;
+        }
+        if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
+            $this->jsonResponse(401, 'error', 'Login sebagai Buyer diperlukan.');
+            return;
+        }
+
+        try {
+            $userId = $_SESSION['user_id'];
+            $result = $action($userId); // Jalankan aksi (update/delete)
+
+            if ($result['success']) {
+                // FIX: Flatten data structure
+                $responseData = array_merge(
+                    ['status' => 'success', 'message' => $result['message']],
+                    $result['data'] ?? []
+                );
+                
+                http_response_code(200);
+                header('Content-Type: application/json');
+                echo json_encode($responseData);
+                exit;
+            } else {
+                $this->jsonResponse(400, 'error', $result['message']);
+            }
+        } catch (Exception $e) {
+            error_log('Cart AJAX error: ' . $e->getMessage());
+            $this->jsonResponse(500, 'error', 'Terjadi kesalahan server.');
         }
     }
 

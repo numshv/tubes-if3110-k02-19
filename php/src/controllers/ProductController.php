@@ -36,7 +36,6 @@ class ProductController {
             $productData = $this->productModel->getProductDetailById((int)$id);
             
             if ($productData) {
-                require __DIR__ . '/../pages/productdetail.php';
                 $currentCartQuantity = 0;
                 if(isLoggedIn() && ($_SESSION['user_role'] ??'') === 'BUYER'){
                     $userId = $_SESSION['user_id'];
@@ -45,7 +44,7 @@ class ProductController {
 
                 $productData['current_cart_quantity'] = $currentCartQuantity;
 
-
+                require __DIR__ . '/../pages/productdetail.php';
             } else {
                 $this->showNotFound();
             }

@@ -22,11 +22,13 @@ $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
     <link rel="stylesheet" href="/public/css/components/Toast.css">
     <link rel="stylesheet" href="/public/css/components/TopupModal.css">
     <link rel="stylesheet" href="/public/css/components/Loading.css">
-        <link rel="stylesheet" href="/public/css/cart.css">
+    <link rel="stylesheet" href="/public/css/cart.css">
+    <link rel="stylesheet" href="/public/css/components/ConfirmModal.css">
 </head>
 <body style="margin: 0;">
     <?php loadNavbar(); ?>
     <?php renderTopUpModal();  ?>
+    <?php renderConfirmModal(); ?> <
     <?php renderLoadingOverlay();?>
     <?php renderToastContainer();?>
 
@@ -56,8 +58,62 @@ $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
                 <?php else: ?>
                     
                     <div class="cart-item-list">
-                        <p>Daftar item di keranjang akan muncul di sini.</p>
+                        <div class="cart-controls">
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="cart-checkbox" id="select-all">
+                                Pilih Semua (<?php echo count($groupedCart); ?>)
+                            </label>
+                            <button class="button-link" id="delete-selected">Hapus</button>
                         </div>
+                        
+                        <?php foreach ($groupedCart as $storeName => $items): ?>
+                        <div class="store-group">
+                            <div class="store-header">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" class="cart-checkbox store-checkbox">
+                                    <span class="store-name"><?php echo htmlspecialchars($storeName); ?></span>
+                                </label>
+                            </div>
+                            
+                            <?php foreach ($items as $item): ?>
+                            <?php $isDisabled = !$item['is_available']; ?>
+                            <div class="cart-item <?php echo $isDisabled ? 'disabled' : ''; ?>">
+                                <label class="checkbox-label item-checkbox">
+                                    <input type="checkbox" class="cart-checkbox item-checkbox" <?php echo $isDisabled ? 'disabled' : ''; ?>>
+                                </label>
+                                <img src="<?php echo htmlspecialchars($item['main_image_path'] ?? '/public/assets/icons/image-off.svg'); ?>" alt="<?php echo htmlspecialchars($item['product_name']); ?>" class="cart-item-image">
+                                
+                                <div class="cart-item-details">
+                                    <span class="item-name"><?php echo htmlspecialchars($item['product_name'] ?? 'Produk Dihapus'); ?></span>
+                                    <span class="item-price-unit">Harga satuan: Rp <?php echo number_format($item['product_price'] ?? 0); ?></span>
+                                    <span class="item-price-total">Rp <?php echo number_format(($item['product_price'] ?? 0) * $item['quantity']); ?></span>
+                                </div>
+                                
+                                <div class="cart-item-actions">
+                                    <?php if ($isDisabled): ?>
+                                        <span class="item-status-warning">
+                                            <img src="/public/assets/icons/warning.svg" alt="Warning">
+                                            <?php echo htmlspecialchars($item['status_message']); ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <button class="button-icon" title="Hapus">
+                                            <img src="/public/assets/icons/trash.svg" alt="Hapus">
+                                        </button>
+                                        <?php 
+                                        renderQuantitySelector(
+                                            $item['quantity'], 
+                                            $item['product_stock'], 
+                                            'cart-' . $item['cart_item_id'], 
+                                            'quantity[' . $item['cart_item_id'] . ']'
+                                        ); 
+                                        ?>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
                     
                 <?php endif; ?>
             </div>
@@ -80,7 +136,7 @@ $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
                         <button 
                             type="button" 
                             class="button summary-checkout-btn" 
-                            <?php echo empty($cartItems) ? 'disabled' : ''; ?>>
+                            <?php echo empty($groupedCart) || $cartSummary['total_item'] == 0 ? 'disabled' : ''; ?>>
                             Beli
                         </button>
                     </div>
@@ -89,9 +145,12 @@ $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
             
         </div>
     </main>
-    <script src="/public/assets/js/global.js"></script>
-    <script src="/public/assets/js/components/modalTrigger.js"></script>
-    <script src="/public/assets/js/components/topUpModal.js"></script>
+    <script src="/public/js/global.js"></script>
+    <script src="/public/js/components/modalTrigger.js"></script>
+    <script src="/public/js/components/QuantitySelector.js"></script>
+    <script src="/public/js/components/topUpModal.js"></script>
+    <script src="/public/js/cart.js"></script>
+    <script src="/public/js/components/ConfirmModal.js"></script>
 </body>
 
 

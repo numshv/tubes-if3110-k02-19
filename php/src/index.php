@@ -63,6 +63,14 @@ switch($path) {
           exit;
     }
     break;
+
+  case 'cart/update':
+    $cartController->update();
+    break;
+    
+  case 'cart/delete':
+    $cartController->delete();
+    break;
   
   case (preg_match('#^/store/(\d+)$#', $request_uri, $matches) ? true : false):
     $storeId = $matches[1];

@@ -1,0 +1,20 @@
+
+=== UPDATE CART [2025-10-31 06:26:55] ===
+User ID: 1
+Cart Item ID: 3
+New Quantity: 1
+Existing item: {"product_id":2,"quantity":1}
+Product stock: 50
+Update executed: YES
+Rows affected: 1
+SUCCESS: Cart updated
+
+=== UPDATE CART [2025-10-31 06:28:23] ===
+User ID: 1
+Cart Item ID: 3
+New Quantity: 2
+Existing item: {"product_id":2,"quantity":1}
+Product stock: 50
+Update executed: YES
+Rows affected: 1
+SUCCESS: Cart updated

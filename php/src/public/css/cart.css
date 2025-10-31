@@ -1,3 +1,7 @@
+* {
+    font-family: 'Nunito Sans', sans-serif;
+}
+
 .cart-page-container {
     padding: 30px 138px; 
     background-color: #f8f9fa; 
@@ -159,8 +163,228 @@
 
 /* --- Placeholder untuk 'Cart Penuh' --- */
 .cart-item-list {
-    /* (Style untuk daftar item akan ada di sini) */
+    background: transparent; /* Hapus background putih jika ada */
+    border-radius: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Jarak antar grup toko */
+}
+
+.cart-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
     background: white;
     border-radius: 10px;
+    margin-bottom: 5px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #40444E;
+    cursor: pointer;
+}
+
+.cart-checkbox {
+  accent-color: #28a745; 
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: middle;
+}
+.button-link {
+    background: none;
+    border: none;
+    color: #E02954; /* Warna merah */
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
+.store-group {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden; /* Agar rapi */
+}
+
+.store-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.store-name {
+    font-size: 16px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
     padding: 20px;
+    gap: 15px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.store-group .cart-item:last-child {
+    border-bottom: none; /* Hapus border di item terakhir */
+}
+
+.cart-item-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 5px;
+    background-color: #f0f0f0; /* Placeholder */
+    flex-shrink: 0;
+}
+
+.cart-item-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0; /* Untuk truncate */
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #40444E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.item-price-unit, .item-price-total {
+    font-size: 14px;
+    color: #6F7071;
+}
+.item-price-total {
+    font-weight: 700;
+    color: #40444E;
+}
+
+.cart-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+    margin-left: auto; /* Dorong ke kanan */
+}
+
+.button-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+}
+.button-icon img {
+    width: 20px;
+    height: 20px;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+.button-icon:hover img {
+    opacity: 1;
+}
+
+.item-status-warning {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #DE9F15; /* Warna kuning warning */
+    font-size: 13px;
+    font-weight: 600;
+}
+.item-status-warning img {
+    width: 16px;
+    height: 16px;
+}
+
+.cart-item.disabled {
+    background-color: #fcfcfc;
+    opacity: 0.7;
+}
+.cart-item.disabled .item-name,
+.cart-item.disabled .item-price-total {
+    color: #AAB4C8;
+    text-decoration: line-through;
+}
+
+.cart-item.disabled {
+    opacity: 0.6;
+    background-color: #f5f5f5;
+    pointer-events: none; /* Prevent interaction with most elements */
+}
+
+.cart-item.disabled .cart-item-image {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+.cart-item.disabled .item-name,
+.cart-item.disabled .item-price-unit,
+.cart-item.disabled .item-price-total {
+    color: #9CA3AF;
+}
+
+.cart-item.disabled .button-icon {
+    pointer-events: auto; 
+    opacity: 1;
+}
+
+.cart-item.disabled .button-icon:hover {
+    background-color: #fee;
+}
+
+.cart-item.disabled .quantity-selector {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.cart-item.disabled .quantity-button {
+    background-color: #e5e7eb;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.item-status-warning {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background-color: #FEF3C7;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #92400E;
+    font-weight: 600;
+}
+
+.item-status-warning img {
+    width: 16px;
+    height: 16px;
+}
+
+.store-group.disabled .store-header {
+    opacity: 0.6;
+}
+
+.store-group.disabled .store-name {
+    color: #9CA3AF;
+}
+
+.store-group.disabled .store-checkbox {
+    cursor: not-allowed;
+}
+
+/* Adjust cart-item-actions layout for disabled items */
+.cart-item.disabled .cart-item-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
 }
