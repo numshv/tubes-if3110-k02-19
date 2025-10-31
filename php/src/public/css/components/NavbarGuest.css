@@ -6,6 +6,9 @@
   box-shadow: 0px 0px 8px rgba(170, 180, 200, 0.4); 
   border-bottom: 1px #E4EBF5 solid;
   box-sizing: border-box; 
+  position: sticky;
+  top: 0;
+  z-index: 1000;
 }
 
 .navbar-container {
