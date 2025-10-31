@@ -10,6 +10,7 @@ require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/StoreController.php';
 require_once __DIR__ . '/controllers/CartController.php';
+require_once __DIR__ . '/controllers/CheckoutController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -22,6 +23,8 @@ $storeController = new StoreController();
 $authController = new AuthController();
 $productDiscoveryController = new ProductDiscoveryController();
 $cartController = new CartController();
+$CheckoutController = new CheckoutController();
+
 
 switch($path) {
   case '':
@@ -45,6 +48,10 @@ switch($path) {
     
   case 'cart':
     $cartController->index();
+    break; 
+    
+  case 'checkout':
+    $CheckoutController->index();
     break; 
    
   case 'auth/login':

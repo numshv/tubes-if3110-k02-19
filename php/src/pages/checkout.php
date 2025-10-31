@@ -62,12 +62,10 @@ $staticSummary = [
     <link rel="stylesheet" href="/public/css/checkout.css">
 </head>
 <body style="margin: 0;">
-    <?php // loadNavbar(); // Anda bisa uncomment ini jika filenya ada ?>
-    <?php // renderTopUpModal();  ?>
-    <?php // renderLoadingOverlay();?>
-    <?php // renderToastContainer();?>
-
-    <nav style="height: 64px; background: white; border-bottom: 1px solid #eee; display: flex; align-items: center; padding: 0 138px; font-size: 20px; font-weight: bold; box-sizing: border-box;">wbdpedia</nav>
+    <?php loadNavbar();  ?>
+    <?php renderTopUpModal();  ?>
+    <?php renderLoadingOverlay();?>
+    <?php renderToastContainer();?>
 
     <main class="cart-page-container">
         <h1 class="cart-page-title">Checkout</h1>

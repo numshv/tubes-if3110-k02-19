@@ -1,17 +1,12 @@
 <?php
-
 require_once __DIR__ . '/../includes/utils.php';
 $isLoggedIn = isLoggedIn();
-
 ?>
-
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>
-        Keranjang Belanja - wbdpedia
-    </title>
+    <title>Keranjang Belanja - wbdpedia</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/public/css/components/NavbarGuest.css">
     <link rel="stylesheet" href="/public/css/components/NavbarBuyer.css">
@@ -33,7 +28,7 @@ $isLoggedIn = isLoggedIn();
     <main class="cart-page-container">
         <h1 class="cart-page-title">Keranjang</h1>
         
-        <div class="cart-layout">
+        <form class="cart-layout" method="POST" action="/checkout">
             
             <div class="cart-main-content">
                 <?php if (empty($cartItems)): ?>
@@ -58,7 +53,7 @@ $isLoggedIn = isLoggedIn();
                                 <input type="checkbox" class="cart-checkbox" id="select-all">
                                 Pilih Semua (<?php echo count($groupedCart); ?>)
                             </label>
-                            <button class="button-link" id="delete-selected">Hapus</button>
+                            <button type="button" class="button-link" id="delete-selected">Hapus</button>
                         </div>
                         
                         <?php foreach ($groupedCart as $storeName => $items): ?>
@@ -72,10 +67,18 @@ $isLoggedIn = isLoggedIn();
                             
                             <?php foreach ($items['items'] as $item): ?>
                             <?php $isDisabled = !$item['is_available']; ?>
-                            <div class="cart-item <?php echo $isDisabled ? 'disabled' : ''; ?>">
-                                <label class="checkbox-label item-checkbox">
-                                    <input type="checkbox" class="cart-checkbox item-checkbox" <?php echo $isDisabled ? 'disabled' : ''; ?>>
+                            
+                            <div class="cart-item <?php echo $isDisabled ? 'disabled' : ''; ?>" 
+                                 data-price="<?php echo $item['product_price'] ?? 0; ?>">
+                                
+                                <label class="item-checkbox checkbox-label ">
+                                    <input type="checkbox" 
+                                           class="item-checkbox cart-checkbox " 
+                                           name="selected_items[]"
+                                           value="<?php echo $item['cart_item_id']; ?>"
+                                           <?php echo $isDisabled ? 'disabled' : ''; ?>>
                                 </label>
+                                
                                 <img src="<?php echo htmlspecialchars($item['main_image_path'] ?? '/public/assets/icons/image-off.svg'); ?>" alt="<?php echo htmlspecialchars($item['product_name']); ?>" class="cart-item-image">
                                 
                                 <div class="cart-item-details">
@@ -91,7 +94,7 @@ $isLoggedIn = isLoggedIn();
                                             <?php echo htmlspecialchars($item['status_message']); ?>
                                         </span>
                                     <?php else: ?>
-                                        <button class="button-icon" title="Hapus">
+                                        <button type="button" class="button-icon" title="Hapus">
                                             <img src="/public/assets/icons/trash.svg" alt="Hapus">
                                         </button>
                                         <?php 
@@ -120,17 +123,19 @@ $isLoggedIn = isLoggedIn();
                         <div class="summary-itemization">
                             <div class="summary-row">
                                 <span>Total item</span>
-                                <span><?php echo $cartSummary['total_item'] > 0 ? $cartSummary['total_item'] : '-'; ?></span>
+                                <span id="summary-total-item"><?php echo $cartSummary['total_item'] > 0 ? $cartSummary['total_item'] : '-'; ?></span>
                             </div>
                             <div class="summary-row">
                                 <span>Total harga</span>
-                                <span><?php echo $cartSummary['total_price'] > 0 ? 'Rp ' . number_format($cartSummary['total_price']) : '-'; ?></span>
+                                <span id="summary-total-price"><?php echo $cartSummary['total_price'] > 0 ? 'Rp ' . number_format($cartSummary['total_price']) : '-'; ?></span>
                             </div>
                         </div>
                         <hr class="summary-divider">
+                        
                         <button 
-                            type="button" 
+                            type="submit" 
                             class="button summary-checkout-btn" 
+                            id="checkout-button"
                             <?php echo empty($groupedCart) || $cartSummary['total_item'] == 0 ? 'disabled' : ''; ?>>
                             Beli
                         </button>
@@ -138,8 +143,7 @@ $isLoggedIn = isLoggedIn();
                 </div>
             </aside>
             
-        </div>
-    </main>
+        </form> </main>
     <script src="/public/js/global.js"></script>
     <script src="/public/js/components/modalTrigger.js"></script>
     <script src="/public/js/components/QuantitySelector.js"></script>
@@ -147,6 +151,4 @@ $isLoggedIn = isLoggedIn();
     <script src="/public/js/cart.js"></script>
     <script src="/public/js/components/ConfirmModal.js"></script>
 </body>
-
-
 </html>
