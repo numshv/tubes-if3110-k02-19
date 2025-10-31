@@ -19,6 +19,7 @@ $productController = new ProductController();
 $userController = new UserController();
 $storeController = new StoreController();
 $authController = new AuthController();
+$orderController = new OrderController();
 $productDiscoveryController = new ProductDiscoveryController();
 
 switch($path) {
@@ -74,12 +75,22 @@ switch($path) {
         echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
     }
     break;
-  
+  case 'orders/history':
+    $orderController->showOrderHistory();
+    break;
+  case 'orders/history/detail':
+    $orderController->getOrderDetail();
+    break;
+  case 'orders/history/filter':
+    $orderController->filterOrders();
+    break;
+  case 'orders/mark-received':
+    $orderController->markAsReceived();
+    break;
   case (preg_match('#^/store/(\d+)$#', $request_uri, $matches) ? true : false):
     $storeId = $matches[1];
     $storeController->show($storeId);
     break;
-
   case 'logout':
     $authController->logout();
     break;
