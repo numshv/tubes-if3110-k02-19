@@ -1,0 +1,31 @@
+.address-modal-content { gap: 20px; padding: 36px 48px; min-width: 560px; }
+.address-form-group { display: flex; flex-direction: column; width: 100%; gap: 12px; align-items: left; justify-content: left;}
+.address-form-group label { font-weight: 600; font-size: 16px; text-align: left; }
+.address-form-group textarea {
+    width: 100%;
+    box-sizing: border-box; 
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 16px;
+    resize: vertical;
+    min-height: 160px;
+}
+.address-form-group .error-text {
+    font-size: 12px;
+    color: #E02954;
+    display: none; 
+}
+.address-form-group textarea.error {
+    border-color: #E02954;
+}
+
+.address-submit-btn{
+    margin-top: 20px;
+    border: none !important;
+}
+
+hr{
+    margin-top: 20px;
+}
