@@ -7,7 +7,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
   $welcomeMessage = "Welcome, " . htmlspecialchars($_SESSION['username'] ?? 'User') . " (" . htmlspecialchars($userRole) . ")";
 } else {
   $userRole = "GUEST";
-  $welcomeMessage = "Welcome, GUEST" ;
+  $welcomeMessage = "Welcome, GUESTsss" ;
 }
 
 ?>

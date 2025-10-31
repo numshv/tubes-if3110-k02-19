@@ -1,0 +1,355 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const toggleBtn = document.getElementById("sidebar-toggle-btn");
+  const sidebar = document.getElementById("seller-sidebar");
+
+  if (toggleBtn && sidebar) {
+    toggleBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+    });
+
+    if (window.innerWidth <= 992) {
+      sidebar.classList.add("collapsed");
+    }
+  }
+
+  // State
+  let allProducts = window.initialProducts || [];
+  let filteredProducts = [];
+  let currentProductId = null;
+
+  // DOM Elements
+  const searchInput = document.getElementById("search-input");
+  const categoryFilter = document.getElementById("category-filter");
+  const sortSelect = document.getElementById("sort-select");
+  const tableBody = document.getElementById("products-table-body");
+  const loadingState = document.getElementById("loading-state");
+  const emptyState = document.getElementById("empty-state");
+  const productsContainer = document.getElementById("products-container");
+  const noResultsState = document.getElementById("no-results-state");
+
+  const deleteModal = document.getElementById("delete-modal");
+  const deleteModalOverlay = document.getElementById("delete-modal-overlay");
+  const productNameConfirm = document.getElementById("product-name-confirm");
+  const pendingOrdersWarning = document.getElementById(
+    "pending-orders-warning"
+  );
+  const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
+  const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
+  const deleteLoading = document.getElementById("delete-loading");
+
+  init();
+
+  function init() {
+    if (allProducts.length === 0) {
+      showEmptyState();
+    } else {
+      filteredProducts = [...allProducts];
+      renderProducts();
+    }
+
+    searchInput.addEventListener("input", debounce(handleSearch, 300));
+    categoryFilter.addEventListener("change", handleFilter);
+    sortSelect.addEventListener("change", handleSort);
+    cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+    deleteModalOverlay.addEventListener("click", closeDeleteModal);
+    confirmDeleteBtn.addEventListener("click", handleDelete);
+  }
+
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+
+  function handleSearch(e) {
+    const searchTerm = e.target.value.toLowerCase().trim();
+
+    filteredProducts = allProducts.filter((product) => {
+      const matchesSearch = product.product_name
+        .toLowerCase()
+        .includes(searchTerm);
+      const matchesCategory =
+        !categoryFilter.value ||
+        product.categories.some(
+          (cat) => cat.category_id == categoryFilter.value
+        );
+      return matchesSearch && matchesCategory;
+    });
+
+    renderProducts();
+  }
+
+  function handleFilter() {
+    const selectedCategory = categoryFilter.value;
+    const searchTerm = searchInput.value.toLowerCase().trim();
+
+    filteredProducts = allProducts.filter((product) => {
+      const matchesSearch = product.product_name
+        .toLowerCase()
+        .includes(searchTerm);
+      const matchesCategory =
+        !selectedCategory ||
+        product.categories.some((cat) => cat.category_id == selectedCategory);
+      return matchesSearch && matchesCategory;
+    });
+
+    renderProducts();
+  }
+
+  function handleSort() {
+    const sortValue = sortSelect.value;
+
+    switch (sortValue) {
+      case "name_asc":
+        filteredProducts.sort((a, b) =>
+          a.product_name.localeCompare(b.product_name)
+        );
+        break;
+      case "name_desc":
+        filteredProducts.sort((a, b) =>
+          b.product_name.localeCompare(a.product_name)
+        );
+        break;
+      case "price_asc":
+        filteredProducts.sort((a, b) => a.price - b.price);
+        break;
+      case "price_desc":
+        filteredProducts.sort((a, b) => b.price - a.price);
+        break;
+      case "stock_asc":
+        filteredProducts.sort((a, b) => a.stock - b.stock);
+        break;
+      case "stock_desc":
+        filteredProducts.sort((a, b) => b.stock - a.stock);
+        break;
+    }
+
+    renderProducts();
+  }
+
+  function renderProducts() {
+    if (filteredProducts.length === 0) {
+      showNoResults();
+      return;
+    }
+
+    hideAllStates();
+    productsContainer.style.display = "block";
+    noResultsState.style.display = "none";
+
+    tableBody.innerHTML = "";
+
+    filteredProducts.forEach((product) => {
+      const row = createProductRow(product);
+      tableBody.appendChild(row);
+    });
+  }
+
+  function createProductRow(product) {
+    const tr = document.createElement("tr");
+
+    const tdThumbnail = document.createElement("td");
+    const img = document.createElement("img");
+    img.src = product.main_image_path || "/public/assets/icons/image-off.svg";
+    img.alt = product.product_name;
+    img.className = "product-thumbnail";
+    tdThumbnail.appendChild(img);
+
+    const tdName = document.createElement("td");
+    tdName.className = "product-name";
+    tdName.textContent = product.product_name;
+    tdName.title = product.product_name;
+
+    const tdCategory = document.createElement("td");
+    if (product.categories && product.categories.length > 0) {
+      const categoryBadge = document.createElement("span");
+      categoryBadge.className = "category-badge";
+      categoryBadge.textContent = product.categories[0].name;
+      tdCategory.appendChild(categoryBadge);
+    } else {
+      tdCategory.textContent = "-";
+    }
+
+    const tdPrice = document.createElement("td");
+    tdPrice.className = "product-price";
+    tdPrice.textContent = "Rp " + formatNumber(product.price);
+
+    const tdStock = document.createElement("td");
+    tdStock.className = "product-stock";
+    tdStock.textContent = product.stock;
+
+    if (product.stock === 0) {
+      tdStock.classList.add("stock-low");
+    } else if (product.stock < 10) {
+      tdStock.classList.add("stock-medium");
+    } else {
+      tdStock.classList.add("stock-high");
+    }
+
+    const tdStatus = document.createElement("td");
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "status-badge";
+
+    if (product.stock === 0) {
+      statusBadge.classList.add("status-out-of-stock");
+      statusBadge.textContent = "Stok Habis";
+    } else if (product.stock < 10) {
+      statusBadge.classList.add("status-low-stock");
+      statusBadge.textContent = "Stok Menipis";
+    } else {
+      statusBadge.classList.add("status-available");
+      statusBadge.textContent = "Tersedia";
+    }
+    tdStatus.appendChild(statusBadge);
+
+    const tdActions = document.createElement("td");
+    const actionButtons = document.createElement("div");
+    actionButtons.className = "action-buttons";
+
+    const editBtn = document.createElement("a");
+    editBtn.href = `/products/edit/${product.product_id}`;
+    editBtn.className = "btn-icon btn-edit";
+    editBtn.innerHTML = `Edit`;
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "btn-icon btn-delete";
+    deleteBtn.textContent = "Hapus";
+    deleteBtn.onclick = () => openDeleteModal(product);
+
+    actionButtons.appendChild(editBtn);
+    actionButtons.appendChild(deleteBtn);
+    tdActions.appendChild(actionButtons);
+
+    tr.appendChild(tdThumbnail);
+    tr.appendChild(tdName);
+    tr.appendChild(tdCategory);
+    tr.appendChild(tdPrice);
+    tr.appendChild(tdStock);
+    tr.appendChild(tdStatus);
+    tr.appendChild(tdActions);
+
+    return tr;
+  }
+
+  function formatNumber(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function showEmptyState() {
+    hideAllStates();
+    emptyState.style.display = "flex";
+  }
+
+  function showNoResults() {
+    productsContainer.style.display = "block";
+    tableBody.innerHTML = "";
+    noResultsState.style.display = "block";
+  }
+
+  function hideAllStates() {
+    loadingState.style.display = "none";
+    emptyState.style.display = "none";
+    productsContainer.style.display = "none";
+    noResultsState.style.display = "none";
+  }
+  function openDeleteModal(product) {
+    currentProductId = product.product_id;
+    productNameConfirm.textContent = product.product_name;
+
+    pendingOrdersWarning.style.display = "none";
+    confirmDeleteBtn.disabled = false;
+
+    deleteModal.classList.add("show");
+    deleteModalOverlay.classList.add("show");
+  }
+
+  function closeDeleteModal() {
+    deleteModal.classList.remove("show");
+    deleteModalOverlay.classList.remove("show");
+    currentProductId = null;
+    deleteLoading.style.display = "none";
+  }
+  function handleDelete() {
+    if (!currentProductId) return;
+
+    confirmDeleteBtn.disabled = true;
+    cancelDeleteBtn.disabled = true;
+    deleteLoading.style.display = "flex";
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/products/delete/${currentProductId}`, true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+
+    xhr.onload = function () {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const data = JSON.parse(xhr.responseText);
+
+          if (data.status === "success") {
+            showToast("Produk berhasil dihapus!", "success");
+
+            allProducts = allProducts.filter(
+              (p) => p.product_id !== currentProductId
+            );
+            filteredProducts = filteredProducts.filter(
+              (p) => p.product_id !== currentProductId
+            );
+
+            closeDeleteModal();
+
+            if (allProducts.length === 0) {
+              showEmptyState();
+            } else {
+              renderProducts();
+            }
+          } else {
+            showToast(data.message || "Gagal menghapus produk.", "error");
+            resetDeleteButton();
+          }
+        } catch (err) {
+          console.error("Error parsing response:", err);
+          showToast("Gagal memproses respons server.", "error");
+          resetDeleteButton();
+        }
+      } else {
+        try {
+          const data = JSON.parse(xhr.responseText);
+          showToast(data.message || "Terjadi kesalahan server.", "error");
+        } catch (err) {
+          showToast("Terjadi kesalahan server. Kode: " + xhr.status, "error");
+        }
+        resetDeleteButton();
+      }
+    };
+
+    xhr.onerror = function () {
+      console.error("Request failed");
+      showToast("Gagal terhubung ke server.", "error");
+      resetDeleteButton();
+    };
+
+    xhr.send();
+
+    function resetDeleteButton() {
+      confirmDeleteBtn.disabled = false;
+      cancelDeleteBtn.disabled = false;
+      deleteLoading.style.display = "none";
+    }
+  }
+
+  function showToast(message, type = "success") {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.className = `toast show ${type}`;
+
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3000);
+  }
+});
