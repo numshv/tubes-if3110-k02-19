@@ -154,21 +154,55 @@ document.addEventListener('DOMContentLoaded', function() {
       loginButton.disabled = true;
       loginButton.innerHTML = '<span class="loading-spinner"></span> Masuk...';
       
-      setTimeout(() => {
-        loginForm.submit();
-      }, 100);
+      const formData = new FormData(loginForm);
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/auth/login', true);
+      
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+          loginButton.disabled = false;
+          loginButton.innerHTML = originalText;
+          
+          if (xhr.status === 200) {
+            try {
+              const response = JSON.parse(xhr.responseText);
+              if (response.status === 'success') {
+                window.location.href = response.redirect;
+                showToast('Login berhasil', 'success');
+              } else {
+                showError(emailInput, response.message || 'Login gagal');
+                showToast(response.message || 'Login gagal', 'error');
+              }
+            } catch (error) {
+              showError(emailInput, 'Terjadi kesalahan saat memproses respon');
+              showToast('Terjadi kesalahan saat memproses respon', 'error');
+            }
+          } else {
+            showError(emailInput, 'Terjadi kesalahan saat login');
+            showToast('Terjadi kesalahan saat login', 'error');
+          }
+        }
+      };
+      
+      xhr.onerror = function() {
+        loginButton.disabled = false;
+        loginButton.innerHTML = originalText;
+        showError(emailInput, 'Terjadi kesalahan jaringan');
+      };
+      
+      xhr.send(formData);
     });
   }
 
-  window.addEventListener('load', function() {
-    const flashMessages = document.querySelectorAll('.flash-message.error');
-    if (flashMessages.length > 0) {
-      setTimeout(() => {
-        flashMessages.forEach(message => {
-          message.style.opacity = '0';
-          setTimeout(() => message.remove(), 300);
-        });
-      }, 5000);
-    }
-  });
+  // window.addEventListener('load', function() {
+  //   const flashMessages = document.querySelectorAll('.flash-message.error');
+  //   if (flashMessages.length > 0) {
+  //     setTimeout(() => {
+  //       flashMessages.forEach(message => {
+  //         message.style.opacity = '0';
+  //         setTimeout(() => message.remove(), 300);
+  //       });
+  //     }, 5000);
+  //   }
+  // });
 });

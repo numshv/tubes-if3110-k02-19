@@ -131,46 +131,46 @@ class User {
     
     // nama
     if (empty($userData['name'])) {
-      $errors['name'] = 'Name tidak boleh kosong';
+      $errors[] = 'Name tidak boleh kosong';
     } elseif (strlen($userData['name']) < 2 || strlen($userData['name']) > 100) {
-      $errors['name'] = 'Nama harus antara 2 hingga 100 karakter';
+      $errors[] = 'Nama harus antara 2 hingga 100 karakter';
     }
     
     // email
     if (empty($userData['email'])) {
-        $errors['email'] = 'Email tidak boleh kosong';
+        $errors[] = 'Email tidak boleh kosong';
     } elseif (!filter_var($userData['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Format email tidak valid';
+        $errors[] = 'Format email tidak valid';
     } elseif ($this->emailExists($userData['email'])) {
-        $errors['email'] = 'Email sudah terdaftar';
+        $errors[] = 'Email sudah terdaftar';
     }
     
     // password
     if (empty($userData['password'])) {
-        $errors['password'] = 'Password tidak boleh kosong';
+        $errors[] = 'Password tidak boleh kosong';
     } elseif (strlen($userData['password']) < 8) {
-        $errors['password'] = 'Password harus setidaknya 8 karakter';
+        $errors[] = 'Password harus setidaknya 8 karakter';
     } elseif (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&\-_])[A-Za-z\d@$!%*?&\-_]{8,}$/', $userData['password'])) {
-        $errors['password'] = 'Password harus mengandung huruf besar, kecil, angka, dan simbol (@$!%*?&)';
+        $errors[] = 'Password harus mengandung huruf besar, kecil, angka, dan simbol (@$!%*?&)';
     }
     
     // address validation for both buyer and seller
     if (isset($userData['address'])) {
         if (empty($userData['address'])) {
-            $errors['address'] = 'Alamat tidak boleh kosong';
+            $errors[] = 'Alamat tidak boleh kosong';
         } elseif (strlen(trim($userData['address'])) < 10) {
-            $errors['address'] = 'Alamat harus minimal 10 karakter';
+            $errors[] = 'Alamat harus minimal 10 karakter';
         }
     }
     
     // confirm password
     if ($confirmPassword !== null && $userData['password'] !== $confirmPassword) {
-        $errors['confirm_password'] = 'Password tidak cocok';
+        $errors[] = 'Password tidak cocok';
     }
     
     // role
     if (empty($userData['role']) || !in_array($userData['role'], ['BUYER', 'SELLER'])) {
-        $errors['role'] = 'Role user tidak valid';
+        $errors[] = 'Role user tidak valid';
     }
     
     return $errors;

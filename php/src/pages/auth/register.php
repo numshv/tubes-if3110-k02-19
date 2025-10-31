@@ -1,8 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/utils.php';
 
-// Get flash messages and form data
-$flashMessage = getFlashMessage();
 $buyerErrors = getFormErrors('buyer');
 $sellerErrors = getFormErrors('seller');
 $buyerFormData = getFormData('buyer');
@@ -18,6 +16,7 @@ $sellerFormData = getFormData('seller');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../public/css/components/Toast.css">
   </head>
 
   <body style="margin: 0;">
@@ -29,11 +28,6 @@ $sellerFormData = getFormData('seller');
       </div>
 
       <div class="register-body">
-        <?php if ($flashMessage): ?>
-          <div class="flash-message <?php echo $flashMessage['type']; ?>">
-            <?php echo htmlspecialchars($flashMessage['message']); ?>
-          </div>
-        <?php endif; ?>
 
         <div class="register-header">
           <div class="header-text">
@@ -194,6 +188,8 @@ $sellerFormData = getFormData('seller');
         </div>
       </div>
     </div>
+    <?php renderToastContainer(); ?>
+    <script src="/public/js/global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script src="../../public/js/auth/register.js"></script>
   </body>

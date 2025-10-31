@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (!validators.address(alamat.value)) {
-      showError(alamat, 'Alamat tidak boleh kosong');
+      showError(alamat, 'Alamat harus minimal 10 karakter');
       isValid = false;
     }
 
@@ -256,7 +256,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (quill) {
-      // Ensure the hidden field is updated before validation
       hiddenDeskripsiToko.value = quill.root.innerHTML;
       const textLength = quill.getText().trim().length;
       if (!textLength || textLength < 10) {
@@ -264,7 +263,6 @@ document.addEventListener('DOMContentLoaded', function() {
         isValid = false;
       }
     } else {
-      // If Quill is not initialized, check the hidden field directly
       const content = hiddenDeskripsiToko.value.trim();
       if (!content || content === '<p><br></p>' || content === '') {
         showError(hiddenDeskripsiToko, 'Deskripsi toko tidak boleh kosong');
@@ -340,7 +338,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const buyerInputs = {
       'register-buyer-nama': (value) => validators.name(value) ? null : 'Nama harus minimal 2 karakter',
       'register-buyer-email': (value) => validators.email(value.trim()) ? null : 'Format email tidak valid',
-      'register-buyer-alamat': (value) => validators.address(value) ? null : 'Alamat tidak boleh kosong',
+      'register-buyer-alamat': (value) => validators.address(value) ? null : 'Alamat harus minimal 10 karakter',
       'register-buyer-password': (value) => validators.password(value) ? null : 'Password minimal 8 karakter, mengandung huruf besar, kecil, angka, dan simbol (@$!%*?&)'
     };
 
@@ -454,9 +452,42 @@ document.addEventListener('DOMContentLoaded', function() {
         buyerSubmitBtn.disabled = true;
         buyerSubmitBtn.innerHTML = '<span class="loading-spinner"></span> Mendaftar...';
         
-        setTimeout(() => {
-          buyerForm.submit();
-        }, 100);
+        const formData = new FormData(buyerForm);
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/auth/register/buyer', true);
+        
+        xhr.onreadystatechange = function() {
+          if (xhr.readyState === 4) {
+            buyerSubmitBtn.disabled = false;
+            buyerSubmitBtn.innerHTML = originalText;
+            
+            if (xhr.status === 200) {
+              try {
+                const response = JSON.parse(xhr.responseText);
+                if (response.status === 'success') {
+                  window.location.href = response.redirect || '/';
+                  showToast('Pendaftaran berhasil! Mengalihkan...', 'success');
+                } else {
+                  response.errors.forEach(err => {
+                    showToast(err, 'error');
+                  })
+                }
+              } catch (error) {
+                showToast('Terjadi kesalahan saat memroses respon', 'error');
+              }
+            } else {
+              showToast('Terjadi kesalahan saat mendaftar', 'error');
+            }
+          }
+        };
+        
+        xhr.onerror = function() {
+          buyerSubmitBtn.disabled = false;
+          buyerSubmitBtn.innerHTML = originalText;
+          console.error('Network error');
+        };
+        
+        xhr.send(formData);
       }
     });
   }
@@ -481,7 +512,42 @@ document.addEventListener('DOMContentLoaded', function() {
         sellerSubmitBtn.disabled = true;
         sellerSubmitBtn.innerHTML = '<span class="loading-spinner"></span> Mendaftar...';
         
-        sellerForm.submit();
+        const formData = new FormData(sellerForm);
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/auth/register/seller', true);
+        
+        xhr.onreadystatechange = function() {
+          if (xhr.readyState === 4) {
+            sellerSubmitBtn.disabled = false;
+            sellerSubmitBtn.innerHTML = originalText;
+            
+            if (xhr.status === 200) {
+              try {
+                const response = JSON.parse(xhr.responseText);
+                if (response.status === 'success') {
+                  window.location.href = response.redirect || '/';
+                  showToast('Pendaftaran berhasil! Mengalihkan...', 'success');
+                } else {
+                  response.errors.forEach(err => {
+                    showToast(err, 'error');
+                  });
+                }
+              } catch (error) {
+                showToast('Terjadi kesalahan saat memroses respon', 'error');
+              }
+            } else {
+              showToast('Terjadi kesalahan saat mendaftar', 'error');
+            }
+          }
+        };
+        
+        xhr.onerror = function() {
+          sellerSubmitBtn.disabled = false;
+          sellerSubmitBtn.innerHTML = originalText;
+          console.error('Network error');
+        };
+        
+        xhr.send(formData);
       }
     });
   }
@@ -490,17 +556,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
   updateSubmitButtonState();
 
-  window.addEventListener('load', function() {
-    const flashMessages = document.querySelectorAll('.flash-message');
-    if (flashMessages.length > 0) {
-      setTimeout(() => {
-        flashMessages.forEach(message => {
-          message.style.opacity = '0';
-          setTimeout(() => message.remove(), 300);
-        });
-      }, 6000);
-    }
-  });
+  // window.addEventListener('load', function() {
+  //   const flashMessages = document.querySelectorAll('.flash-message');
+  //   if (flashMessages.length > 0) {
+  //     setTimeout(() => {
+  //       flashMessages.forEach(message => {
+  //         message.style.opacity = '0';
+  //         setTimeout(() => message.remove(), 300);
+  //       });
+  //     }, 6000);
+  //   }
+  // });
 
   if (window.location.search.includes('form=seller')) {
     switchForm('seller');

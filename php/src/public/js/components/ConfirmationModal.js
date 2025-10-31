@@ -21,46 +21,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const hideModal = () => {
     overlay.style.display = 'none';
+    if (confirmBtn.disabled) {
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = 'Konfirmasi';
+      confirmBtn.style.opacity = '1';
+    }
   }
 
-  closeBtn.addEventListener('click', hideModal);
+  closeBtn.addEventListener('click', () => {
+    if (!confirmBtn.disabled) {
+      hideModal();
+    }
+  });
+  
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) {
+    if (e.target === overlay && !confirmBtn.disabled) {
       hideModal();
     }
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && overlay.style.display === 'flex') {
+    if (event.key === 'Escape' && overlay.style.display === 'flex' && !confirmBtn.disabled) {
       hideModal();
     }
   });
 
   confirmBtn.addEventListener('click', () => {
-    hideModal();
+    const originalText = confirmBtn.textContent;
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<span class="loading-spinner"></span> Memroses...';
+    confirmBtn.style.opacity = '0.7';
     
     if (updateProfileBtn && updateProfileBtn.classList.contains('active')) {
-      submitProfileForm();
+      submitProfileForm(originalText);
     } else if (changePasswordBtn && changePasswordBtn.classList.contains('active')) {
-      submitPasswordForm();
+      submitPasswordForm(originalText);
     }
   });
 
-  function submitProfileForm() {
+  function submitProfileForm(originalConfirmText) {
     const form = document.getElementById('update-profile-form');
     const formData = new FormData(form);
     
-    // Basic validation
     const name = formData.get('name');
     const address = formData.get('address');
     
     if (!name || name.trim().length < 2) {
       showToast('Nama harus terdiri dari minimal 2 karakter', 'error');
+      resetConfirmButton(originalConfirmText);
       return;
     }
     
     if (!address || address.trim().length < 10) {
       showToast('Alamat harus terdiri dari minimal 10 karakter', 'error');
+      resetConfirmButton(originalConfirmText);
       return;
     }
     
@@ -73,17 +87,24 @@ document.addEventListener('DOMContentLoaded', () => {
           try {
             const response = JSON.parse(xhr.responseText);
             if (response.status === 'success') {
+              hideModal();
               showToast(response.message || 'Profil berhasil diperbarui', 'success');
+              setTimeout(() => {
+                window.location.reload();
+              }, 1500);
             } else {
               showToast(response.message || 'Gagal memperbarui profil', 'error');
+              resetConfirmButton(originalConfirmText);
             }
           } catch (error) {
-            // console.error('Error parsing response:', error);
+            console.error('Error parsing response:', error);
             showToast('Terjadi kesalahan saat memproses respon', 'error');
+            resetConfirmButton(originalConfirmText);
           }
         } else {
-          // console.error('HTTP Error:', xhr.status, xhr.statusText);
+          console.error('HTTP Error:', xhr.status, xhr.statusText);
           showToast('Terjadi kesalahan saat mengirim data', 'error');
+          resetConfirmButton(originalConfirmText);
         }
       }
     };
@@ -91,12 +112,13 @@ document.addEventListener('DOMContentLoaded', () => {
     xhr.onerror = function() {
       console.error('Network error');
       showToast('Terjadi kesalahan jaringan', 'error');
+      resetConfirmButton(originalConfirmText);
     };
     
     xhr.send(formData);
   }
 
-  function submitPasswordForm() {
+  function submitPasswordForm(originalConfirmText) {
     const form = document.getElementById('change-password-form');
     const formData = new FormData(form);
     
@@ -107,20 +129,22 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (!oldPassword || !newPassword || !confirmPassword) {
       showToast('Semua field password harus diisi', 'error');
+      resetConfirmButton(originalConfirmText);
       return;
     }
     
     if (newPassword.length < 8) {
       showToast('Password baru harus terdiri dari minimal 8 karakter', 'error');
+      resetConfirmButton(originalConfirmText);
       return;
     }
     
     if (newPassword !== confirmPassword) {
       showToast('Konfirmasi password tidak cocok', 'error');
+      resetConfirmButton(originalConfirmText);
       return;
     }
     
-    // Check password complexity
     const hasUpperCase = /[A-Z]/.test(newPassword);
     const hasLowerCase = /[a-z]/.test(newPassword);
     const hasNumbers = /\d/.test(newPassword);
@@ -128,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (!hasUpperCase || !hasLowerCase || !hasNumbers || !hasSpecialChar) {
       showToast('Password harus mengandung huruf besar, huruf kecil, angka, dan simbol', 'error');
+      resetConfirmButton(originalConfirmText);
       return;
     }
     
@@ -140,19 +165,24 @@ document.addEventListener('DOMContentLoaded', () => {
           try {
             const response = JSON.parse(xhr.responseText);
             if (response.status === 'success') {
+              hideModal();
               showToast(response.message || 'Password berhasil diubah', 'success');
-              // Clear the password form
-              form.reset();
+              setTimeout(() => {
+                window.location.reload();
+              }, 1500);
             } else {
               showToast(response.message || 'Gagal mengubah password', 'error');
+              resetConfirmButton(originalConfirmText);
             }
           } catch (error) {
             console.error('Error parsing response:', error);
             showToast('Terjadi kesalahan saat memproses respon', 'error');
+            resetConfirmButton(originalConfirmText);
           }
         } else {
           console.error('HTTP Error:', xhr.status, xhr.statusText);
           showToast('Terjadi kesalahan saat mengirim data', 'error');
+          resetConfirmButton(originalConfirmText);
         }
       }
     };
@@ -160,9 +190,16 @@ document.addEventListener('DOMContentLoaded', () => {
     xhr.onerror = function() {
       console.error('Network error');
       showToast('Terjadi kesalahan jaringan', 'error');
+      resetConfirmButton(originalConfirmText);
     };
     
     xhr.send(formData);
+  }
+
+  function resetConfirmButton(originalText) {
+    confirmBtn.disabled = false;
+    confirmBtn.innerHTML = originalText;
+    confirmBtn.style.opacity = '1';
   }
 
   window.showConfirmationModal = showModal;
