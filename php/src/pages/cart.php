@@ -2,8 +2,21 @@
 
 require_once __DIR__ . '/../includes/utils.php';
 
+// Debug block, bisa Anda hapus jika sudah tidak diperlukan
+// echo '<pre style="background: #f0f0f0; padding: 10px; margin: 10px;">';
+// echo "=== DEBUG CART DATA ===\n";
+// echo "Cart Items Count: " . count($cartItems ?? []) . "\n";
+// echo "Grouped Cart Count: " . count($groupedCart ?? []) . "\n\n";
+
+// if (!empty($cartItems)) {
+//     echo "Raw Cart Items:\n";
+//     print_r($cartItems);
+//     echo "\n\nGrouped Cart:\n";
+//     print_r($groupedCart);
+// }
+// echo '</pre>';
+
 $isLoggedIn = isLoggedIn();
-$currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
 
 ?>
 
@@ -28,7 +41,7 @@ $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
 <body style="margin: 0;">
     <?php loadNavbar(); ?>
     <?php renderTopUpModal();  ?>
-    <?php renderConfirmModal(); ?> <
+    <?php renderConfirmModal(); ?>
     <?php renderLoadingOverlay();?>
     <?php renderToastContainer();?>
 
@@ -42,9 +55,6 @@ $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
                     
                     <div class="empty-cart-container">
                         <div class="empty-cart-inner">
-                            <!-- <div class="empty-cart-image">
-                                gambar idk
-                            </div> -->
                             <div class="empty-cart-text">
                                 <h2>Wah, keranjang belanjamu kosong</h2>
                                 <p>Yuk, isi dengan barang-barang impianmu!</p>
@@ -75,7 +85,7 @@ $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
                                 </label>
                             </div>
                             
-                            <?php foreach ($items as $item): ?>
+                            <?php foreach ($items['items'] as $item): ?>
                             <?php $isDisabled = !$item['is_available']; ?>
                             <div class="cart-item <?php echo $isDisabled ? 'disabled' : ''; ?>">
                                 <label class="checkbox-label item-checkbox">
@@ -104,7 +114,7 @@ $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
                                             $item['quantity'], 
                                             $item['product_stock'], 
                                             'cart-' . $item['cart_item_id'], 
-                                            'quantity[' . $item['cart_item_id'] . ']'
+                                            'quantity[' . $item['cart_item_id'] . ']' // Ini diabaikan oleh AJAX, tapi tidak masalah
                                         ); 
                                         ?>
                                     <?php endif; ?>

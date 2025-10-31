@@ -126,6 +126,36 @@ class Cart {
         }
     }
 
+    // public function getCartItemsByUserId($userId){
+    //     try{
+    //         $sql = "SELECT 
+    //                     ci.cart_item_id, 
+    //                     ci.product_id, 
+    //                     ci.quantity,
+    //                     p.product_name,
+    //                     p.price AS product_price,
+    //                     p.main_image_path,
+    //                     p.stock AS product_stock,
+    //                     p.deleted_at AS product_deleted_at,
+    //                     s.store_id,
+    //                     s.store_name
+    //                 FROM cart_item ci
+    //                 LEFT JOIN product p ON ci.product_id = p.product_id
+    //                 LEFT JOIN store s ON p.store_id = s.store_id
+    //                 WHERE ci.buyer_id = :user_id
+    //                 ORDER BY s.store_name, p.product_name"; 
+            
+    //         $stmt = $this->db->prepare($sql);
+    //         $stmt->execute([':user_id' => $userId]);
+            
+    //         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    //     } catch (PDOException $e) {
+    //         error_log('Failed to fetch cart items by user ID:' . $e->getMessage());
+    //         return [];
+    //     }
+    // }
+
     public function getCartItemsByUserId($userId){
         try{
             $sql = "SELECT 
@@ -300,6 +330,6 @@ class Cart {
             'total_price_formatted' => 'Rp ' . number_format($totalPrice),
         ];
     }
-
+    
 }
 ?>

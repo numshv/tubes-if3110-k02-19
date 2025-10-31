@@ -308,6 +308,7 @@
 .cart-item.disabled {
     background-color: #fcfcfc;
     opacity: 0.7;
+    pointer-events: none; 
 }
 .cart-item.disabled .item-name,
 .cart-item.disabled .item-price-total {

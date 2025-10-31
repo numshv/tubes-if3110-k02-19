@@ -13,6 +13,7 @@ class CartController {
     }
 
     public function index() {
+        $logFile = __DIR__ . '/../logs/cart_debug.log';
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
              $this->redirect('/login', 'Login untuk melihat keranjang Anda.', 'error');
              return;
@@ -21,31 +22,54 @@ class CartController {
         $userId = $_SESSION['user_id'];
         
         $cartItems = $this->cartModel->getCartItemsByUserId($userId); 
+
+        error_log("Cart items fetched: " . count($cartItems));
+        $counted = count($cartItems);
+        file_put_contents($logFile, "\nfetched cart items [$counted]\n", FILE_APPEND);
         
         $groupedCart = [];
         $totalItem = 0;
         $totalPrice = 0;
 
         foreach ($cartItems as $item) {
+            // 1. Cek ketersediaan produk (Toko diasumsikan selalu tersedia)
             $isProductAvailable = $item['product_id'] && !$item['product_deleted_at'] && $item['product_stock'] > 0;
-            $isStoreAvailable = $item['store_id']; // Asumsi toko tidak di-soft-delete, jika bisa, cek juga
-            $item['is_available'] = $isProductAvailable && $isStoreAvailable;
             
-            if (!$isStoreAvailable) {
-                $item['status_message'] = 'Toko tidak tersedia';
-            } else if (!$isProductAvailable) {
-                $item['status_message'] = 'Produk tidak tersedia';
+            // 2. Ketersediaan item HANYA bergantung pada produk
+            $item['is_available'] = $isProductAvailable;
+            
+            // 3. Setel pesan status HANYA untuk produk
+            if (!$isProductAvailable) {
+                if ($item['product_deleted_at']) {
+                    $item['status_message'] = 'Produk tidak tersedia';
+                } else if ($item['product_stock'] <= 0) {
+                    $item['status_message'] = 'Stok habis';
+                } else if (!$item['product_id']) {
+                     $item['status_message'] = 'Produk telah dihapus';
+                } else {
+                    $item['status_message'] = 'Produk tidak tersedia';
+                }
             } else {
                 $item['status_message'] = null;
             }
 
+            // 4. Hitung total HANYA untuk item yang tersedia
             if ($item['is_available']) {
                 $totalItem += $item['quantity'];
                 $totalPrice += $item['quantity'] * $item['product_price'];
             }
             
-            $storeName = $item['store_name'] ?? 'Toko Lainnya'; 
-            $groupedCart[$storeName][] = $item;
+            // 5. Asumsikan store_name selalu ada
+            $storeName = $item['store_name'];
+            
+            // 6. Buat struktur data yang lebih sederhana (tanpa 'is_store_available')
+            if (!isset($groupedCart[$storeName])) {
+                $groupedCart[$storeName] = [
+                    'items' => []
+                ];
+            }
+            
+            $groupedCart[$storeName]['items'][] = $item;
         }
         
         $cartSummary = [
@@ -57,7 +81,6 @@ class CartController {
     }
 
     public function add() {
-        // cek method and login
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/'); 
             return;
@@ -67,14 +90,12 @@ class CartController {
              return;
         }
 
-        // ambil data dari form
         $productId = $_POST['product_id'] ?? null;
         $quantity = $_POST['quantity'] ?? 0;
         $userId = $_SESSION['user_id'];
 
         $isAjax = isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false;
 
-        // validasi input
         if (empty($productId) || !is_numeric($productId) || $quantity <= 0 || !is_numeric($quantity)) {
             if ($isAjax) {
                 $this->jsonResponse(400, 'error', 'Data tidak valid.');
@@ -84,14 +105,11 @@ class CartController {
             return;
         }
 
-        // tambahin
         $result = $this->cartModel->addItem($userId, (int)$productId, (int)$quantity);
 
-        // redirect
         if ($result['success']) {
             if ($isAjax) {
-                // Get updated cart count to send back
-                $newCartCount = $this->cartModel->getCartItemCount($userId); // Assumes you move this function to Cart.php
+                $newCartCount = $this->cartModel->getCartItemCount($userId);
                 $this->jsonResponse(200, 'success', $result['message'], ['new_cart_count' => $newCartCount]);
             } else {
                 $this->redirectBackWithSuccess($result['message']);
@@ -114,7 +132,6 @@ class CartController {
                 return ['success' => false, 'message' => 'Data tidak valid.'];
             }
             
-            // Panggil model untuk update
             return $this->cartModel->updateItemQuantity((int)$userId, (int)$cartItemId, (int)$quantity);
         });
     }
@@ -127,7 +144,6 @@ class CartController {
                 return ['success' => false, 'message' => 'Item ID tidak valid.'];
             }
             
-            // Panggil model untuk hapus
             return $this->cartModel->removeItem((int)$userId, (int)$cartItemId);
         }); 
     }
@@ -144,19 +160,10 @@ class CartController {
 
         try {
             $userId = $_SESSION['user_id'];
-            $result = $action($userId); // Jalankan aksi (update/delete)
+            $result = $action($userId);
 
             if ($result['success']) {
-                // FIX: Flatten data structure
-                $responseData = array_merge(
-                    ['status' => 'success', 'message' => $result['message']],
-                    $result['data'] ?? []
-                );
-                
-                http_response_code(200);
-                header('Content-Type: application/json');
-                echo json_encode($responseData);
-                exit;
+                $this->jsonResponse(200, 'success', $result['message'], $result['data'] ?? []);
             } else {
                 $this->jsonResponse(400, 'error', $result['message']);
             }
@@ -175,9 +182,10 @@ class CartController {
     }
 
     private function redirectBackWithError($message) {
-        $referer = $_SERVER['HTTP_REFERER'] ?? '/'; // Ambil URL halaman sebelumnya
+        $referer = $_SERVER['HTTP_REFERER'] ?? '/';
         $this->redirect($referer, $message, 'error');
     }
+    
     private function redirectBackWithSuccess($message) {
         $referer = $_SERVER['HTTP_REFERER'] ?? '/';
         $this->redirect($referer, $message, 'success');
