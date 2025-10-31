@@ -47,7 +47,7 @@ class OrderController {
         ]
     ];
 
-    include __DIR__ . '/../pages/order/history.php';
+    include __DIR__ . '/../pages/order-history.php';
   }
 
   public function getOrderDetail() {
@@ -177,6 +177,10 @@ class OrderController {
       } else {
         echo json_encode(['status' => 'error', 'message' => 'Gagal memperbarui status pesanan']);
       }
+    } catch (Exception $e) {
+      error_log('API Mark As Received error: ' . $e->getMessage());
+      http_response_code(500);
+      echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
     }
   }
 

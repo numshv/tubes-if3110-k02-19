@@ -9,6 +9,7 @@ require_once __DIR__ . '/controllers/ProductDiscoveryController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/StoreController.php';
+require_once __DIR__ . '/controllers/OrderController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -75,13 +76,13 @@ switch($path) {
         echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
     }
     break;
-  case 'orders/history':
+  case 'orders':
     $orderController->showOrderHistory();
     break;
-  case 'orders/history/detail':
+  case 'orders/detail':
     $orderController->getOrderDetail();
     break;
-  case 'orders/history/filter':
+  case 'orders/filter':
     $orderController->filterOrders();
     break;
   case 'orders/mark-received':

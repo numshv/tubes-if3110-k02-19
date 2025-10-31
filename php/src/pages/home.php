@@ -64,7 +64,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
       </div>
     </div>
     <?php renderToastContainer(); ?>
-    <script src="/public/js/global.js"></script>
+    <script src="../public/js/global.js"></script>
     <script src="../public/js/components/ModalTrigger.js"></script> 
     <script src="../public/js/components/TopupModal.js"></script>
     <script src="../public/js/home.js"></script>
