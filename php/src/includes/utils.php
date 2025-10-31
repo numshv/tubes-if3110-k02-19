@@ -228,29 +228,24 @@ function renderConfirmationModal(
     <?php
 }
 
-function renderConfirmModal($modalId = 'confirm-modal') {
+function renderConfirmModal($modalId = 'confirm-modal', $confirmBtnClass = 'button-solid-red') {
+    $overlayId = htmlspecialchars($modalId) . '-overlay';
+    $modalContentId = htmlspecialchars($modalId) . '-content';
+    $titleId = htmlspecialchars($modalId) . '-title';
+    $messageId = htmlspecialchars($modalId) . '-message';
+    $cancelBtnId = htmlspecialchars($modalId) . '-cancel';
+    $confirmBtnId = htmlspecialchars($modalId) . '-confirm';
 ?>
-    <div class="confirm-modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
-    
-    <div class="confirm-modal" id="<?php echo htmlspecialchars($modalId); ?>">
-        <button class="confirm-modal-close" aria-label="Close modal"></button>
-        
-        <div class="confirm-modal-content">
-            <h2 class="confirm-modal-title" id="<?php echo htmlspecialchars($modalId); ?>-title">
-                Hapus item
-            </h2>
-            
-            <p class="confirm-modal-message" id="<?php echo htmlspecialchars($modalId); ?>-message">
-                Apakah anda yakin ingin menghapus item ini dari keranjang anda?
-            </p>
-            
+    <div class="modal-overlay confirm-modal-overlay" id="<?php echo $overlayId; ?>"></div>
+
+    <div class="modal confirm-modal" id="<?php echo htmlspecialchars($modalId); ?>">
+        <div class="modal-content confirm-modal-content" id="<?php echo $modalContentId; ?>">
+            <h2 class="confirm-modal-title" id="<?php echo $titleId; ?>"></h2>
+            <hr class="confirm-modal-separator">
+            <p class="confirm-modal-message" id="<?php echo $messageId; ?>"></p>
             <div class="confirm-modal-actions">
-                <button type="button" class="confirm-modal-btn cancel" id="<?php echo htmlspecialchars($modalId); ?>-cancel">
-                    Batal
-                </button>
-                <button type="button" class="confirm-modal-btn confirm" id="<?php echo htmlspecialchars($modalId); ?>-confirm">
-                    Hapus
-                </button>
+                <button type="button" class="button button-outline-grey" id="<?php echo $cancelBtnId; ?>">Batal</button>
+                <button type="button" class="button <?php echo htmlspecialchars($confirmBtnClass); ?>" id="<?php echo $confirmBtnId; ?>">Konfirmasi</button>
             </div>
         </div>
     </div>
