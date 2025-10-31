@@ -9,7 +9,7 @@ body {
 .product-detail-page {
     display: flex;
     gap: 50px;
-    padding: 30px 138px;
+    padding: 50px 138px;
     align-items: flex-start;
 }
 

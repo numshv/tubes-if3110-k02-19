@@ -228,5 +228,34 @@ function renderConfirmationModal(
     <?php
 }
 
+function renderConfirmModal($modalId = 'confirm-modal') {
+?>
+    <div class="confirm-modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
+    
+    <div class="confirm-modal" id="<?php echo htmlspecialchars($modalId); ?>">
+        <button class="confirm-modal-close" aria-label="Close modal"></button>
+        
+        <div class="confirm-modal-content">
+            <h2 class="confirm-modal-title" id="<?php echo htmlspecialchars($modalId); ?>-title">
+                Hapus item
+            </h2>
+            
+            <p class="confirm-modal-message" id="<?php echo htmlspecialchars($modalId); ?>-message">
+                Apakah anda yakin ingin menghapus item ini dari keranjang anda?
+            </p>
+            
+            <div class="confirm-modal-actions">
+                <button type="button" class="confirm-modal-btn cancel" id="<?php echo htmlspecialchars($modalId); ?>-cancel">
+                    Batal
+                </button>
+                <button type="button" class="confirm-modal-btn confirm" id="<?php echo htmlspecialchars($modalId); ?>-confirm">
+                    Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+<?php
+}
+
 
 ?>
