@@ -13,7 +13,6 @@ class CartController {
     }
 
     public function index() {
-        $logFile = __DIR__ . '/../logs/cart_debug.log';
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
              $this->redirect('/login', 'Login untuk melihat keranjang Anda.', 'error');
              return;
@@ -25,20 +24,16 @@ class CartController {
 
         error_log("Cart items fetched: " . count($cartItems));
         $counted = count($cartItems);
-        file_put_contents($logFile, "\nfetched cart items [$counted]\n", FILE_APPEND);
         
         $groupedCart = [];
         $totalItem = 0;
         $totalPrice = 0;
 
         foreach ($cartItems as $item) {
-            // 1. Cek ketersediaan produk (Toko diasumsikan selalu tersedia)
             $isProductAvailable = $item['product_id'] && !$item['product_deleted_at'] && $item['product_stock'] > 0;
             
-            // 2. Ketersediaan item HANYA bergantung pada produk
             $item['is_available'] = $isProductAvailable;
             
-            // 3. Setel pesan status HANYA untuk produk
             if (!$isProductAvailable) {
                 if ($item['product_deleted_at']) {
                     $item['status_message'] = 'Produk tidak tersedia';
@@ -53,16 +48,13 @@ class CartController {
                 $item['status_message'] = null;
             }
 
-            // 4. Hitung total HANYA untuk item yang tersedia
             if ($item['is_available']) {
                 $totalItem += $item['quantity'];
                 $totalPrice += $item['quantity'] * $item['product_price'];
             }
             
-            // 5. Asumsikan store_name selalu ada
             $storeName = $item['store_name'];
             
-            // 6. Buat struktur data yang lebih sederhana (tanpa 'is_store_available')
             if (!isset($groupedCart[$storeName])) {
                 $groupedCart[$storeName] = [
                     'items' => []

@@ -1,21 +1,6 @@
 <?php
 
 require_once __DIR__ . '/../includes/utils.php';
-
-// Debug block, bisa Anda hapus jika sudah tidak diperlukan
-// echo '<pre style="background: #f0f0f0; padding: 10px; margin: 10px;">';
-// echo "=== DEBUG CART DATA ===\n";
-// echo "Cart Items Count: " . count($cartItems ?? []) . "\n";
-// echo "Grouped Cart Count: " . count($groupedCart ?? []) . "\n\n";
-
-// if (!empty($cartItems)) {
-//     echo "Raw Cart Items:\n";
-//     print_r($cartItems);
-//     echo "\n\nGrouped Cart:\n";
-//     print_r($groupedCart);
-// }
-// echo '</pre>';
-
 $isLoggedIn = isLoggedIn();
 
 ?>
@@ -114,7 +99,7 @@ $isLoggedIn = isLoggedIn();
                                             $item['quantity'], 
                                             $item['product_stock'], 
                                             'cart-' . $item['cart_item_id'], 
-                                            'quantity[' . $item['cart_item_id'] . ']' // Ini diabaikan oleh AJAX, tapi tidak masalah
+                                            'quantity[' . $item['cart_item_id'] . ']'
                                         ); 
                                         ?>
                                     <?php endif; ?>

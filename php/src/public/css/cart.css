@@ -37,7 +37,6 @@
     padding: 20px 40px; 
     box-sizing: border-box;
     display: flex;
-    /* justify-content: center;  */
     align-items: center;
 }
 
@@ -49,19 +48,6 @@
     flex-wrap: wrap; 
 }
 
-/* .empty-cart-image {
-    width: 100px;
-    height: 100px;
-    background-color: #f0f0f0; 
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #999;
-    font-size: 14px;
-    text-align: center;
-    flex-shrink: 0;
-} */
 
 .empty-cart-text {
     max-width: 500px;
@@ -94,7 +80,6 @@
 }
 
 
-/* --- Ringkasan Belanja (Kanan) --- */
 .cart-summary {
     flex-shrink: 0; 
     width: 335px;
@@ -161,14 +146,13 @@
     border: none;
 }
 
-/* --- Placeholder untuk 'Cart Penuh' --- */
 .cart-item-list {
-    background: transparent; /* Hapus background putih jika ada */
+    background: transparent; 
     border-radius: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 15px; /* Jarak antar grup toko */
+    gap: 15px; 
 }
 
 .cart-controls {
@@ -200,7 +184,7 @@
 .button-link {
     background: none;
     border: none;
-    color: #E02954; /* Warna merah */
+    color: #E02954; 
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
@@ -210,7 +194,7 @@
 .store-group {
     background: white;
     border-radius: 10px;
-    overflow: hidden; /* Agar rapi */
+    overflow: hidden; 
 }
 
 .store-header {
@@ -231,7 +215,7 @@
     border-bottom: 1px solid #f0f0f0;
 }
 .store-group .cart-item:last-child {
-    border-bottom: none; /* Hapus border di item terakhir */
+    border-bottom: none; 
 }
 
 .cart-item-image {
@@ -239,7 +223,7 @@
     height: 60px;
     object-fit: cover;
     border-radius: 5px;
-    background-color: #f0f0f0; /* Placeholder */
+    background-color: #f0f0f0; 
     flex-shrink: 0;
 }
 
@@ -248,7 +232,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    min-width: 0; /* Untuk truncate */
+    min-width: 0; 
 }
 
 .item-name {
@@ -273,7 +257,7 @@
     align-items: center;
     gap: 15px;
     flex-shrink: 0;
-    margin-left: auto; /* Dorong ke kanan */
+    margin-left: auto; 
 }
 
 .button-icon {
@@ -296,7 +280,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #DE9F15; /* Warna kuning warning */
+    color: #DE9F15; 
     font-size: 13px;
     font-weight: 600;
 }
@@ -319,7 +303,7 @@
 .cart-item.disabled {
     opacity: 0.6;
     background-color: #f5f5f5;
-    pointer-events: none; /* Prevent interaction with most elements */
+    pointer-events: none; 
 }
 
 .cart-item.disabled .cart-item-image {
@@ -382,7 +366,6 @@
     cursor: not-allowed;
 }
 
-/* Adjust cart-item-actions layout for disabled items */
 .cart-item.disabled .cart-item-actions {
     display: flex;
     flex-direction: column;
