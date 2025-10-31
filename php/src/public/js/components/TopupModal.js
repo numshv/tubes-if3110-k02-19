@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const presetButtons = modal ? modal.querySelectorAll('.preset-amount-btn') : [];
     const submitBtn = document.getElementById(modalId + '-submit-btn');
     const form = document.getElementById(modalId + '-form');
-    const loadingOverlay = document.getElementById(modalId + '-loading');
 
     if (!triggerButton || !modal || !overlay || !closeBtn || !amountDisplayInput || !amountHiddenInput || !clearBtn || !submitBtn || !form) {
         return;
@@ -96,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    form.addEventListener('submit', async (event) => {
+    form.addEventListener('submit', (event) => {
         event.preventDefault(); 
 
         const amount = amountHiddenInput.value;
@@ -106,36 +105,52 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.disabled = true;
         closeBtn.disabled = true; 
 
-        try {
-            const formData = new FormData(form);
-            const response = await fetch(form.action, { 
-                method: 'POST',
-                body: formData 
-            });
+        const formData = new FormData(form);
+        
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", form.action);
+        xhr.setRequestHeader("Accept", "application/json");
 
-            const result = await response.json(); 
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) { 
+                hideLoading(); 
+                updateAmountState(amountHiddenInput.value);
+                closeBtn.disabled = false;
 
-            if (response.ok && result.status === 'success') {
-                const balanceDisplay = document.getElementById('balance-display'); 
-                if (balanceDisplay) {
-                    balanceDisplay.textContent = result.new_balance_formatted;
+                try {
+                    if (!xhr.responseText || xhr.responseText.trim() === '') {
+                        showToast('Response kosong dari server.', 'error');
+                        return;
+                    }
+                    
+                    const result = JSON.parse(xhr.responseText); 
+
+                    if (xhr.status === 200 && result.status === 'success') {
+                        const balanceDisplay = document.getElementById('balance-display'); 
+                        if (balanceDisplay) {
+                            balanceDisplay.textContent = result.new_balance_formatted;
+                        }
+                        hideModal();
+                        showToast(result.message || 'Top up berhasil!', 'success');
+                    } else {
+                        showToast(result.message || 'Top up gagal. Silakan coba lagi.', 'error');   
+                    }
+
+                } catch (error) {
+                    console.error('XHR error:', error);
+                    console.error('Response text:', xhr.responseText);
+                    showToast('Terjadi kesalahan server.', 'error');
                 }
-                hideModal();
-                showToast(result.message || 'Top up berhasil!', 'success');
-                // alert(result.message || 'Top up berhasil!'); 
-            } else {
-                showToast(result.message || 'Top up gagal. Silakan coba lagi.', 'error');   
-                // alert(result.message || 'Top up gagal. Silakan coba lagi.');
             }
-
-        } catch (error) {
-            console.error('Fetch error:', error);
-            // alert('Terjadi kesalahan koneksi. Silakan coba lagi.');
-        } finally {
+        };
+        
+        xhr.onerror = function() {
             hideLoading();
             updateAmountState(amountHiddenInput.value);
             closeBtn.disabled = false;
-        }
-    });
+            showToast('Terjadi kesalahan koneksi. Silakan coba lagi.', 'error');
+        };
 
+        xhr.send(formData);
+    });
 });

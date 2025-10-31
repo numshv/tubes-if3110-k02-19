@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateCartQuantity(cartItemId, newQuantity) {
-        showLoading(); // Tampilkan loading global
+        showLoading(); 
         
         const formData = new FormData();
         formData.append('cart_item_id', cartItemId);
@@ -94,14 +94,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const xhr = new XMLHttpRequest();
         xhr.open("POST", "/cart/update");
         
-        // Header ini penting agar backend tahu ini AJAX
         xhr.setRequestHeader("Accept", "application/json"); 
 
         xhr.onreadystatechange = function() {
             if (xhr.readyState === 4) { 
                 hideLoading(); 
                 try {
-                    // FIX: Cek dulu apakah responseText kosong atau bukan JSON
                     if (!xhr.responseText || xhr.responseText.trim() === '') {
                         showToast('Response kosong dari server.', 'error');
                         return;
@@ -112,12 +110,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (xhr.status === 200 && result.status === 'success') {
                         showToast(result.message, 'success');
                         
-                        // FIX: Pastikan data.new_summary ada
                         if (result.new_summary) {
                             updateSummaryUI(result.new_summary);
                         }
                         
-                        // FIX: Pastikan data.new_subtotal ada
                         if (result.new_subtotal !== undefined) {
                             updateItemSubtotalUI(cartItemId, result.new_subtotal);
                         }
@@ -132,7 +128,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
         
-        // Menangani error koneksi
         xhr.onerror = function() {
             hideLoading();
             showToast('Kesalahan koneksi.', 'error');
@@ -142,18 +137,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateSummaryUI(summary) {
-        const totalItemEl = document.querySelector('.summary-row span:last-child'); // Cara cepat, bisa diganti ID
+        const totalItemEl = document.querySelector('.summary-row span:last-child');
         const totalPriceEl = document.querySelectorAll('.summary-row span:last-child')[1];
         
         if (totalItemEl) totalItemEl.textContent = summary.total_item > 0 ? summary.total_item : '-';
         if (totalPriceEl) totalPriceEl.textContent = summary.total_price > 0 ? summary.total_price_formatted : '-';
         
-        // Update tombol checkout
         document.querySelector('.summary-checkout-btn').disabled = (summary.total_item <= 0);
     }
 
     function updateItemSubtotalUI(cartItemId, newSubtotal) {
-        // Cari item-price-total yang spesifik
         const inputEl = document.getElementById(`cart-${cartItemId}-input`);
         const cartItemEl = inputEl ? inputEl.closest('.cart-item') : null;
         if (cartItemEl) {
@@ -170,12 +163,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const debouncedUpdate = debounce(updateCartQuantity, 500);
 
-    // Pasang listener ke semua quantity selector di keranjang
     const quantitySelectors = document.querySelectorAll('.cart-item .quantity-selector');
 
     quantitySelectors.forEach(selector => {
-        // Dapatkan ID item dari ID selector
-        // ID selector adalah "cart-123-selector"
         const idParts = selector.id.split('-');
         const cartItemId = idParts[1]; 
         
@@ -187,14 +177,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         [minusBtn, plusBtn].forEach(btn => {
             btn.addEventListener('click', () => {
-                // Ambil nilai BARU dari hidden input (yang diupdate oleh QuantitySelector.js)
-                // Kita perlu delay sedikit agar QuantitySelector.js selesai update
                 setTimeout(() => {
                     const newQuantity = parseInt(inputEl.value, 10);
-                    // Panggil fungsi debounced
                     debouncedUpdate(cartItemId, newQuantity);
                     
-                    // Optimistic UI Update (Subtotal)
                     const itemEl = selector.closest('.cart-item');
                     const priceEl = itemEl.querySelector('.item-price-unit');
                     const priceUnit = parseInt(priceEl.textContent.replace(/[^0-9]/g, ''), 10);

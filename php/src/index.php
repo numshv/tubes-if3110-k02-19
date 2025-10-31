@@ -42,9 +42,11 @@ switch($path) {
   case 'register':
     require __DIR__ . '/pages/auth/register.php';
     break;  
+    
   case 'cart':
     $cartController->index();
-    break;  
+    break; 
+   
   case 'auth/login':
     $authController->login();
     break;
