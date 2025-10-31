@@ -1,13 +1,44 @@
+.cart-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px; 
+}
+
+h1{
+    font-size: 24px;
+}
+
 .checkout-main-content {
+    flex: 1; 
+    min-width: 0; 
     display: flex;
     flex-direction: column;
     gap: 15px; 
 }
 
+.cart-summary {
+    width: 300px; 
+    flex-shrink: 0;
+    position: sticky; 
+    top: 20px; 
+}
+
+@media (max-width: 900px) {
+    .cart-layout {
+        flex-direction: column; 
+    }
+    .cart-summary {
+        width: 100%; 
+        position: static; 
+        margin-top: 15px;
+    }
+}
+
 .checkout-card {
     background: white;
     border-radius: 10px;
-    padding: 24px 30px; 
+    padding: 18px 20px; 
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -23,7 +54,7 @@
 .address-card h3 {
     width: 100%; 
     margin: 0 0 8px 0;
-    font-size: 18px; 
+    font-size: 16px; 
     font-weight: 700;
     color: #40444E;
 }
@@ -31,21 +62,21 @@
 .address-card .address-details {
     flex-grow: 1; 
     margin: 0;
-    font-size: 16px; 
+    font-size: 14px; 
     color: #6F7071;
     line-height: 1.6;
-    min-width: 300px; 
+    min-width: 250px; 
 }
 
 .address-details strong{
-    font-size: 18px;
+    font-size: 15px; 
 }
 
 .address-card .button-ganti {
     flex-shrink: 0; 
-    font-size: 14px;
+    font-size: 13px; 
     font-weight: 700;
-    padding: 6px 18px;
+    padding: 5px 16px; 
     border-radius: 8px;
     border: 1px solid #00AA5B;
     color: #00AA5B;
@@ -57,24 +88,24 @@
 }
 
 .store-order-card {
-    gap: 20px; 
+    gap: 15px; 
 }
 
 .store-order-card .store-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding-bottom: 15px;
+    gap: 10px; 
+    padding-bottom: 10px; 
     border-bottom: 1px solid #f0f0f0;
 }
 
 .store-order-card .store-header .store-icon {
-    width: 24px;
-    height: 24px;
+    width: 20px; 
+    height: 20px; 
 }
 
 .store-order-card .store-header .store-name {
-    font-size: 18px; 
+    font-size: 16px; 
     font-family: 'Nunito Sans', sans-serif;
     font-weight: 700;
     color: #212121;
@@ -83,18 +114,18 @@
 .order-item-list {
     display: flex;
     flex-direction: column;
-    gap: 20px; 
+    gap: 15px; 
 }
 
 .order-item {
     display: flex;
     align-items: flex-start; 
-    gap: 15px;
+    gap: 12px; 
 }
 
 .order-item-image {
-    width: 70px; 
-    height: 70px; 
+    width: 60px; 
+    height: 60px; 
     object-fit: cover;
     border-radius: 5px;
     background-color: #f0f0f0;
@@ -105,24 +136,24 @@
     flex-grow: 1;
     display: flex;
     flex-direction: column;
-    gap: 6px; 
+    gap: 4px; 
     min-width: 0;
 }
 
 .order-item-details .item-name {
-    font-size: 18px; 
+    font-size: 15px; 
     font-weight: 600;
     color: #40444E;
 }
 
 .order-item-details .item-qty,
 .order-item-details .item-price-unit {
-    font-size: 16px; 
+    font-size: 13px; 
     color: #6F7071;
 }
 
 .order-item .item-price-total {
-    font-size: 18px; 
+    font-size: 15px; 
     font-weight: 700;
     color: #40444E;
     flex-shrink: 0;
@@ -134,31 +165,31 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 15px;
-    padding-top: 15px;
+    gap: 12px; 
+    padding-top: 10px; 
     border-top: 1px solid #f0f0f0;
     margin-top: 5px;
 }
 
 .store-total span:first-child {
-    font-size: 18px; 
+    font-size: 15px; 
     font-weight: 600;
     color: #6F7071;
 }
 
 .store-total span:last-child {
-    font-size: 20px; 
+    font-size: 16px; 
     font-weight: 700;
     color: #212121;
 }
 
 .cart-summary-box h3 {
     color: black;
-    font-size: 24px;
+    font-size: 18px; 
     font-family: 'Nunito Sans', sans-serif;
     font-weight: 700;
     word-wrap: break-word;
-    margin: 0 0 24px 0; 
+    margin: 0 0 20px 0; 
 }
 
 .summary-row.balance-row span {
@@ -173,13 +204,13 @@
 
 .summary-row .summary-label {
     color: #40444E;
-    font-size: 18px;
+    font-size: 14px; 
     font-family: 'Nunito Sans', sans-serif;
     font-weight: 600;
 }
 .summary-row .summary-value {
     color: #40444E;
-    font-size: 18px;
+    font-size: 14px; 
     font-family: 'Nunito Sans', sans-serif;
     font-weight: 800;
 }
@@ -200,7 +231,7 @@
 }
 .balance-warning-inline span {
     color: #E02954;
-    font-size: 15px;
+    font-size: 12px; 
     font-family: 'Nunito Sans', sans-serif;
     font-weight: 600;
 }
@@ -214,11 +245,11 @@
 .top-up-link-container span {
     color: #6F7071;
     font-weight: 600;
-    font-size: 15px;
+    font-size: 12px; 
 }
 .top-up-link-container .button-link {
     color: #42B549; 
-    font-size: 15px;
+    font-size: 12px; 
     font-weight: 600;
     text-decoration: underline;
     padding: 0;
@@ -237,5 +268,4 @@
 .summary-divider{
     color: #AAB4C8;
     width: 100%;
-    
 }
