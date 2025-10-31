@@ -1,13 +1,60 @@
 document.addEventListener('DOMContentLoaded', () => {
+    
     const selectAllCheckbox = document.getElementById('select-all');
     const storeCheckboxes = document.querySelectorAll('.store-checkbox');
     const itemCheckboxes = document.querySelectorAll('.cart-item .item-checkbox');
+    const summaryTotalItemEl = document.getElementById('summary-total-item');
+    const summaryTotalPriceEl = document.getElementById('summary-total-price');
+    const checkoutBtn = document.getElementById('checkout-button');
 
-    function getEnabledItemsInStore(storeGroup) {
-        const items = storeGroup.querySelectorAll('.cart-item .item-checkbox');
-        return Array.from(items).filter(item => !item.disabled);
+    function resetAllCheckboxes() {
+        if (selectAllCheckbox) selectAllCheckbox.checked = false;
+        storeCheckboxes.forEach(storeBox => {
+            if (!storeBox.disabled) storeBox.checked = false;
+        });
+        itemCheckboxes.forEach(itemBox => {
+            if (!itemBox.disabled) itemBox.checked = false;
+        });
     }
 
+    function recalculateAndUpdateSummary() {
+        let totalItem = 0;
+        let totalPrice = 0;
+
+        const checkedItems = document.querySelectorAll('.cart-item .item-checkbox:checked:not(:disabled)');
+        
+        checkedItems.forEach(checkbox => {
+            const cartItem = checkbox.closest('.cart-item');
+            if (!cartItem) return;
+
+            const price = parseFloat(cartItem.dataset.price);
+            
+            const quantityEl = cartItem.querySelector('.quantity-value');
+            const quantity = quantityEl ? parseInt(quantityEl.textContent, 10) : 0;
+            
+            if (!isNaN(price) && !isNaN(quantity)) {
+                totalItem += quantity;
+                totalPrice += price * quantity;
+            }
+        });
+
+        if (summaryTotalItemEl) {
+            summaryTotalItemEl.textContent = totalItem > 0 ? totalItem : '-';
+        }
+        if (summaryTotalPriceEl) {
+            summaryTotalPriceEl.textContent = totalPrice > 0 ? `Rp ${newSub(totalPrice)}` : '-';
+        }
+        
+        if (checkoutBtn) {
+            checkoutBtn.disabled = (totalItem === 0);
+        }
+    }
+
+    function getEnabledItemsInStore(storeGroup) {
+        const items = storeGroup.querySelectorAll('.cart-item input.item-checkbox');
+        return Array.from(items).filter(item => !item.disabled);
+    }
+    
     function getEnabledStores() {
         return Array.from(storeCheckboxes).filter(store => !store.disabled);
     }
@@ -20,14 +67,23 @@ document.addEventListener('DOMContentLoaded', () => {
             selectAllCheckbox.checked = false;
         }
     }
-
+    
     function updateStoreState(storeGroup) {
         const storeBox = storeGroup.querySelector('.store-checkbox');
+        if (!storeBox) {
+            console.log('Store checkbox not found!');
+            return;
+        }
+        
         const itemsInStore = getEnabledItemsInStore(storeGroup);
+        console.log('Items in store:', itemsInStore.length);
+        console.log('All checked?', itemsInStore.every(item => item.checked));
         
         if (itemsInStore.length > 0 && itemsInStore.every(item => item.checked)) {
+            console.log('Setting store checkbox to TRUE');
             storeBox.checked = true;
         } else {
+            console.log('Setting store checkbox to FALSE');
             storeBox.checked = false;
         }
         
@@ -37,14 +93,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (selectAllCheckbox) {
         selectAllCheckbox.addEventListener('change', () => {
             const isChecked = selectAllCheckbox.checked;
-            
             storeCheckboxes.forEach(storeBox => {
                 if (!storeBox.disabled) storeBox.checked = isChecked;
             });
-            
             itemCheckboxes.forEach(itemBox => {
                 if (!itemBox.disabled) itemBox.checked = isChecked;
             });
+            
+            recalculateAndUpdateSummary(); 
         });
     }
 
@@ -53,12 +109,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const isChecked = storeBox.checked;
             const storeGroup = storeBox.closest('.store-group');
             const itemsInStore = getEnabledItemsInStore(storeGroup);
-            
-            itemsInStore.forEach(itemBox => {
-                itemBox.checked = isChecked;
-            });
-            
+            itemsInStore.forEach(itemBox => itemBox.checked = isChecked);
             updateSelectAllState();
+            
+            recalculateAndUpdateSummary();
         });
     });
 
@@ -66,13 +120,16 @@ document.addEventListener('DOMContentLoaded', () => {
         itemBox.addEventListener('change', () => {
             const storeGroup = itemBox.closest('.store-group');
             updateStoreState(storeGroup);
+            
+            recalculateAndUpdateSummary(); 
         });
     });
+    
+    resetAllCheckboxes();
     
     document.querySelectorAll('.store-group').forEach(storeGroup => {
         updateStoreState(storeGroup);
     });
-
 
     function debounce(func, delay = 500) {
         let timer;
@@ -86,16 +143,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateCartQuantity(cartItemId, newQuantity) {
         showLoading(); 
-        
         const formData = new FormData();
         formData.append('cart_item_id', cartItemId);
         formData.append('quantity', newQuantity);
-
         const xhr = new XMLHttpRequest();
         xhr.open("POST", "/cart/update");
-        
         xhr.setRequestHeader("Accept", "application/json"); 
-
         xhr.onreadystatechange = function() {
             if (xhr.readyState === 4) { 
                 hideLoading(); 
@@ -104,19 +157,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         showToast('Response kosong dari server.', 'error');
                         return;
                     }
-
                     const result = JSON.parse(xhr.responseText);
-
                     if (xhr.status === 200 && result.status === 'success') {
                         showToast(result.message, 'success');
                         
-                        if (result.new_summary) {
-                            updateSummaryUI(result.new_summary);
+                        if (result.data && result.data.new_subtotal !== undefined) {
+                            updateItemSubtotalUI(cartItemId, result.data.new_subtotal);
                         }
                         
-                        if (result.new_subtotal !== undefined) {
-                            updateItemSubtotalUI(cartItemId, result.new_subtotal);
-                        }
+                        recalculateAndUpdateSummary(); 
+                        
                     } else {
                         showToast(result.message || 'Gagal mengupdate', 'error');
                     }
@@ -127,25 +177,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         };
-        
         xhr.onerror = function() {
             hideLoading();
             showToast('Kesalahan koneksi.', 'error');
         };
-
         xhr.send(formData);
     }
-
-    function updateSummaryUI(summary) {
-        const totalItemEl = document.querySelector('.summary-row span:last-child');
-        const totalPriceEl = document.querySelectorAll('.summary-row span:last-child')[1];
-        
-        if (totalItemEl) totalItemEl.textContent = summary.total_item > 0 ? summary.total_item : '-';
-        if (totalPriceEl) totalPriceEl.textContent = summary.total_price > 0 ? summary.total_price_formatted : '-';
-        
-        document.querySelector('.summary-checkout-btn').disabled = (summary.total_item <= 0);
-    }
-
+    
     function updateItemSubtotalUI(cartItemId, newSubtotal) {
         const inputEl = document.getElementById(`cart-${cartItemId}-input`);
         const cartItemEl = inputEl ? inputEl.closest('.cart-item') : null;
@@ -162,15 +200,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const debouncedUpdate = debounce(updateCartQuantity, 500);
-
     const quantitySelectors = document.querySelectorAll('.cart-item .quantity-selector');
 
     quantitySelectors.forEach(selector => {
         const idParts = selector.id.split('-');
         const cartItemId = idParts[1]; 
-        
         if (!cartItemId) return;
-
         const minusBtn = document.getElementById(selector.dataset.minusId);
         const plusBtn = document.getElementById(selector.dataset.plusId);
         const inputEl = document.getElementById(selector.dataset.inputId);
@@ -179,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => {
                 setTimeout(() => {
                     const newQuantity = parseInt(inputEl.value, 10);
+                    
                     debouncedUpdate(cartItemId, newQuantity);
                     
                     const itemEl = selector.closest('.cart-item');
@@ -186,53 +222,40 @@ document.addEventListener('DOMContentLoaded', () => {
                     const priceUnit = parseInt(priceEl.textContent.replace(/[^0-9]/g, ''), 10);
                     updateItemSubtotalUI(cartItemId, priceUnit * newQuantity);
                     
-                }, 50); // 50ms delay
+                    recalculateAndUpdateSummary(); 
+                    
+                }, 50);
             });
         });
     });
 
     function deleteCartItem(cartItemId, productName) {
         showLoading();
-        
         const formData = new FormData();
         formData.append('cart_item_id', cartItemId);
-
         const xhr = new XMLHttpRequest();
         xhr.open("POST", "/cart/delete");
         xhr.setRequestHeader("Accept", "application/json");
-
         xhr.onreadystatechange = function() {
             if (xhr.readyState === 4) {
                 hideLoading();
-                
                 try {
                     if (!xhr.responseText || xhr.responseText.trim() === '') {
                         showToast('Response kosong dari server.', 'error');
                         return;
                     }
-
                     const result = JSON.parse(xhr.responseText);
-
                     if (xhr.status === 200 && result.status === 'success') {
                         showToast(result.message, 'success');
                         
-                        // Remove item from DOM
                         const inputEl = document.getElementById(`cart-${cartItemId}-input`);
                         const cartItemEl = inputEl ? inputEl.closest('.cart-item') : null;
-                        
                         if (cartItemEl) {
                             cartItemEl.remove();
                         }
                         
-                        // Update summary
-                        if (result.new_summary) {
-                            updateSummaryUI(result.new_summary);
-                        }
-                        
-                        // Check if store group is empty
+                        recalculateAndUpdateSummary(); 
                         checkEmptyStoreGroups();
-                        
-                        // Check if cart is completely empty
                         checkEmptyCart();
                         
                     } else {
@@ -245,12 +268,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         };
-        
         xhr.onerror = function() {
             hideLoading();
             showToast('Kesalahan koneksi.', 'error');
         };
-
         xhr.send(formData);
     }
 
@@ -267,28 +288,21 @@ document.addEventListener('DOMContentLoaded', () => {
     function checkEmptyCart() {
         const cartItems = document.querySelectorAll('.cart-item');
         if (cartItems.length === 0) {
-            // Reload page to show empty cart message
             location.reload();
         }
     }
 
-    // Attach delete listeners to all delete buttons
     const deleteButtons = document.querySelectorAll('.cart-item .button-icon[title="Hapus"]');
-    
     deleteButtons.forEach(btn => {
         btn.addEventListener('click', function() {
             const cartItemEl = this.closest('.cart-item');
             const quantitySelector = cartItemEl.querySelector('.quantity-selector');
-            
             if (!quantitySelector) return;
-            
             const idParts = quantitySelector.id.split('-');
             const cartItemId = idParts[1];
-            
             const productNameEl = cartItemEl.querySelector('.item-name');
             const productName = productNameEl ? productNameEl.textContent : 'item ini';
             
-            // Show confirm modal
             showConfirmModal({
                 title: 'Hapus item',
                 message: `Apakah anda yakin ingin menghapus <strong>${productName}</strong> dari keranjang anda?`,
@@ -303,16 +317,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const deleteSelectedBtn = document.getElementById('delete-selected');
-    
     if (deleteSelectedBtn) {
         deleteSelectedBtn.addEventListener('click', function() {
             const checkedItems = document.querySelectorAll('.cart-item .item-checkbox:checked:not(:disabled)');
-            
             if (checkedItems.length === 0) {
                 showToast('Pilih item yang ingin dihapus', 'error');
                 return;
             }
-            
             const itemCount = checkedItems.length;
             const itemText = itemCount === 1 ? 'item' : 'item';
             
@@ -329,50 +340,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-
     function deleteMultipleItems(checkedItems) {
         let deletedCount = 0;
         const totalCount = checkedItems.length;
-        
         showLoading();
         
         checkedItems.forEach((checkbox, index) => {
             const cartItemEl = checkbox.closest('.cart-item');
             const quantitySelector = cartItemEl.querySelector('.quantity-selector');
-            
             if (!quantitySelector) return;
-            
             const idParts = quantitySelector.id.split('-');
             const cartItemId = idParts[1];
-            
             const formData = new FormData();
             formData.append('cart_item_id', cartItemId);
-
             const xhr = new XMLHttpRequest();
             xhr.open("POST", "/cart/delete");
             xhr.setRequestHeader("Accept", "application/json");
-
             xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4) {
                     deletedCount++;
-                    
                     try {
                         const result = JSON.parse(xhr.responseText);
-                        
                         if (xhr.status === 200 && result.status === 'success') {
                             cartItemEl.remove();
                         }
-                        
-                        // If this is the last item
                         if (deletedCount === totalCount) {
                             hideLoading();
                             showToast(`${deletedCount} item berhasil dihapus`, 'success');
                             
-                            // Refresh summary - use the last response's summary
-                            if (result.new_summary) {
-                                updateSummaryUI(result.new_summary);
-                            }
-                            
+                            recalculateAndUpdateSummary(); 
                             checkEmptyStoreGroups();
                             checkEmptyCart();
                         }
@@ -381,9 +377,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
             };
-
             xhr.send(formData);
         });
     }
+
+    recalculateAndUpdateSummary();
     
 });

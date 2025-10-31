@@ -36,18 +36,19 @@ class UserController {
         try {
             $success = $this->userModel->addBalance($userId, $amount);
 
-            if ($success) {
-                // Ambil balance terbaru
+			if ($success) {
                 $updatedUser = $this->userModel->findById($userId);
-                $newBalanceFormatted = "Rp " . number_format($updatedUser['balance'] ?? 0);
+                $newBalanceRaw = $updatedUser['balance'] ?? 0; 
+                $newBalanceFormatted = "Rp " . number_format($newBalanceRaw);
 
                 echo json_encode([
                     'status' => 'success',
                     'message' => 'Top up balance berhasil!',
-                    'new_balance_formatted' => $newBalanceFormatted
+                    'new_balance_formatted' => $newBalanceFormatted,
+                    'new_balance_raw' => $newBalanceRaw 
                 ]);
             } else {
-                 http_response_code(500); // Internal Server Error
+                 http_response_code(500); 
                 echo json_encode(['status' => 'error', 'message' => 'Gagal memperbarui balance.']);
             }
         } catch (Exception $e) {

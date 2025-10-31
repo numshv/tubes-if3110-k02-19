@@ -1,6 +1,4 @@
 <?php
-// janlup nanti ambil $cartCount dan $balance akan diambil dari db/session pas login idk
-// for now masih statis/dummy dulu
 
 require_once __DIR__ . '/../../model/User.php';
 $user = new User();
@@ -30,7 +28,7 @@ if ($currentUserId){
 
             <div class="cart-section">
                 <a href="/cart" class="navbar-cart-link">
-                    <img src="/public/assets/icons/cart.svg" alt="Keranjang" class="navbar-cart-icon">
+                    <img alt="keranjang" src="/public/assets/icons/cart.svg" alt="Keranjang" class="navbar-cart-icon">
                 </a>
                 
                 <span class="navbar-cart-badge">
@@ -57,11 +55,11 @@ if ($currentUserId){
                         <?php 
                         if (empty($userImage)): 
                         ?>
-                            <img src="/public/assets/icons/user-round.svg" ...>
+                            <img src="/public/assets/icons/user-round.svg" alt="avatar" ...>
                         <?php 
                         else: 
                         ?>
-                            <img src="<?php echo htmlspecialchars($userImage); ?>" ...>
+                            <img src="<?php echo htmlspecialchars($userImage); ?>" alt="avatar" ...>
                         <?php 
                         endif; 
                         ?>
@@ -70,7 +68,7 @@ if ($currentUserId){
                     <span class="dropdown-username"><?php echo $userName; ?></span>
                     
                     <span class="dropdown-arrow">
-                        <img src="/public/assets/icons/chevron-down.svg" ...>
+                        <img src="/public/assets/icons/chevron-down.svg" alt="dropdown-arrow" ...>
                     </span>
                 </div>
                 

@@ -74,10 +74,10 @@ CREATE TABLE orders (
   total_price INTEGER NOT NULL,
   shipping_address VARCHAR(255) NOT NULL,
   status Order_Status NOT NULL,
-  reject_reason TEXT NOT NULL,
-  confirmed_at TIMESTAMP NOT NULL,
-  delivery_time TIMESTAMP NOT NULL,
-  received_at TIMESTAMP NOT NULL,
+  reject_reason TEXT,
+  confirmed_at TIMESTAMP,
+  delivery_time TIMESTAMP,
+  received_at TIMESTAMP,
   created_at TIMESTAMP NOT NULL
 );
 

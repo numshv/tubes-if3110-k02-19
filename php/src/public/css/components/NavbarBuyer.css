@@ -1,7 +1,13 @@
+.navbar{
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
 .navbar-buyer-actions {
   display: flex;
   align-items: center;
-  gap: 39px;
+  gap: 20px; 
 }
 
 .cart-section {
@@ -17,8 +23,8 @@
 }
 
 .navbar-cart-icon {
-  width: 40px;
-  height: 40px;
+  width: 28px; 
+  height: 28px; 
 }
 
 .navbar-cart-badge {
@@ -26,11 +32,11 @@
   color: #F2F4F7;
   font-family: 'Nunito Sans', sans-serif;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 11px; 
   
-  border-radius: 22px;
-  min-width: 28px; 
-  height: 28px;
+  border-radius: 20px; 
+  min-width: 20px; 
+  height: 20px; 
   padding: 0 4px; 
   
   display: flex;
@@ -40,8 +46,7 @@
 }
 
 .navbar-cart-badge:empty {
-  padding: 0;
-  width: 16px; 
+  display: none; 
 }
 
 .button-balance {
@@ -50,14 +55,16 @@
   display: flex;
   align-items: center;
   justify-content: flex-start !important;
-  gap: 10px;
-  padding: 5px 15px !important;
-  height: 44px !important; 
-  min-width: 140px !important; 
+  gap: 8px; 
+  padding: 4px 12px !important; 
+  height: 32px !important; 
+  min-width: 120px !important; 
   border: none;
-  max-width: 180px !important; 
+  max-width: 140px !important; 
   cursor: pointer;
   border-radius: 5px; 
+  font-size: 13px; 
+  font-weight: 700; 
 }
 
 .button-balance-text {
@@ -67,8 +74,8 @@
 }
 
 .button-balance-icon {
-  width: 20px;
-  height: 20px;
+  width: 16px; 
+  height: 16px; 
   flex-shrink: 0; 
 }
 
@@ -83,15 +90,15 @@
 .dropdown-toggle {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 10px;
+  gap: 16px; 
+  padding: 2px 4px; 
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.2s ease;
   background-color: transparent;
   border: none;
   user-select: none; 
-  max-width: 220px;
+  max-width: 180px; 
 }
 
 .dropdown-toggle:hover,
@@ -101,8 +108,8 @@
 }
 
 .user-avatar {
-  width: 44px;
-  height: 44px;
+  width: 32px; 
+  height: 32px; 
   background: #CCCCCC; 
   border-radius: 50%;
   overflow: hidden; 
@@ -113,8 +120,8 @@
 }
 
 .user-avatar-icon {
-  width: 44px; 
-  height: 44px;
+  width: 32px; 
+  height: 32px; 
 }
 
 .user-avatar-image {
@@ -125,7 +132,7 @@
 
 .dropdown-username {
   color: black;
-  font-size: 16px;
+  font-size: 15px; 
   font-family: 'Nunito Sans', sans-serif;
   font-weight: 600;
   overflow: hidden;
@@ -134,11 +141,16 @@
 }
 
 .dropdown-arrow {
-  font-size: 20px;
+  font-size: 16px; 
   color: #333;
   flex-shrink: 0;
+  display: flex;
+  align-items: center; 
 }
-
+.dropdown-arrow img {
+  width: 18px; 
+  height: 18px; 
+}
 
 .dropdown-menu {
   display: none; 
@@ -149,9 +161,9 @@
   border: 1px solid #E4EBF5;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
   border-radius: 5px;
-  min-width: 180px;
+  min-width: 140px; 
   list-style: none;
-  padding: 5px 0;
+  padding: 4px 0;
   margin: 0;
   z-index: 10;
 }
@@ -162,11 +174,11 @@
 
 .dropdown-menu li a {
   display: block;
-  padding: 10px 15px;
+  padding: 8px 12px; 
   color: #333;
   text-decoration: none;
   font-family: 'Nunito Sans', sans-serif;
-  font-size: 15px;
+  font-size: 14px; 
 }
 
 .dropdown-menu li a:hover {

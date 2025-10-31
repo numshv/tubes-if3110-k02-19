@@ -13,7 +13,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['user_role'])) {
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="id">
   <head>
     <title>Home</title>
     <link rel="stylesheet" href="../public/css/components/NavbarGuest.css">
