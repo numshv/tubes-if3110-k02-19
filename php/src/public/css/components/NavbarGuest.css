@@ -59,6 +59,18 @@
   color: #00AA5B;
 }
 
+.button-outline-grey {
+  border: 1px #AAB4C8 solid; 
+  background-color: white;
+  color: #AAB4C8;
+}
+
+.button-outline-grey:hover{
+  border: 1px #AAB4C8 solid; 
+  background-color: rgba(170, 180, 200, 0.2);
+  color: #AAB4C8;
+}
+
 .button-outline:hover {
   background-color: #E5FFF3; 
 }

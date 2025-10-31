@@ -14,6 +14,7 @@ require_once __DIR__ . '/../includes/utils.php';
     <link rel="stylesheet" href="/public/css/components/TopupModal.css">
     <link rel="stylesheet" href="/public/css/components/Loading.css">
     <link rel="stylesheet" href="/public/css/components/AddressModal.css">
+    <link rel="stylesheet" href="/public/css/components/ConfirmModal.css">
     <link rel="stylesheet" href="/public/css/cart.css"> 
     <link rel="stylesheet" href="/public/css/checkout.css">
 </head>
@@ -23,6 +24,7 @@ require_once __DIR__ . '/../includes/utils.php';
     <?php renderTopUpModal();  ?>
     <?php renderLoadingOverlay();?>
     <?php renderToastContainer();?>
+    <?php renderConfirmModal(); ?>
     
     <?php renderAddressModal($userData['address']); ?>
 
@@ -141,6 +143,7 @@ require_once __DIR__ . '/../includes/utils.php';
     <script src="/public/js/global.js"></script>
     <script src="/public/js/components/modalTrigger.js"></script>
     <script src="/public/js/components/topUpModal.js"></script>
+    <script src="/public/js/components/ConfirmModal.js"></script>
     
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -256,6 +259,27 @@ require_once __DIR__ . '/../includes/utils.php';
                 
                 hideAddressModal();
             });
+
+            const checkoutForm = document.querySelector('.cart-layout');
+            const processCheckoutBtn = document.getElementById('process-checkout-btn');
+
+            if (checkoutForm && processCheckoutBtn) {
+                checkoutForm.addEventListener('submit', function(e) {
+                    e.preventDefault(); 
+                    showConfirmModal({
+                        title: 'Konfirmasi Pembayaran',
+                        message: 'Apakah Anda yakin ingin melanjutkan pembayaran? Saldo Anda akan dipotong.',
+                        isHtml: false,
+                        confirmText: 'Ya, Bayar',
+                        cancelText: 'Batal',
+                        onConfirm: () => {
+                            showLoading();
+                            checkoutForm.submit(); 
+                        },
+                        confirmBtnClass: 'button-solid-green'
+                    });
+                });
+            }
         });
     </script>
 </body>

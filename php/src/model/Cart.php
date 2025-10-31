@@ -321,5 +321,22 @@ class Cart {
             return [];
         }
     }
+
+    public function removeItemsByIds($userId, $cartItemIds) {
+        if (empty($cartItemIds)) {
+            return true;
+        }
+
+        $placeholders = rtrim(str_repeat('?,', count($cartItemIds)), ',');
+
+        $sql = "DELETE FROM cart_item WHERE buyer_id = ? AND cart_item_id IN ($placeholders)";
+        
+        $stmt = $this->db->prepare($sql);
+        
+        $params = array_merge([$userId], $cartItemIds);
+        return $stmt->execute($params);
+    }
+
+    
 }
 ?>
