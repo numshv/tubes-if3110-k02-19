@@ -424,29 +424,6 @@ body {
   cursor: not-allowed;
 }
 
-.flash-message {
-  width: 75%;
-  padding: 10px 15px;
-  margin-bottom: 20px;
-  border-radius: 5px;
-  font-family: 'Nunito Sans', sans-serif;
-  font-weight: 600;
-  font-size: 14px;
-  text-align: center;
-}
-
-.flash-message.success {
-  background-color: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
-}
-
-.flash-message.error {
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
-}
-
 .error-text {
   color: #B54242;
   font-family: 'Nunito Sans', sans-serif;
@@ -474,8 +451,4 @@ input.error, textarea.error {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-}
-
-.flash-message {
-  transition: opacity 0.3s ease;
 }

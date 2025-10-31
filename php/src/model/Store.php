@@ -78,25 +78,25 @@ class Store {
     $errors = [];
       
     if (empty($storeData['store_name'])) {
-      $errors['store_name'] = 'Nama toko tidak boleh kosong';
+      $errors[] = 'Nama toko tidak boleh kosong';
     } elseif (strlen($storeData['store_name']) < 2 || strlen($storeData['store_name']) > 100) {
-      $errors['store_name'] = 'Nama toko harus antara 2 hingga 100 karakter';
+      $errors[] = 'Nama toko harus antara 2 hingga 100 karakter';
     } elseif ($this->storeNameExists($storeData['store_name'])) {
-      $errors['store_name'] = 'Nama toko sudah terdaftar';
+      $errors[] = 'Nama toko sudah terdaftar';
     }
     
     if (empty($storeData['store_description']) || trim(strip_tags($storeData['store_description'])) === '') {
-      $errors['store_description'] = 'Deskripsi toko tidak boleh kosong';
+      $errors[] = 'Deskripsi toko tidak boleh kosong';
     } 
     
     if (empty($storeData['store_logo']) || $storeData['store_logo']['error'] === UPLOAD_ERR_NO_FILE) {
-      $errors['store_logo'] = 'Logo toko tidak boleh kosong';
+      $errors[] = 'Logo toko tidak boleh kosong';
     } elseif ($storeData['store_logo']['error'] !== UPLOAD_ERR_OK) {
-      $errors['store_logo'] = 'Error upload logo toko';
+      $errors[] = 'Error upload logo toko';
     } else {
       $logoErrors = $this->validateUploadedFile($storeData['store_logo']);
       if (!empty($logoErrors)) {
-          $errors['store_logo'] = $logoErrors;
+          $errors[] = $logoErrors;
       }
     }
     

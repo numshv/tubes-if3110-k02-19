@@ -16,9 +16,11 @@ class AuthController {
   }
     
   public function registerBuyer() {
+    header('Content-Type: application/json');
+    
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-      $this->redirect('/register');
-      return;
+      echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
+      exit;
     }
 
     try {
@@ -34,23 +36,28 @@ class AuthController {
 
       $errors = $this->userModel->validateRegistrationUser($formData, $confirmPassword);
       if (!empty($errors)) {
-        $this->showRegistrationFormErrors($errors, $formData, 'buyer');
-        return;
+        echo json_encode(['status' => 'error', 'message' => 'Registrasi gagal', 'errors' => $errors]);
+        exit;
       }
 
       $userId = $this->userModel->createUser($formData);
       $this->createUserSession($userId, $formData);
-      $this->redirect('/');
+      
+      echo json_encode(['status' => 'success', 'message' => 'Registrasi berhasil!', 'redirect' => '/']);
+      exit;
     } catch (Exception $e) {
       error_log('Buyer registration error: ' . $e->getMessage());
-      $this->showRegistrationFormErrors(['general' => 'Pendaftaran gagal. Silakan coba lagi.'], $formData ?? [], 'buyer');
+      echo json_encode(['status' => 'error', 'message' => 'Pendaftaran gagal. Silakan coba lagi.']);
+      exit;
     }
   }
 
   public function registerSeller() {
+    header('Content-Type: application/json');
+    
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-      $this->redirect('/register');
-      return;
+      echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
+      exit;
     }
 
     try {
@@ -65,8 +72,8 @@ class AuthController {
 
       $userErrors = $this->userModel->validateRegistrationUser($userData, $confirmPassword);
       if (!empty($userErrors)) {
-        $this->showRegistrationFormErrors($userErrors, $userData, 'seller');
-        return;
+        echo json_encode(['status' => 'error', 'message' => 'Registrasi gagal', 'errors' => $userErrors]);
+        exit;
       }
 
       $storeData = [
@@ -78,14 +85,14 @@ class AuthController {
       $storeErrors = $this->storeModel->validateRegistrationStore($storeData);
 
       if (!empty($storeErrors)) {
-        $this->showRegistrationFormErrors($storeErrors, array_merge($userData, $storeData), 'seller');
-        return;
+        echo json_encode(['status' => 'error', 'message' => 'Registrasi gagal', 'errors' => $storeErrors]);
+        exit;
       }
 
       $logoPath = $this->handleLogoUpload($storeData['store_logo']);
       if (!$logoPath) {
-        $this->showRegistrationFormErrors(['store_logo' => 'Gagal mengunggah logo toko.'], array_merge($userData, $storeData), 'seller');
-        return;
+        echo json_encode(['status' => 'error', 'message' => 'Gagal mengunggah logo toko.']);
+        exit;
       }
 
       $storeData['store_logo_path'] = $logoPath;
@@ -98,7 +105,9 @@ class AuthController {
         $this->db->commit();
 
         $this->createUserSession($userId, $userData, $storeId);
-        $this->redirect('/', 'Pendaftaran toko berhasil!');
+        
+        echo json_encode(['status' => 'success', 'message' => 'Pendaftaran toko berhasil!', 'redirect' => '/dashboard']);
+        exit;
       } catch (Exception $e) {
         $this->db->rollBack();
         if ($logoPath && file_exists($logoPath)) {
@@ -108,14 +117,17 @@ class AuthController {
       }
     } catch (Exception $e) {
       error_log($e->getMessage());
-      $this->showRegistrationFormErrors(['general' => 'Pendaftaran gagal. Silakan coba lagi'], array_merge($userData ?? [], $storeData ?? []), 'seller');
+      echo json_encode(['status' => 'error', 'message' => 'Pendaftaran gagal. Silakan coba lagi']);
+      exit;
     }
   }
 
   public function login() {
+    header('Content-Type: application/json');
+    
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-      $this->redirect('/login');
-      return;
+      echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
+      exit;
     }
 
     try {
@@ -123,15 +135,15 @@ class AuthController {
       $password = trim($_POST['password'] ?? '');
 
       if (empty($email) || empty($password)) {
-        $this->showLoginFormErrors(['general' => 'Tidak boleh ada masukan kosong']);
-        return;
+        echo json_encode(['status' => 'error', 'message' => 'Tidak boleh ada masukan kosong']);
+        exit;
       }
 
       $user = $this->userModel->authenticate($email, $password);
 
       if (!$user) {
-        $this->showLoginFormErrors(['general' => 'Email atau password tidak valid']);
-        return;
+        echo json_encode(['status' => 'error', 'message' => 'Email atau password tidak valid']);
+        exit;
       }
 
       $this->createUserSession($user['user_id'], $user);
@@ -145,10 +157,12 @@ class AuthController {
         throw new Exception("User tidak valid");
       }
 
-      $this->redirect($redirectUrl);
+      echo json_encode(['status' => 'success', 'message' => 'Login berhasil!', 'redirect' => $redirectUrl]);
+      exit;
     } catch (Exception $e) {
       error_log('Login error: ' . $e->getMessage());
-      $this->showLoginFormErrors(['general' => 'Login gagal. Silakan coba lagi']);
+      echo json_encode(['status' => 'error', 'message' => 'Login gagal. Silakan coba lagi']);
+      exit;
     }
   }
 
@@ -164,7 +178,7 @@ class AuthController {
 
     session_start();
 
-    $this->redirect('/', 'Logout berhasil!');
+    $this->redirect('/');
   }
     
   private function createUserSession($userId, $userData, $storeId = null) {
@@ -215,13 +229,13 @@ class AuthController {
   }
     
 
-  private function redirect($url, $message = null, $messageType = 'success') {
-    if ($message) {
-      $_SESSION['flash_message'] = [
-        'message' => $message,
-        'type' => $messageType
-      ];
-    }
+  private function redirect($url) {
+    // if ($message) {
+    //   $_SESSION['flash_message'] = [
+    //     'message' => $message,
+    //     'type' => $messageType
+    //   ];
+    // }
     
     header('Location: ' . $url);
     exit;

@@ -1,9 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/utils.php';
 
-// Get errors and flash messages
 $errors = getFormErrors('login');
-$flashMessage = getFlashMessage();
 ?>
 
 <!DOCTYPE html>
@@ -14,6 +12,7 @@ $flashMessage = getFlashMessage();
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../public/css/components/Toast.css">
   </head>
 
   <body>
@@ -28,18 +27,6 @@ $flashMessage = getFlashMessage();
             wbdpedia
           </h1>
         </div>
-        
-        <?php if ($flashMessage): ?>
-          <div class="flash-message success">
-            <?= htmlspecialchars($flashMessage) ?>
-          </div>
-        <?php endif; ?>
-        
-        <?php if (!empty($errors['general'])): ?>
-          <div class="flash-message error">
-            <?= htmlspecialchars($errors['general']) ?>
-          </div>
-        <?php endif; ?>
         
         <div class="login-header">
           <h2>
@@ -80,6 +67,8 @@ $flashMessage = getFlashMessage();
       </div>
     </div>
     
+    <?php renderToastContainer(); ?>
+    <script src="/public/js/global.js"></script>
     <script src="../../public/js/auth/login.js"></script>
   </body>
 </html>
