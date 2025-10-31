@@ -132,6 +132,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         hideModal();
                         showToast(result.message || 'Top up berhasil!', 'success');
+                        const event = new CustomEvent('balanceUpdated', { 
+                            detail: { 
+                                newBalanceRaw: result.new_balance_raw 
+                            } 
+                        });
+                        document.dispatchEvent(event);
                     } else {
                         showToast(result.message || 'Top up gagal. Silakan coba lagi.', 'error');   
                     }

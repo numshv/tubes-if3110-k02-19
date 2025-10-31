@@ -148,6 +148,14 @@
     color: #212121;
 }
 
+.cart-summary-box h3 {
+    color: black;
+    font-size: 24px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    word-wrap: break-word;
+    margin: 0 0 24px 0; 
+}
 
 .summary-row.balance-row span {
     font-weight: 700; 
@@ -157,4 +165,73 @@
 .summary-row.balance-row .user-balance {
     color: #00AA5B; 
     font-weight: 800;
+}
+
+.summary-row .summary-label {
+    color: #40444E;
+    font-size: 18px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+}
+.summary-row .summary-value {
+    color: #40444E;
+    font-size: 18px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 800;
+}
+
+.summary-row.balance-row .user-balance {
+    color: #00AA5B; 
+}
+
+.balance-warning-inline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+}
+.balance-warning-inline .warning-icon-inline {
+    width: 16px;
+    height: 16px;
+}
+.balance-warning-inline span {
+    color: #E02954;
+    font-size: 15px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+}
+
+.top-up-link-container {
+    margin-top: 15px; 
+    text-align: center;
+    font-size: 12px;
+    font-family: 'Nunito Sans', sans-serif;
+}
+.top-up-link-container span {
+    color: #6F7071;
+    font-weight: 600;
+    font-size: 15px;
+}
+.top-up-link-container .button-link {
+    color: #42B549; 
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.summary-checkout-btn:disabled {
+    background: #E4EBF5;
+    color: #AAB4C8;
+    border: none;
+    cursor: not-allowed;
+}
+
+.summary-divider{
+    color: #AAB4C8;
+    width: 100%;
+    
 }

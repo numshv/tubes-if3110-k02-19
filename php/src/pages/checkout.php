@@ -1,56 +1,11 @@
 <?php
-require_once __DIR__ . '/../includes/utils.php'; 
-$isLoggedIn = true; 
-
-$staticAddress = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id lorem cursus mi pretium diligent.";
-$staticOrders = [
-    [
-        'store_name' => 'Nama toko 1',
-        'items' => [
-            [
-                'image_path' => '/public/assets/icons/image-off.svg', // Ganti dengan path gambar
-                'product_name' => 'Nama barang panjang banget bro omg wtf is this',
-                'quantity' => 3,
-                'unit_price' => 31000,
-                'total_price' => 153000
-            ],
-            [
-                'image_path' => '/public/assets/icons/image-off.svg',
-                'product_name' => 'Nama barang panjang banget bro omg wtf is this',
-                'quantity' => 1,
-                'unit_price' => 31000,
-                'total_price' => 31000
-            ]
-        ],
-        'store_total' => 184000
-    ],
-    [
-        'store_name' => 'Nama toko 2',
-        'items' => [
-            [
-                'image_path' => '/public/assets/icons/image-off.svg',
-                'product_name' => 'Nama barang panjang banget bro omg wtf is this',
-                'quantity' => 1,
-                'unit_price' => 31000,
-                'total_price' => 31000
-            ]
-        ],
-        'store_total' => 31000
-    ]
-];
-$staticSummary = [
-    'total_item' => 4,
-    'total_price' => 184000, 
-    'user_balance' => 200000
-];
+require_once __DIR__ . '/../includes/utils.php';
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>
-        Checkout - wbdpedia
-    </title>
+    <title>Checkout - wbdpedia</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/public/css/components/NavbarGuest.css">
     <link rel="stylesheet" href="/public/css/components/NavbarBuyer.css">
@@ -58,11 +13,12 @@ $staticSummary = [
     <link rel="stylesheet" href="/public/css/components/Toast.css">
     <link rel="stylesheet" href="/public/css/components/TopupModal.css">
     <link rel="stylesheet" href="/public/css/components/Loading.css">
-    <link rel="stylesheet" href="/public/css/cart.css">
+    <link rel="stylesheet" href="/public/css/cart.css"> 
     <link rel="stylesheet" href="/public/css/checkout.css">
 </head>
 <body style="margin: 0;">
-    <?php loadNavbar();  ?>
+    
+    <?php loadNavbar(); ?>
     <?php renderTopUpModal();  ?>
     <?php renderLoadingOverlay();?>
     <?php renderToastContainer();?>
@@ -70,82 +26,172 @@ $staticSummary = [
     <main class="cart-page-container">
         <h1 class="cart-page-title">Checkout</h1>
         
-        <div class="cart-layout">
+        <form class="cart-layout" action="/checkout/process" method="POST">
             
             <div class="cart-main-content checkout-main-content">
                 
                 <div class="checkout-card address-card">
                     <h3>ALAMAT PENGIRIMAN</h3>
                     <p class="address-details">
-                        <?php echo htmlspecialchars($staticAddress); ?>
+                        <strong><?php echo htmlspecialchars($userData['name']); ?></strong><br>
+                        <?php echo htmlspecialchars($userData['address']); ?>
                     </p>
-                    <button class="button button-outline button-ganti">Ganti</button>
+                    <button type="button" class="button button-outline button-ganti">Ganti</button>
                 </div>
 
                 <?php $orderIndex = 1; ?>
-                <?php foreach ($staticOrders as $order): ?>
+                <?php foreach ($groupedItems as $storeName => $storeData): ?>
                 <div class="checkout-card store-order-card">
                     <div class="store-header">
                         <img src="/public/assets/icons/store.svg" alt="Toko" class="store-icon">
-                        <span class="store-name"><?php echo htmlspecialchars('PESANAN ' . $orderIndex++ . ' - ' . $order['store_name']); ?></span>
+                        <span class="store-name"><?php echo htmlspecialchars('PESANAN ' . $orderIndex++ . ' - ' . $storeName); ?></span>
                     </div>
                     
                     <div class="order-item-list">
-                        <?php foreach ($order['items'] as $item): ?>
+                        <?php foreach ($storeData['items'] as $item): ?>
                         <div class="order-item">
-                            <img src="<?php echo htmlspecialchars($item['image_path']); ?>" alt="<?php echo htmlspecialchars($item['product_name']); ?>" class="order-item-image">
-                            
+                            <img src="<?php echo htmlspecialchars($item['main_image_path'] ?? '/public/assets/icons/image-off.svg'); ?>" alt="" class="order-item-image">
                             <div class="order-item-details">
                                 <span class="item-name"><?php echo htmlspecialchars($item['product_name']); ?></span>
                                 <span class="item-qty">Qty: <?php echo $item['quantity']; ?></span>
-                                <span class="item-price-unit">Harga satuan: Rp <?php echo number_format($item['unit_price']); ?></span>
+                                <span class="item-price-unit">Harga satuan: Rp <?php echo number_format($item['product_price']); ?></span>
                             </div>
-                            
-                            <span class="item-price-total">Rp <?php echo number_format($item['total_price']); ?></span>
+                            <span class="item-price-total">Rp <?php echo number_format($item['quantity'] * $item['product_price']); ?></span>
                         </div>
                         <?php endforeach; ?>
                     </div>
 
                     <div class="store-total">
                         <span>Total:</span>
-                        <span>Rp <?php echo number_format($order['store_total']); ?></span>
+                        <span>Rp <?php echo number_format($storeData['store_total']); ?></span>
                     </div>
                 </div>
                 <?php endforeach; ?>
 
             </div>
             
-            <aside class="cart-summary">
+            <aside class="cart-summary" data-grand-total="<?php echo $grandTotal; ?>">
                 <div class="cart-summary-box">
                     <h3>Ringkasan order</h3>
                     <div class="summary-details">
                         <div class="summary-itemization">
                             <div class="summary-row">
-                                <span>Total item</span>
-                                <span><?php echo $staticSummary['total_item']; ?></span>
+                                <span class="summary-label">Total item</span>
+                                <span class="summary-value"><?php echo $totalItemCount; ?></span>
                             </div>
                             <div class="summary-row">
-                                <span>Total harga</span>
-                                <span>Rp <?php echo number_format($staticSummary['total_price']); ?></span>
-                            </div>
-                            <div class="summary-row balance-row">
-                                <span>Balance anda</span>
-                                <span class="user-balance">Rp <?php echo number_format($staticSummary['user_balance']); ?></span>
+                                <span class="summary-label">Total harga</span>
+                                <span class="summary-value">Rp <?php echo number_format($grandTotal); ?></span>
                             </div>
                         </div>
+                        
                         <hr class="summary-divider">
-                        <button type="button" class="button summary-checkout-btn">
+
+                        <div id="balance-summary-container">
+                            <?php if ($isBalanceSufficient): ?>
+                                <div class="summary-row balance-row">
+                                    <span class="summary-label">Balance anda</span>
+                                    <span class="summary-value user-balance">Rp <?php echo number_format($userData['balance']); ?></span>
+                                </div>
+                                <div class="summary-row balance-row">
+                                    <span class="summary-label">Sisa Saldo</span>
+                                    <span class="summary-value">Rp <?php echo number_format($remainingBalance); ?></span>
+                                </div>
+                            <?php else: ?>
+                                <div class="summary-row balance-row">
+                                    <span class="summary-label">Balance anda</span>
+                                    <span class="summary-value">Rp <?php echo number_format($userData['balance']); ?></span>
+                                </div>
+                                <div class="balance-warning-inline">
+                                    <img src="/public/assets/icons/circle-alert.svg" alt="" class="warning-icon-inline">
+                                    <span>Balance tidak cukup</span>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        
+                        <button type="submit" 
+                                class="button summary-checkout-btn"
+                                id="process-checkout-btn"
+                                <?php echo !$isBalanceSufficient ? 'disabled' : ''; ?>>
                             Beli
                         </button>
+                        
+                        <div id="top-up-link-container" 
+                             class="top-up-link-container" 
+                             <?php echo $isBalanceSufficient ? 'style="display: none;"' : ''; ?>>
+                            <span>Balance tidak cukup? </span>
+                            <button type="button" class="button-link" id="top-up-button-checkout">Top-up balance anda</button>
+                        </div>
+
                     </div>
-                </div>
+                    </div>
             </aside>
             
-        </div>
+        </form> 
     </main>
     
     <script src="/public/js/global.js"></script>
     <script src="/public/js/components/modalTrigger.js"></script>
     <script src="/public/js/components/topUpModal.js"></script>
-    </body>
+    
+    <script>
+        // 1. Pemicu Modal (sama)
+        const topupBtnCheckout = document.getElementById('top-up-button-checkout');
+        const topupBtnGlobal = document.getElementById('top-up-button'); 
+        if (topupBtnCheckout && topupBtnGlobal) {
+            topupBtnCheckout.addEventListener('click', () => {
+                topupBtnGlobal.click(); 
+            });
+        }
+
+        document.addEventListener('balanceUpdated', (event) => {
+            const newBalance = event.detail.newBalanceRaw;
+            if (typeof newBalance === 'undefined') return;
+
+            const summaryContainer = document.querySelector('.cart-summary');
+            const grandTotal = parseFloat(summaryContainer.dataset.grandTotal);
+            
+            const balanceContainer = document.getElementById('balance-summary-container');
+            const checkoutBtn = document.getElementById('process-checkout-btn');
+            const topUpLinkContainer = document.getElementById('top-up-link-container');
+
+            if (!summaryContainer || !balanceContainer || !checkoutBtn || !topUpLinkContainer) return;
+
+            const remainingBalance = newBalance - grandTotal;
+            const isSufficient = remainingBalance >= 0;
+            const numberFormatter = new Intl.NumberFormat('id-ID');
+
+            balanceContainer.innerHTML = ''; 
+
+            if (isSufficient) {
+                balanceContainer.innerHTML = `
+                    <div class="summary-row balance-row">
+                        <span class="summary-label">Balance anda</span>
+                        <span class="summary-value user-balance">Rp ${numberFormatter.format(newBalance)}</span>
+                    </div>
+                    <div class="summary-row balance-row">
+                        <span class="summary-label">Sisa Saldo</span>
+                        <span class="summary-value">Rp ${numberFormatter.format(remainingBalance)}</span>
+                    </div>
+                `;
+                checkoutBtn.disabled = false;
+                topUpLinkContainer.style.display = 'none';
+
+            } else {
+                balanceContainer.innerHTML = `
+                    <div class="summary-row balance-row">
+                        <span class="summary-label">Balance anda</span>
+                        <span class="summary-value">Rp ${numberFormatter.format(newBalance)}</span>
+                    </div>
+                    <div class="balance-warning-inline">
+                        <img src="/public/assets/icons/warning.svg" alt="" class="warning-icon-inline">
+                        <span>Balance tidak cukup</span>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+                topUpLinkContainer.style.display = 'block';
+            }
+        });
+    </script>
+</body>
 </html>

@@ -53,6 +53,10 @@ switch($path) {
   case 'checkout':
     $CheckoutController->index();
     break; 
+
+  case 'checkout/process':
+    $checkoutController->process();
+    break;
    
   case 'auth/login':
     $authController->login();
