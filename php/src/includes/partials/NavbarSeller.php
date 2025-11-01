@@ -58,7 +58,7 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)
         </div>
         
         <div class="sidebar-bottom">
-            <button class="sidebar-toggle" id="sidebar-toggle-btn"></button>
+            <button class="sidebar-toggle" id="sidebar-toggle-btn" aria-label="sidebartoggle"></button>
             <a href="/logout" class="sidebar-logout-button">
                 <span class="nav-text">Logout</span>
             </a>

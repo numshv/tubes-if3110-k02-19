@@ -49,8 +49,11 @@ $isLoggedIn = isLoggedIn();
                     
                     <div class="cart-item-list">
                         <div class="cart-controls">
-                            <label class="checkbox-label">
-                                <input type="checkbox" class="cart-checkbox" id="select-all">
+                            <label class="checkbox-label" for="select-all">
+                                <input type="checkbox" 
+                                    class="cart-checkbox" 
+                                    id="select-all"
+                                    aria-label="Pilih semua item">
                                 Pilih Semua (<?php echo count($groupedCart); ?>)
                             </label>
                             <button type="button" class="button-link" id="delete-selected">Hapus</button>
@@ -59,8 +62,11 @@ $isLoggedIn = isLoggedIn();
                         <?php foreach ($groupedCart as $storeName => $items): ?>
                         <div class="store-group">
                             <div class="store-header">
-                                <label class="checkbox-label">
-                                    <input type="checkbox" class="cart-checkbox store-checkbox">
+                                <label class="checkbox-label" for="store-check-<?php echo htmlspecialchars($storeName); ?>">
+                                    <input type="checkbox" 
+                                        class="cart-checkbox store-checkbox" 
+                                        id="store-check-<?php echo htmlspecialchars($storeName); ?>"
+                                        aria-label="Pilih semua item dari <?php echo htmlspecialchars($storeName); ?>">
                                     <span class="store-name"><?php echo htmlspecialchars($storeName); ?></span>
                                 </label>
                             </div>
@@ -71,12 +77,14 @@ $isLoggedIn = isLoggedIn();
                             <div class="cart-item <?php echo $isDisabled ? 'disabled' : ''; ?>" 
                                  data-price="<?php echo $item['product_price'] ?? 0; ?>">
                                 
-                                <label class="item-checkbox checkbox-label ">
+                                <label class="checkbox-label" for="item-check-<?php echo $item['cart_item_id']; ?>">
                                     <input type="checkbox" 
-                                           class="item-checkbox cart-checkbox " 
-                                           name="selected_items[]"
-                                           value="<?php echo $item['cart_item_id']; ?>"
-                                           <?php echo $isDisabled ? 'disabled' : ''; ?>>
+                                        class="item-checkbox cart-checkbox" 
+                                        name="selected_items[]"
+                                        value="<?php echo $item['cart_item_id']; ?>"
+                                        <?php echo $isDisabled ? 'disabled' : ''; ?>
+                                        id="item-check-<?php echo $item['cart_item_id']; ?>"
+                                        aria-label="Pilih <?php echo htmlspecialchars($item['product_name'] ?? 'Produk'); ?>">
                                 </label>
                                 
                                 <img src="<?php echo htmlspecialchars($item['main_image_path'] ?? '/public/assets/icons/image-off.svg'); ?>" alt="<?php echo htmlspecialchars($item['product_name']); ?>" class="cart-item-image">
@@ -113,12 +121,12 @@ $isLoggedIn = isLoggedIn();
                         <?php endforeach; ?>
                     </div>
                     
-                <?php endif; ?>
+            <?php endif; ?>
             </div>
             
             <aside class="cart-summary">
                 <div class="cart-summary-box">
-                    <h3>Ringkasan belanja</h3>
+                    <h2>Ringkasan belanja</h2>
                     <div class="summary-details">
                         <div class="summary-itemization">
                             <div class="summary-row">
