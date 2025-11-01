@@ -17,7 +17,7 @@ $errors = getFormErrors('login');
 
   <body>
     <div class="image-container">
-      <!-- some image (nunggu figma) -->
+      <img src="../../public/assets/ecommerce.jpeg" alt="ecommerce" title="ecommerce">
     </div>
 
     <div class="login-container">

@@ -12,6 +12,13 @@ body {
   justify-content: center;
   align-items: center;
   width: 50%;
+  height: auto;
+}
+
+.image-container img {
+  max-width: 400px;
+  max-height: 400px;
+  width: auto;
 }
 
 .login-container {
