@@ -64,7 +64,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 500);
   }
 
-  // Load categories for dropdown
   function loadCategories() {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', `${ajaxEndpoint}/categories`, true);
@@ -82,21 +81,18 @@ document.addEventListener('DOMContentLoaded', function() {
             showError('Terjadi kesalahan saat memuat kategori');
           }
         } else {
-          // console.error('Error loading categories:', xhr.status, xhr.statusText);
           showError('Terjadi kesalahan saat memuat kategori');
         }
       }
     };
     
     xhr.onerror = function() {
-      // console.error('Network error loading categories');
       showError('Terjadi kesalahan saat memuat kategori');
     };
     
     xhr.send();
   }
 
-  // categories dropdown
   function renderCategories(categories) {
     categoryDropdown.innerHTML = categories.map(category => `
       <div class="category-item">
@@ -167,11 +163,9 @@ document.addEventListener('DOMContentLoaded', function() {
               showError(data.message || 'Terjadi kesalahan saat memuat produk');
             }
           } catch (error) {
-            // console.error('Error parsing products response:', error);
             showError('Terjadi kesalahan saat memuat produk');
           }
         } else {
-          // console.error('Error fetching products:', xhr.status, xhr.statusText);
           showError('Terjadi kesalahan saat memuat produk');
         }
       }
@@ -179,14 +173,12 @@ document.addEventListener('DOMContentLoaded', function() {
     
     xhr.onerror = function() {
       isLoading = false;
-      // console.error('Network error fetching products');
       showError('Terjadi kesalahan saat memuat produk');
     };
     
     xhr.send();
   }
 
-  // skeleton
   function showLoadingSkeleton() {
     productsGrid.innerHTML = Array(productsPerPage).fill(0).map(() => `
       <div class="product-card skeleton">
@@ -241,9 +233,11 @@ document.addEventListener('DOMContentLoaded', function() {
   function renderPagination(paginationData) {
     if (!paginationData || paginationData.total_pages <= 1) {
       pagination.innerHTML = '';
+      pagination.style.display = 'none';
       return;
     }
 
+    pagination.style.display = 'flex';
     const { current_page, total_pages, has_previous, has_next } = paginationData;
     
     let paginationHTML = '';
@@ -319,8 +313,9 @@ document.addEventListener('DOMContentLoaded', function() {
         </button>
       </div>
     `;
+    pagination.innerHTML = '';
+    pagination.style.display = 'none';
   }
 
-  // Initialize the page
   init();
 });
