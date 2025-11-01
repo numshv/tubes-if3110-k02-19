@@ -110,7 +110,6 @@ class AuthController {
         $userData['store_logo_path'] = $storeData['store_logo_path'];
         $this->createUserSession($userId, $userData, $storeId);
         
-        $this->setToastMessage('Pendaftaran toko berhasil!', 'success');
         echo json_encode(['status' => 'success', 'message' => 'Pendaftaran toko berhasil!', 'redirect' => '/dashboard']);
         exit;
       } catch (Exception $e) {
