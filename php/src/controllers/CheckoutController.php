@@ -165,14 +165,11 @@ class CheckoutController {
             $this->redirect('/orders', 'Checkout berhasil! Pesanan Anda sedang diproses.', 'success');
 
         } catch (Exception $e) {
-            // $logFile = __DIR__ . '/../logs/cart_debug.log';
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
             
             error_log('Checkout Gagal: ' . $e->getMessage());
-            // $msg = $e->getMessage();
-            // file_put_contents($logFile, "\n[$msg]\n", FILE_APPEND);
             $this->redirect('/checkout/error', $e->getMessage(), 'error');
         }
     }

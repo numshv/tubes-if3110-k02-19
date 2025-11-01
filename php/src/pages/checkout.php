@@ -6,6 +6,7 @@ require_once __DIR__ . '/../includes/utils.php';
 <html lang="id">
 <head>
     <title>Checkout - wbdpedia</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/public/css/components/NavbarGuest.css">
     <link rel="stylesheet" href="/public/css/components/NavbarBuyer.css">

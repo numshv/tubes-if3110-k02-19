@@ -13,8 +13,8 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
 <html lang="id">
 <head>
     <title><?php echo htmlspecialchars($productData['product_name']); ?> - wbdpedia</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
     <link rel="stylesheet" href="/public/css/components/NavbarGuest.css">
     <link rel="stylesheet" href="/public/css/components/NavbarBuyer.css">
     <link rel="stylesheet" href="/public/css/components/QuantitySelector.css">
