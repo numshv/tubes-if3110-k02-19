@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] !== 'BUYER')) {
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="id">
   <head>
     <title>Order History</title>
     <link rel="stylesheet" href="../public/css/components/NavbarGuest.css">
@@ -91,7 +91,7 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] !== 'BUYER')) {
           </div>
         </div>
         <div class="order-none">
-          <img src="../../public/assets/icons/no-order.svg">
+          <img src="../../public/assets/icons/no-order.svg" alt="no-order">
           <div class="order-none-text">
             <h2>Oops! Transaksi tidak ditemukan</h2>
             <p>Coba reset atau ubah filter kamu, ya!</p>

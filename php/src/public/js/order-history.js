@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const content = document.querySelector('.order-history-content');
     content.innerHTML = `
       <div class="order-none" style="display: flex;">
-        <img src="../../public/assets/icons/no-order.svg">
+        <img src="../../public/assets/icons/no-order.svg" alt="pesanan-kosong">
         <div class="order-none-text">
           <h2>Terjadi kesalahan</h2>
           <p>Gagal memuat data pesanan. Silakan coba lagi.</p>
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const content = document.querySelector('.order-history-content');
     content.innerHTML = `
       <div class="order-none" style="display: flex;">
-        <img src="../../public/assets/icons/no-order.svg">
+        <img src="../../public/assets/icons/no-order.svg" alt="transaksi-kosong">
         <div class="order-none-text">
           <h2>Oops! Transaksi tidak ditemukan</h2>
           <p>Coba reset atau ubah filter kamu, ya!</p>

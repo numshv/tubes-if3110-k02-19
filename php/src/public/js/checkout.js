@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="summary-value">Rp ${numberFormatter.format(newBalance)}</span>
                 </div>
                 <div class="balance-warning-inline">
-                    <img src="/public/assets/icons/warning.svg" alt="" class="warning-icon-inline">
+                    <img src="/public/assets/icons/warning.svg" alt="warning" class="warning-icon-inline">
                     <span>Balance tidak cukup</span>
                 </div>
             `;

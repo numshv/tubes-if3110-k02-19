@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../includes/utils.php';
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
     <title><?php echo htmlspecialchars($storeData['store_name']); ?> - wbdpedia</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

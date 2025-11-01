@@ -4,7 +4,7 @@ $isLoggedIn = isLoggedIn();
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
     <title>Keranjang Belanja - wbdpedia</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

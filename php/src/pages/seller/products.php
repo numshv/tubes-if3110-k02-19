@@ -29,7 +29,7 @@ $pageTitle = "Manajemen Produk";
                     <p>Kelola semua produk di toko Anda.</p>
                 </div>
                 <a href="/products/add" class="btn btn-primary">
-                    <img src="/public/assets/icons/add.svg" alt="" style="width: 18px; height: 18px; filter: brightness(0) invert(1);">
+                    <img src="/public/assets/icons/add.svg" alt="tambah-produk" style="width: 18px; height: 18px; filter: brightness(0) invert(1);">
                     Tambah Produk Baru
                 </a>
             </header>
@@ -67,11 +67,11 @@ $pageTitle = "Manajemen Produk";
             </div>
 
             <div id="empty-state" class="empty-state" style="display: none;">
-                <img src="/public/assets/icons/package.svg" alt="" class="empty-icon">
+                <img src="/public/assets/icons/package.svg" alt="package" class="empty-icon">
                 <h3>Belum Ada Produk</h3>
                 <p>Anda belum memiliki produk. Tambahkan produk pertama Anda sekarang!</p>
                 <a href="/products/add" class="btn btn-primary">
-                    <img src="/public/assets/icons/add.svg" alt="" style="width: 18px; height: 18px; filter: brightness(0) invert(1);">
+                    <img src="/public/assets/icons/add.svg" alt="add-produk" style="width: 18px; height: 18px; filter: brightness(0) invert(1);">
                     Tambah Produk Pertama
                 </a>
             </div>

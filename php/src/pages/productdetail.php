@@ -10,7 +10,7 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
 
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
     <title><?php echo htmlspecialchars($productData['product_name']); ?> - wbdpedia</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

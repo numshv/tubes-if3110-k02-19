@@ -4,6 +4,16 @@
   z-index: 1000;
 }
 
+.navbar-container {
+  padding: 10px 80px; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 56px; 
+  flex-wrap: wrap; 
+  gap: 12px; 
+}
+
 .navbar-buyer-actions {
   display: flex;
   align-items: center;
