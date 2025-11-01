@@ -8,6 +8,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    window.showValidationErrorModal = function(errorMessage) {
+        showConfirmModal({
+            title: 'Checkout Gagal',
+            message: errorMessage,
+            isHtml: false,
+            confirmText: 'Kembali ke Keranjang',
+            showCancel: false,
+            onConfirm: () => {
+                window.location.href = '/cart';
+            },
+            confirmBtnClass: 'button-solid'
+            
+        });
+    };
+
     document.addEventListener('balanceUpdated', (event) => {
         const newBalance = event.detail.newBalanceRaw;
         if (typeof newBalance === 'undefined') return;
@@ -117,8 +132,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (checkoutForm && processCheckoutBtn) {
         checkoutForm.addEventListener('submit', function(e) {
-            e.preventDefault(); 
-            console.log()
+            e.preventDefault();
+            
             showConfirmModal({
                 title: 'Konfirmasi Pembayaran',
                 message: 'Apakah Anda yakin ingin melanjutkan pembayaran? Saldo Anda akan dipotong.',
@@ -126,11 +141,65 @@ document.addEventListener('DOMContentLoaded', () => {
                 confirmText: 'Ya, Bayar',
                 cancelText: 'Batal',
                 onConfirm: () => {
-                    showLoading();
-                    checkoutForm.submit(); 
+                    processCheckout();
                 },
                 confirmBtnClass: 'button-solid-green'
             });
         });
+    }
+
+    function processCheckout() {
+        showLoading();
+        
+        const formData = new FormData(checkoutForm);
+        
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/checkout/process', true);
+        
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                hideLoading();
+                
+                if (xhr.status === 200) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        
+                        if (response.status === 'success') {
+                            showToast(response.message, 'success');
+                            setTimeout(() => {
+                                window.location.href = response.redirect || '/order-history';
+                            }, 1500);
+                        } else {
+                            if (response.validation_error) {
+                                showValidationErrorModal(response.message);
+                            } else {
+                                if (response.redirect) {
+                                    showToast(response.message, 'error');
+                                    setTimeout(() => {
+                                        window.location.href = response.redirect;
+                                    }, 2000);
+                                } else {
+                                    showToast(response.message, 'error');
+                                }
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error parsing response:', error);
+                        showToast('Terjadi kesalahan saat memproses checkout', 'error');
+                    }
+                } else {
+                    console.error('HTTP Error:', xhr.status, xhr.statusText);
+                    showToast('Terjadi kesalahan saat mengirim data', 'error');
+                }
+            }
+        };
+        
+        xhr.onerror = function() {
+            hideLoading();
+            console.error('Network error');
+            showToast('Terjadi kesalahan jaringan', 'error');
+        };
+        
+        xhr.send(formData);
     }
 });

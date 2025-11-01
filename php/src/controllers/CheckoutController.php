@@ -96,8 +96,12 @@ class CheckoutController {
 
     public function process() {
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-            $this->redirect('/login', 'Sesi Anda telah berakhir. Silakan login kembali.', 'error');
-            return;
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Sesi Anda telah berakhir. Silakan login kembali.',
+                'redirect' => '/login'
+            ]);
+            exit;
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -110,8 +114,12 @@ class CheckoutController {
         $userId = $_SESSION['user_id'];
 
         if (empty($checkoutData) || empty($shippingAddress)) {
-            $this->redirect('/cart', 'Data checkout tidak lengkap atau sesi berakhir.', 'error');
-            return;
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Data checkout tidak lengkap atau sesi berakhir.',
+                'redirect' => '/cart'
+            ]);
+            exit;
         }
 
         $grandTotal = $checkoutData['grand_total'];
@@ -121,9 +129,43 @@ class CheckoutController {
         try {
             $this->db->beginTransaction();
 
+            //cek balance
             $userData = $this->userModel->findById($userId);
             if ($userData['balance'] < $grandTotal) {
                 throw new Exception('Saldo Anda tidak mencukupi. Silakan top-up.');
+            }
+
+            // check semua produk sebelum proses
+            $validationErrors = [];
+            foreach ($groupedItems as $storeName => $storeData) {
+                foreach ($storeData['items'] as $item) {
+                    $currentProduct = $this->productModel->getProductById($item['product_id']);
+                    
+                    // cek apakah produk masih ada (tidak dihapus)
+                    if (!$currentProduct || $currentProduct['deleted_at'] !== null) {
+                        $validationErrors[] = 'Produk "' . htmlspecialchars($item['product_name']) . '" sudah tidak tersedia. Seller telah menghapus produk ini.';
+                        continue;
+                    }
+                    
+                    // cek apakah stok cukip
+                    if ($currentProduct['stock'] < $item['quantity']) {
+                        if ($currentProduct['stock'] == 0) {
+                            $validationErrors[] = 'Produk "' . htmlspecialchars($item['product_name']) . '" sudah habis (stok: 0). Mohon hapus dari keranjang.';
+                        } else {
+                            $validationErrors[] = 'Stok "' . htmlspecialchars($item['product_name']) . '" tidak mencukupi. Stok tersisa: ' . $currentProduct['stock'] . ', Anda ingin beli: ' . $item['quantity'] . '.';
+                        }
+                    }
+                }
+            }
+
+            if (!empty($validationErrors)) {
+                $this->db->rollBack();
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => implode(' | ', $validationErrors),
+                    'validation_error' => true
+                ]);
+                exit;
             }
 
             $balanceSubtracted = $this->userModel->subtractBalance($userId, $grandTotal);
@@ -132,7 +174,6 @@ class CheckoutController {
             }
 
             foreach ($groupedItems as $storeName => $storeData) {
-                
                 $orderId = $this->orderModel->createOrder(
                     $userId,
                     $storeData['store_id'],
@@ -144,7 +185,6 @@ class CheckoutController {
                 }
 
                 foreach ($storeData['items'] as $item) {
-                    
                     $stockReduced = $this->productModel->reduceStock($item['product_id'], $item['quantity']);
                     if (!$stockReduced) {
                         throw new Exception('Stok untuk "' . $item['product_name'] . '" tidak lagi mencukupi.');
@@ -162,7 +202,13 @@ class CheckoutController {
             $this->cartModel->removeItemsByIds($userId, $cartItemIds);
             $this->db->commit();
             unset($_SESSION['checkout_data']);
-            $this->redirect('/orders', 'Checkout berhasil! Pesanan Anda sedang diproses.', 'success');
+            
+            echo json_encode([
+                'status' => 'success',
+                'message' => 'Checkout berhasil! Pesanan Anda sedang diproses.',
+                'redirect' => '/order-history'
+            ]);
+            exit;
 
         } catch (Exception $e) {
             if ($this->db->inTransaction()) {
@@ -170,7 +216,11 @@ class CheckoutController {
             }
             
             error_log('Checkout Gagal: ' . $e->getMessage());
-            $this->redirect('/checkout/error', $e->getMessage(), 'error');
+            echo json_encode([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
+            exit;
         }
     }
 
