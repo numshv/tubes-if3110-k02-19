@@ -9,7 +9,7 @@ class Order {
     $this->db = getDatabase();
   }
 
-  public function getOrdersByBuyer($buyerId, $status = null, $limit = 10, $offset = 0) {
+  public function getOrdersByBuyer($buyerId, $status = null) {
     try {
       $sql = "SELECT o.*, s.store_name, s.store_logo_path 
               FROM orders o 
@@ -24,12 +24,6 @@ class Order {
       }
       
       $sql .= " ORDER BY o.created_at DESC";
-      
-      if ($limit > 0) {
-        $sql .= " LIMIT :limit OFFSET :offset";
-        $params[':limit'] = (int)$limit;
-        $params[':offset'] = (int)$offset;
-      }
 
       $stmt = $this->db->prepare($sql);
       foreach ($params as $key => $value) {

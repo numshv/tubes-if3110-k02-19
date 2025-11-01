@@ -18,13 +18,9 @@ class OrderController {
 
     $userId = $_SESSION['user_id'];
     $status = $_GET['status'] ?? 'all';
-    $page = max(1, (int)($_GET['page'] ?? 1));
-    $limit = 10;
-    $offset = ($page - 1) * $limit;
 
-    $orders = $this->orderModel->getOrdersByBuyer($userId, $status, $limit, $offset);
+    $orders = $this->orderModel->getOrdersByBuyer($userId, $status);
     $totalOrders = $this->orderModel->getOrdersCountByBuyer($userId, $status);
-    $totalPages = ceil($totalOrders / $limit);
 
     foreach ($orders as &$order) {
         $order['items'] = $this->orderModel->getOrderItems($order['order_id']);
@@ -39,12 +35,7 @@ class OrderController {
         'currentStatus' => $status,
         'statusOptions' => $statusOptions,
         'orderSummary' => $orderSummary,
-        'pagination' => [
-            'current' => $page,
-            'total' => $totalPages,
-            'hasNext' => $page < $totalPages,
-            'hasPrev' => $page > 1
-        ]
+        'totalOrders' => $totalOrders
     ];
 
     include __DIR__ . '/../pages/order-history.php';
@@ -108,13 +99,9 @@ class OrderController {
   
       $userId = $_SESSION['user_id'];
       $status = $_GET['status'] ?? 'all';
-      $page = max(1, (int)($_GET['page'] ?? 1));
-      $limit = 10;
-      $offset = ($page - 1) * $limit;
   
-      $orders = $this->orderModel->getOrdersByBuyer($userId, $status, $limit, $offset);
+      $orders = $this->orderModel->getOrdersByBuyer($userId, $status);
       $totalOrders = $this->orderModel->getOrdersCountByBuyer($userId, $status);
-      $totalPages = ceil($totalOrders / $limit);
   
       foreach ($orders as &$order) {
         $order['items'] = $this->orderModel->getOrderItems($order['order_id']);
@@ -134,12 +121,7 @@ class OrderController {
         'status' => 'success',
         'data' => [
           'orders' => $orders,
-          'pagination' => [
-            'current' => $page,
-            'total' => $totalPages,
-            'hasNext' => $page < $totalPages,
-            'hasPrev' => $page > 1
-          ]
+          'totalOrders' => $totalOrders
         ]
       ]);
     } catch (Exception $e) {

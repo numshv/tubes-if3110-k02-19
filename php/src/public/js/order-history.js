@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
   let currentStatus = 'all';
-  let currentPage = 1;
   let isLoading = false;
 
   init();
@@ -18,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const status = button.getAttribute('data-status');
         selectStatusFilter(status);
         currentStatus = status;
-        currentPage = 1;
         loadOrders();
       });
     });
@@ -68,7 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
     selectStatusFilter('all');
     document.getElementById('order-search-input').value = '';
     currentStatus = 'all';
-    currentPage = 1;
     loadOrders();
   }
 
@@ -79,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showLoadingState();
 
     const xhr = new XMLHttpRequest();
-    const url = `/orders/filter?status=${currentStatus}&page=${currentPage}`;
+    const url = `/orders/filter?status=${currentStatus}`;
     
     xhr.open('GET', url, true);
     xhr.setRequestHeader('Content-Type', 'application/json');
