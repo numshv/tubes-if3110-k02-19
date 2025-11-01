@@ -53,7 +53,7 @@ require_once __DIR__ . '/../includes/utils.php';
                 <?php foreach ($groupedItems as $storeName => $storeData): ?>
                 <div class="checkout-card store-order-card">
                     <div class="store-header">
-                        <img src="/public/assets/icons/store.svg" alt="Toko" class="store-icon">
+                        <img src="../public/assets/icons/store.svg" alt="Toko" class="store-icon">
                         <span class="store-name"><?php echo htmlspecialchars('PESANAN ' . $orderIndex++ . ' - ' . $storeName); ?></span>
                     </div>
                     

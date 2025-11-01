@@ -91,7 +91,6 @@ class ProductDiscoveryController {
     $filters = [];
 
     if (!empty($_GET['categories']) && is_array($_GET['categories'])) {
-      // Categories are now sent as IDs directly from JavaScript
       $filters['categories'] = array_map('intval', $_GET['categories']);
     }
 
@@ -115,6 +114,7 @@ class ProductDiscoveryController {
       header('Content-Type: application/json');
 
       $filters = $this->getFilters();
+      
       $page = max(1, (int)($_GET['page'] ?? 1));
       $limit = max(1, min(20, (int)($_GET['limit'] ?? 12)));
       $offset = ($page - 1) * $limit;

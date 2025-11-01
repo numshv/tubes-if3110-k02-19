@@ -90,7 +90,7 @@ $isLoggedIn = isLoggedIn();
                                 <div class="cart-item-actions">
                                     <?php if ($isDisabled): ?>
                                         <span class="item-status-warning">
-                                            <img src="/public/assets/icons/warning.svg" alt="Warning">
+                                            <img src="../public/assets/icons/warning.svg" alt="Warning">
                                             <?php echo htmlspecialchars($item['status_message']); ?>
                                         </span>
                                     <?php else: ?>
