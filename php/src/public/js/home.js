@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
   
-  const ajaxEndpoint = '/products';
+  const ajaxEndpoint = '/product-discovery';
   let debounceTimeout;
   
   const searchBar = document.getElementById('home-search-bar');

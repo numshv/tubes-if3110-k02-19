@@ -109,3 +109,15 @@ ALTER TABLE orders ADD FOREIGN KEY (store_id) REFERENCES store (store_id);
 ALTER TABLE order_items ADD FOREIGN KEY (order_id) REFERENCES orders (order_id);
 
 ALTER TABLE order_items ADD FOREIGN KEY (product_id) REFERENCES product (product_id);
+
+INSERT INTO category (name) VALUES 
+  ('Elektronik'),
+  ('Fashion'),
+  ('Makanan & Minuman'),
+  ('Kesehatan & Kecantikan'),
+  ('Olahraga'),
+  ('Buku & Alat Tulis'),
+  ('Rumah Tangga'),
+  ('Mainan & Hobi'),
+  ('Otomotif'),
+  ('Lainnya');

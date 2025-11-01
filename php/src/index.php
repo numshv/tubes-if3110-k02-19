@@ -12,6 +12,8 @@ require_once __DIR__ . '/controllers/StoreDetailController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/CartController.php';
 require_once __DIR__ . '/controllers/CheckoutController.php';
+require_once __DIR__ . '/controllers/SellerController.php';
+require_once __DIR__ . '/controllers/OrderController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -26,19 +28,20 @@ $orderController = new OrderController();
 $productDiscoveryController = new ProductDiscoveryController();
 $cartController = new CartController();
 $CheckoutController = new CheckoutController();
+$sellerController = new SellerController();
 
 
 switch($path) {
   case '':
     require __DIR__ . '/pages/home.php';
     break;
-  case 'products':
+  case 'product-discovery':
     $productDiscoveryController->getAllProducts();
     break;
-  case 'products/categories':
+  case 'product-discovery/categories':
     $productDiscoveryController->getCategories();
     break;
-  case 'products/filter':
+  case 'product-discovery/filter':
     $productDiscoveryController->getFilteredProducts();
     break;
   case 'login':
@@ -94,16 +97,16 @@ switch($path) {
         echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
     }
     break;
-  case 'orders':
+  case 'order-history':
     $orderController->showOrderHistory();
     break;
-  case 'orders/detail':
-    $orderController->getOrderDetail();
+  case 'order-history/detail':
+    $orderController->getOrderDetails();
     break;
-  case 'orders/filter':
+  case 'order-history/filter':
     $orderController->filterOrders();
     break;
-  case 'orders/mark-received':
+  case 'order-history/mark-received':
     $orderController->markAsReceived();
     break;
   
@@ -143,10 +146,120 @@ switch($path) {
     $authController->logout();
     break;
 
+  case 'dashboard':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $sellerController->showDashboard();
+    } else {
+        http_response_code(405); 
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+  case 'dashboard/stats':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $sellerController->getDashboardStats();
+    } else {
+        http_response_code(405); 
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+  case 'dashboard/export':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $sellerController->exportPerformance();
+    } else {
+        http_response_code(405); 
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;  case 'store/update':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $sellerController->updateStoreInfo();
+    }
+    break;
+  case 'products/add':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $productController->add();
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $productController->create();
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+  case 'products':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $productController->manage();
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+
+  case 'orders':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $orderController->manage();
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+
+  case 'orders/data':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $orderController = new OrderController();
+        $orderController->getOrders();
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+
+  case 'orders/counts':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $orderController = new OrderController();
+        $orderController->getOrderCounts();
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+
   default:
     if (preg_match('#^/product/(\d+)$#', $request_uri, $matches)) {
         $productId = $matches[1];
         $productController->show($productId);
+    } elseif (preg_match('#^/products/delete/(\d+)$#', $request_uri, $matches)) {
+        $productId = $matches[1];
+        $productController->delete($productId);
+    } elseif (preg_match('#^/products/edit/(\d+)$#', $request_uri, $matches)) {
+        $productId = $matches[1];
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $productController->edit($productId);
+        } else {
+            http_response_code(405);
+            echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+        }    } elseif (preg_match('#^/products/update/(\d+)$#', $request_uri, $matches)) {
+        $productId = $matches[1];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $productController->update($productId);
+        } else {
+            http_response_code(405);
+            echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+        }
+    } elseif (preg_match('#^/orders/detail/(\d+)$#', $request_uri, $matches)) {
+        $orderId = $matches[1];
+        $orderController = new OrderController();
+        $orderController->getOrderDetail($orderId);
+    } elseif (preg_match('#^/orders/approve/(\d+)$#', $request_uri, $matches)) {
+        $orderId = $matches[1];
+        $orderController = new OrderController();
+        $orderController->approve($orderId);
+    } elseif (preg_match('#^/orders/reject/(\d+)$#', $request_uri, $matches)) {
+        $orderId = $matches[1];
+        $orderController = new OrderController();
+        $orderController->reject($orderId);
+    } elseif (preg_match('#^/orders/set-delivery/(\d+)$#', $request_uri, $matches)) {
+        $orderId = $matches[1];
+        $orderController = new OrderController();
+        $orderController->setDelivery($orderId);
     } else {
         http_response_code(404);
         echo '<h1>Error 404</h1>';

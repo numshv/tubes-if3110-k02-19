@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const endpoint = '/order-history';
+
   let currentStatus = 'all';
   let isLoading = false;
 
@@ -76,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showLoadingState();
 
     const xhr = new XMLHttpRequest();
-    const url = `/orders/filter?status=${currentStatus}`;
+    const url = `/${endpoint}/filter?status=${currentStatus}`;
     
     xhr.open('GET', url, true);
     xhr.setRequestHeader('Content-Type', 'application/json');
@@ -273,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showModalLoadingState();
     
     const xhr = new XMLHttpRequest();
-    const url = `/orders/detail?id=${orderId}`;
+    const url = `/${endpoint}/detail?id=${orderId}`;
     
     xhr.open('GET', url, true);
     xhr.setRequestHeader('Content-Type', 'application/json');
@@ -440,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.markOrderReceived = function(orderId) {
 
     const xhr = new XMLHttpRequest();
-    const url = '/orders/mark-received';
+    const url = `/${endpoint}/mark-received`;
     
     xhr.open('POST', url, true);
     xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
