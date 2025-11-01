@@ -33,6 +33,18 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['user_role'])) {
     <!-- <?php renderLoadingOverlay();?> -->
     <!-- navbar -->
 
+    <?php 
+    if (isset($_SESSION['toast_message'])) {
+        $toastMessage = $_SESSION['toast_message'];
+        echo "<script>
+            document.addEventListener('DOMContentLoaded', function() {
+                showToast('" . addslashes($toastMessage['message']) . "', '" . $toastMessage['type'] . "');
+            });
+        </script>";
+        unset($_SESSION['toast_message']);
+    }
+    ?>
+
     <div class="home-page">
       <form class="home-header" id="form-filter-search" method="GET" action="/products/filter-search">
         <div class="home-search">

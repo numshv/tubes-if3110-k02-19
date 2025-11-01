@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = JSON.parse(xhr.responseText);
             if (data.success && data.data.categories) {
               renderCategories(data.data.categories);
+              console.log(data.data.categories);
             }
           } catch (error) {
             // console.error('Error parsing categories response:', error);
@@ -134,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if (currentFilters.categories.length > 0) {
       currentFilters.categories.forEach(category => {
-        params.append('categories', category);
+        params.append('categories[]', category);
       });
     }
     

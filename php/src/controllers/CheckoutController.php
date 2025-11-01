@@ -179,7 +179,7 @@ class CheckoutController {
 
     private function redirect($url, $message = null, $messageType = 'success') {
         if ($message) {
-            $_SESSION['flash_message'] = ['message' => $message, 'type' => $messageType];
+            $_SESSION['toast_message'] = ['message' => $message, 'type' => $messageType];
         }
         header('Location: ' . $url);
         exit;

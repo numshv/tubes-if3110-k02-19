@@ -43,6 +43,7 @@ class AuthController {
       $userId = $this->userModel->createUser($formData);
       $this->createUserSession($userId, $formData);
       
+      $this->setToastMessage('Registrasi berhasil!', 'success');
       echo json_encode(['status' => 'success', 'message' => 'Registrasi berhasil!', 'redirect' => '/']);
       exit;
     } catch (Exception $e) {
@@ -106,6 +107,7 @@ class AuthController {
 
         $this->createUserSession($userId, $userData, $storeId);
         
+        $this->setToastMessage('Pendaftaran toko berhasil!', 'success');
         echo json_encode(['status' => 'success', 'message' => 'Pendaftaran toko berhasil!', 'redirect' => '/dashboard']);
         exit;
       } catch (Exception $e) {
@@ -157,6 +159,7 @@ class AuthController {
         throw new Exception("User tidak valid");
       }
 
+      $this->setToastMessage('Login berhasil!', 'success');
       echo json_encode(['status' => 'success', 'message' => 'Login berhasil!', 'redirect' => $redirectUrl]);
       exit;
     } catch (Exception $e) {
@@ -178,7 +181,9 @@ class AuthController {
 
     session_start();
 
-    $this->redirect('/');
+    $this->setToastMessage('Logout berhasil.', 'success');
+    header('Location: /');
+    exit;
   }
     
   private function createUserSession($userId, $userData, $storeId = null) {
@@ -215,29 +220,12 @@ class AuthController {
     }
     
     return false;
-  }
-      
-  private function showRegistrationFormErrors($errors = [], $formData = [], $formType = 'general') {
-      $_SESSION[$formType . '_errors'] = $errors;
-      $_SESSION[$formType . '_form_data'] = $formData;
-      $this->redirect('/register');
-  }
-    
-  private function showLoginFormErrors($errors = []) {
-      $_SESSION['login_errors'] = $errors;
-      $this->redirect('/login');
-  }
-    
+  }    
 
-  private function redirect($url) {
-    // if ($message) {
-    //   $_SESSION['flash_message'] = [
-    //     'message' => $message,
-    //     'type' => $messageType
-    //   ];
-    // }
-    
-    header('Location: ' . $url);
-    exit;
+  private function setToastMessage($message, $type = 'success') {
+    $_SESSION['toast_message'] = [
+      'message' => $message,
+      'type' => $type
+    ];
   }
 }

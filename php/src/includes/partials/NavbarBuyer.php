@@ -22,7 +22,7 @@ if ($currentUserId){
 <nav class="navbar">
     <div class="navbar-container">
         
-        <a href="/" class="navbar-logo">nimonspedia</a>
+        <a href="/" class="navbar-logo">wbdpedia</a>
         
         <div class="navbar-buyer-actions">
 
