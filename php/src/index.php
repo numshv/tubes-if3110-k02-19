@@ -8,7 +8,7 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductDiscoveryController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/UserController.php';
-require_once __DIR__ . '/controllers/StoreController.php';
+require_once __DIR__ . '/controllers/StoreDetailController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/CartController.php';
 require_once __DIR__ . '/controllers/CheckoutController.php';
@@ -20,7 +20,7 @@ $path = trim($request,'/');
 
 $productController = new ProductController();
 $userController = new UserController();
-$storeController = new StoreController();
+$storeDetailController = new StoreDetailController();
 $authController = new AuthController();
 $orderController = new OrderController();
 $productDiscoveryController = new ProductDiscoveryController();
@@ -126,8 +126,19 @@ switch($path) {
   
   case (preg_match('#^/store/(\d+)$#', $request_uri, $matches) ? true : false):
     $storeId = $matches[1];
-    $storeController->show($storeId);
+    $storeDetailController->show($storeId); 
     break;
+
+  case (preg_match('#^/store/(\d+)/filter$#', $request_uri, $matches) ? true : false):
+    $storeId = $matches[1];
+    $storeDetailController->getFilteredProducts($storeId);
+    break;
+
+  case (preg_match('#^/store/(\d+)/categories$#', $request_uri, $matches) ? true : false):
+    $storeId = $matches[1];
+    $storeDetailController->getCategoriesForStore($storeId);
+    break;
+
   case 'logout':
     $authController->logout();
     break;

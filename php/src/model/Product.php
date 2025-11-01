@@ -202,6 +202,11 @@ class Product {
             WHERE p.deleted_at IS NULL AND 1=1";
     $params = [];
 
+    if (isset($filters['store_id']) && is_numeric($filters['store_id'])) {
+        $sql .= " AND p.store_id = :store_id";
+        $params[':store_id'] = (int)$filters['store_id'];
+    }
+
     if (isset($filters['categories']) && is_array($filters['categories']) && count($filters['categories']) > 0) {
         $placeholders = [];
         foreach ($filters['categories'] as $index => $categoryId) {
@@ -240,11 +245,22 @@ class Product {
     return $result ?: [];
   }
 
-  public function getCategories() {
+  public function getCategories($storeId = null) {
     try {
-      $sql = "SELECT * FROM category ORDER BY name ASC";
+      $sql = "SELECT c.category_id, c.name FROM category c";
+      $params = [];
+
+      if ($storeId !== null && is_numeric($storeId)) {
+          $sql .= " JOIN category_item ci ON c.category_id = ci.category_id
+                    JOIN product p ON ci.product_id = p.product_id
+                    WHERE p.store_id = :store_id
+                    GROUP BY c.category_id, c.name";
+          $params[':store_id'] = (int)$storeId;
+      }
+
+      $sql .= " ORDER BY c.name ASC";
       $stmt = $this->db->prepare($sql);
-      $stmt->execute();
+      $stmt->execute($params);
       return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
       error_log('Error fetching categories: ' . $e->getMessage());
@@ -256,6 +272,11 @@ class Product {
     try {
       $sql = "SELECT COUNT(*) as total FROM product WHERE deleted_at IS NULL AND 1=1";
       $params = [];
+
+      if (isset($filters['store_id']) && is_numeric($filters['store_id'])) {
+          $sql .= " AND p.store_id = :store_id";
+          $params[':store_id'] = (int)$filters['store_id'];
+      }
 
       if (isset($filters['categories']) && is_array($filters['categories']) && count($filters['categories']) > 0) {
         $placeholders = [];

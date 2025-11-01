@@ -164,7 +164,6 @@
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 15px;
   width: 100%;
-  padding: 0 10px;
 }
 
 /* --- MODIFIED: Media query dikembalikan --- */
