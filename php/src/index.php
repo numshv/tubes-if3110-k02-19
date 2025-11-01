@@ -9,6 +9,7 @@ require_once __DIR__ . '/controllers/ProductDiscoveryController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/StoreController.php';
+require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/CartController.php';
 require_once __DIR__ . '/controllers/CheckoutController.php';
 
@@ -21,6 +22,7 @@ $productController = new ProductController();
 $userController = new UserController();
 $storeController = new StoreController();
 $authController = new AuthController();
+$orderController = new OrderController();
 $productDiscoveryController = new ProductDiscoveryController();
 $cartController = new CartController();
 $CheckoutController = new CheckoutController();
@@ -92,6 +94,18 @@ switch($path) {
         echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
     }
     break;
+  case 'orders':
+    $orderController->showOrderHistory();
+    break;
+  case 'orders/detail':
+    $orderController->getOrderDetail();
+    break;
+  case 'orders/filter':
+    $orderController->filterOrders();
+    break;
+  case 'orders/mark-received':
+    $orderController->markAsReceived();
+    break;
   
   case 'cart/add':
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -114,7 +128,6 @@ switch($path) {
     $storeId = $matches[1];
     $storeController->show($storeId);
     break;
-
   case 'logout':
     $authController->logout();
     break;
