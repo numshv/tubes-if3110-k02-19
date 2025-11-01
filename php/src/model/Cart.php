@@ -25,7 +25,7 @@ class Cart {
         }
 
         try {
-            // cek Stok Produk
+            // cek stok produk
             $product = $this->productModel->getProductById($productId);
             if (!$product) {
                 return ['success' => false, 'message' => 'Produk tidak ditemukan.'];
@@ -65,11 +65,10 @@ class Cart {
                 $stmtInsert->execute([
                     ':user_id' => $userId,
                     ':product_id' => $productId,
-                    ':quantity' => $quantity // kuantitas awal saat insert
+                    ':quantity' => $quantity 
                 ]);
             }
 
-            // 5. commit transaksi
             $this->db->commit();
             return ['success' => true, 'message' => 'Produk berhasil ditambahkan ke keranjang.'];
 
@@ -181,10 +180,7 @@ class Cart {
             $availableStock = $product['stock'];
             $oldQuantity = $item['quantity'];
 
-            // CRITICAL FIX: Only block if INCREASING quantity beyond stock
-            // Allow DECREASING quantity even if currently overstocked
             if ($newQuantity > $availableStock && $newQuantity > $oldQuantity) {
-                // User trying to increase beyond stock
                 return ['success' => false, 'message' => 'Jumlah melebihi stok yang tersedia (' . $availableStock . ').'];
             }
 

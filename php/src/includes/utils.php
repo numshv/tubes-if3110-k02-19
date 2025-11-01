@@ -1,14 +1,5 @@
 <?php
 
-// function getFlashMessage() {
-//   if (isset($_SESSION['flash_message'])) {
-//     $message = $_SESSION['flash_message'];
-//     unset($_SESSION['flash_message']);
-//     return $message;
-//   }
-//   return null;
-// }
-
 
 function getFormErrors($formType = 'general') {
   $sessionKey = $formType . '_errors';

@@ -308,18 +308,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const deleteButtons = document.querySelectorAll('.cart-item .button-icon.delete-item-btn');
     deleteButtons.forEach(btn => {
         btn.addEventListener('click', function(e) {
-            e.stopPropagation(); // Prevent any parent handlers
+            e.stopPropagation();
             
             const cartItemEl = this.closest('.cart-item');
             const quantitySelector = cartItemEl.querySelector('.quantity-selector');
             
-            // Untuk deleted items, cari cart_item_id dari checkbox value
             let cartItemId;
             if (quantitySelector) {
                 const idParts = quantitySelector.id.split('-');
                 cartItemId = idParts[1];
             } else {
-                // Fallback: ambil dari checkbox value
                 const checkbox = cartItemEl.querySelector('.item-checkbox');
                 if (checkbox) {
                     cartItemId = checkbox.value;

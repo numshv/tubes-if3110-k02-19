@@ -120,7 +120,7 @@ class ProductController {
             }
 
             $descText = strip_tags($_POST['product_description']);
-            $descText = trim(preg_replace('/\s+/', ' ', $descText)); // Normalize whitespace
+            $descText = trim(preg_replace('/\s+/', ' ', $descText)); 
             if (strlen($descText) === 0) {
                 echo json_encode(['status' => 'error', 'message' => 'Deskripsi produk wajib diisi.']);
                 exit;

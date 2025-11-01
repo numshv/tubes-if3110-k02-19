@@ -409,13 +409,11 @@
     color: #9CA3AF;
 }
 
-/* Checkbox disabled untuk semua unavailable items */
 .cart-item.disabled .item-checkbox,
 .cart-item.overstocked .item-checkbox {
     cursor: not-allowed;
 }
 
-/* Tombol delete SELALU aktif dan fungsional */
 .cart-item.disabled .button-icon,
 .cart-item.overstocked .button-icon {
     pointer-events: auto !important;
@@ -423,14 +421,12 @@
     cursor: pointer !important;
 }
 
-/* Quantity selector untuk overstocked: allow interaction */
 .cart-item.overstocked .quantity-selector {
     pointer-events: auto !important;
     opacity: 1 !important;
 }
 
 
-/* Cart item actions layout untuk disabled items */
 .cart-item.disabled .cart-item-actions,
 .cart-item.overstocked .cart-item-actions {
     display: flex;

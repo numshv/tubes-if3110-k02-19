@@ -24,17 +24,16 @@ class StoreDetailController {
 
             if ($storeData) {
                 $filters = $this->getFiltersFromQuery();
-                $filters['store_id'] = (int)$id; // WAJIB: filter untuk toko ini
+                $filters['store_id'] = (int)$id; 
                 
                 $page = max(1, (int)($_GET['page'] ?? 1));
-                $limit = 12; // Tetapkan default
+                $limit = 12; 
                 $offset = ($page - 1) * $limit;
 
                 $products = $this->productModel->getFilteredProducts($filters, $limit, $offset);
                 $totalProducts = $this->productModel->getTotalProductCount($filters);
                 $totalPages = ceil($totalProducts / $limit);
                 
-                // Ambil kategori HANYA untuk toko ini
                 $categories = $this->productModel->getCategories((int)$id);
                 
                 $paginationData = [
@@ -46,7 +45,6 @@ class StoreDetailController {
                     'has_next' => $page < $totalPages
                 ];
 
-                // Kirim semua data ke view
                 require __DIR__ . '/../pages/storedetail.php'; 
             } else {
                 $this->showNotFound();
@@ -79,7 +77,7 @@ class StoreDetailController {
             header('Content-Type: application/json');
 
             $filters = $this->getFiltersFromQuery();
-            $filters['store_id'] = (int)$storeId; // WAJIB
+            $filters['store_id'] = (int)$storeId; 
             
             $page = max(1, (int)($_GET['page'] ?? 1));
             $limit = max(1, min(20, (int)($_GET['limit'] ?? 12)));
@@ -113,7 +111,6 @@ class StoreDetailController {
     public function getCategoriesForStore($storeId) {
         try {
             header('Content-Type: application/json');
-            // Ambil kategori HANYA untuk toko ini
             $categories = $this->productModel->getCategories((int)$storeId);
             echo json_encode([
                 'success' => true,
