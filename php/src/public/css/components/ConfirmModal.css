@@ -8,50 +8,51 @@
 }
 
 .confirm-modal .modal-content {
-    min-width: 320px; /* Diperkecil */
-    max-width: 450px; /* Diperkecil */
-    padding: 24px; /* Diperkecil */
+    min-width: 320px; 
+    max-width: 450px; 
+    padding: 24px; 
     text-align: center;
 }
 
 .confirm-modal-title {
     color: #40444E;
-    font-size: 20px; /* Diperkecil */
+    font-size: 20px; 
     font-weight: 700;
-    margin: 0 0 10px 0; /* Diperkecil */
+    margin: 0 0 10px 0; 
+    text-align: center !important;
 }
 
 .confirm-modal-separator {
     border: none;
     height: 1px;
     background-color: #E4EBF5;
-    margin: 15px 0; /* Diperkecil */
+    margin: 15px 0; 
 }
 
 .confirm-modal-message {
     color: #6F7071;
-    font-size: 14px; /* Diperkecil */
+    font-size: 14px; 
     font-weight: 400;
     line-height: 1.5;
-    margin: 0 0 20px 0; /* Diperkecil */
+    margin: 0 0 20px 0; 
+     text-align: center !important;
 }
 
 .confirm-modal-actions {
     display: flex;
     justify-content: space-evenly; 
-    gap: 10px; /* Diperkecil */
+    gap: 10px; 
     width: 100%;
 }
 
 .confirm-modal-actions .button {
-    min-width: 80px; /* Diperkecil */
-    height: 36px; /* Diperkecil */
-    font-size: 14px; /* Diperkecil */
-    padding: 6px 14px; /* Disesuaikan */
+    min-width: 80px; 
+    height: 36px; 
+    font-size: 14px; 
+    padding: 6px 14px; 
     cursor: pointer;
 }
 
-/* --- Style Baru untuk Tombol Merah --- */
 .button-solid-red {
     background: #E02954;
     color: white;
@@ -62,7 +63,6 @@
     border-color: #c7254a;
 }
 
-/* --- Style Baru untuk Tombol Hijau (jika dibutuhkan, tapi button-solid sudah hijau) --- */
 .button-solid-green {
     background: #00AA5B;
     color: white;

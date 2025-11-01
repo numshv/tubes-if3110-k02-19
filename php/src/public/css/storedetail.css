@@ -98,9 +98,6 @@ body {
     margin-bottom: 16px; 
 }
 
-/* Ini adalah style untuk filter/katalog Anda (yang disalin dari home.css).
-  Ini akan tampil sebagai blok kedua.
-*/
 .home-header {
     display: flex;
     flex-wrap: wrap;
@@ -184,7 +181,6 @@ body {
     -webkit-appearance: none; margin: 0;
 }
 
-/* === UPDATED: Style untuk Grid Produk (dari home.css) === */
 .products-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -302,7 +298,6 @@ body {
     }
 }
 
-/* === UPDATED: Style untuk Pagination === */
 .pagination {
     display: flex;
     justify-content: center;
@@ -347,7 +342,6 @@ body {
     color: #999;
 }
 
-/* Style untuk Skeleton & No Results (dari home.css) */
 .skeleton {
     animation: skeleton-pulse 1.5s ease-in-out infinite alternate;
 }
@@ -428,7 +422,7 @@ body {
 }
 
 
-/* Media Queries untuk Responsif */
+/* Responsive */
 @media (max-width: 992px) {
     .store-detail-page {
         padding: 20px 40px;
