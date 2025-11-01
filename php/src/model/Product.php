@@ -1,5 +1,4 @@
 <?php
-
 require_once __DIR__ . '/../config.php';
 
 class Product {
@@ -330,5 +329,18 @@ class Product {
                 error_log('Failed to fetch product detail by ID: ' . $e->getMessage());
                 throw new Exception('Failed to fetch product detail');
             }
+    }
+
+    public function reduceStock($productId, $quantity) {
+        $sql = "UPDATE product SET stock = stock - :quantity
+                WHERE product_id = :product_id AND stock >= :quantity";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':quantity' => $quantity,
+            ':product_id' => $productId
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 }

@@ -111,19 +111,21 @@ class User {
   }
   
   public function subtractBalance($userId, $amount) {
-    try {            
-      $sql = "UPDATE users SET balance = balance - :amount, updated_at = NOW() 
-              WHERE user_id = :user_id AND balance - :amount >= 0";
-      
-      $stmt = $this->db->prepare($sql);
-      return $stmt->execute([
-          ':user_id' => $userId,
-          ':amount' => $amount
-      ]);
-    } catch (PDOException $e) {
-      error_log('Pengurangan balance gagal: ' . $e->getMessage());
-      return false;
-    }
+      try {            
+        $sql = "UPDATE users SET balance = balance - :amount, updated_at = NOW() 
+                WHERE user_id = :user_id AND balance - :amount >= 0";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':user_id' => $userId,
+            ':amount' => $amount
+        ]);
+        return $stmt; 
+
+      } catch (PDOException $e) {
+        error_log('Pengurangan balance gagal: ' . $e->getMessage());
+        return false; 
+      }
   }
   
   public function validateRegistrationUser($userData, $confirmPassword = null) {

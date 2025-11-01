@@ -1,15 +1,12 @@
-/* Asumsi style dasar .modal-overlay, .modal, .modal-content, .modal-close-btn sudah ada */
-
 .topup-modal .modal-content {
-    width: 450px; 
-    padding: 30px 40px;
+    width: 400px; 
+    padding: 24px 30px; 
     text-align: left; 
 }
 
 .topup-modal .modal-title {
     color: #40444E;
-    font-size: 25px;
-    font-family: 'Nunito Sans', sans-serif;
+    font-size: 22px;     font-family: 'Nunito Sans', sans-serif;
     font-weight: 700;
     text-align: center;
     margin: 0;
@@ -19,17 +16,17 @@
     border: none;
     height: 1px;
     background-color: #42B549;
-    margin: 10px 0 30px 0;
+    margin: 10px 0 24px 0; 
 }
 
 .topup-amount-section {
-    margin-bottom: 30px;
+    margin-bottom: 24px; 
 }
 
 .topup-label {
     display: block;
     color: #AAB4C8;
-    font-size: 16px;
+    font-size: 14px;     
     font-family: 'Nunito Sans', sans-serif;
     font-weight: 500;
     margin-bottom: 6px;
@@ -44,7 +41,7 @@
 
 .amount-display .currency{
     color: #40444E;
-    font-size: 25px;
+    font-size: 22px;     
     font-family: 'Nunito Sans', sans-serif;
     font-weight: 700;
 }
@@ -57,7 +54,7 @@
     margin: 0;
     
     color: #40444E;
-    font-size: 25px;
+    font-size: 22px;     
     font-family: 'Nunito Sans', sans-serif;
     font-weight: 700;
     
@@ -82,10 +79,10 @@
     border: 1px solid #D9D9D9;
     color: #D9D9D9;
     border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    font-size: 14px;
-    line-height: 18px;
+    width: 18px; 
+    height: 18px; 
+    font-size: 12px; 
+    line-height: 16px; 
     cursor: pointer;
     padding: 0;
     margin-left: auto; 
@@ -95,16 +92,16 @@
     border-color: #aaa;
     color: #aaa;
 }
-.amount-display .amount-value:not([data-value="0"]) + .amount-clear-btn {
-    display: block; 
+.amount-input-display:not(:placeholder-shown) + .amount-clear-btn {
+     display: block;
 }
 
 
 .preset-buttons-container {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 30px;
+    gap: 8px; 
+    margin-bottom: 24px; 
 }
 
 .preset-amount-btn {
@@ -112,15 +109,14 @@
     border: none;
     padding: 0; margin: 0;
     
-    height: 32px;
-    padding-left: 15px; 
-    padding-right: 15px;
+    height: 30px; 
+    padding-left: 12px; 
+    padding-right: 12px; 
     border-radius: 25px;
     border: 1px solid #AAB4C8; 
     
     color: #AAB4C8;
-    font-size: 16px;
-    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px;     font-family: 'Nunito Sans', sans-serif;
     font-weight: 700;
     
     cursor: pointer;
@@ -143,8 +139,8 @@
 
 .topup-submit-btn {
     width: 100%;
-    height: 40px;
-    font-size: 18px;
+    height: 38px; 
+    font-size: 16px; 
     border: none !important;
 }
 

@@ -228,5 +228,65 @@ function renderConfirmationModal(
     <?php
 }
 
+function renderConfirmModal($modalId = 'confirm-modal', $confirmBtnClass = 'button-solid-red') {
+    $overlayId = htmlspecialchars($modalId) . '-overlay';
+    $modalContentId = htmlspecialchars($modalId) . '-content';
+    $titleId = htmlspecialchars($modalId) . '-title';
+    $messageId = htmlspecialchars($modalId) . '-message';
+    $cancelBtnId = htmlspecialchars($modalId) . '-cancel';
+    $confirmBtnId = htmlspecialchars($modalId) . '-confirm';
+?>
+    <div class="modal-overlay confirm-modal-overlay" id="<?php echo $overlayId; ?>"></div>
+
+    <div class="modal confirm-modal" id="<?php echo htmlspecialchars($modalId); ?>">
+        <div class="modal-content confirm-modal-content" id="<?php echo $modalContentId; ?>">
+            <h2 class="confirm-modal-title" id="<?php echo $titleId; ?>"></h2>
+            <hr class="confirm-modal-separator">
+            <p class="confirm-modal-message" id="<?php echo $messageId; ?>"></p>
+            <div class="confirm-modal-actions">
+                <button type="button" class="button button-outline-grey" id="<?php echo $cancelBtnId; ?>">Batal</button>
+                <button type="button" class="button <?php echo htmlspecialchars($confirmBtnClass); ?>" id="<?php echo $confirmBtnId; ?>">Konfirmasi</button>
+            </div>
+        </div>
+    </div>
+<?php
+}
+
+function renderAddressModal($currentAddress = '', $modalId = 'address-modal') {
+    $textareaId = htmlspecialchars($modalId) . '-textarea';
+    $submitBtnId = htmlspecialchars($modalId) . '-submit-btn';
+    $errorTextId = htmlspecialchars($textareaId) . '-error';
+?>
+    <div class="modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
+
+    <div class="modal" id="<?php echo htmlspecialchars($modalId); ?>">
+        <div class="modal-content address-modal-content">
+                
+            <button type="button" class="modal-close-btn" aria-label="Close modal">&times;</button>
+            <h2 class="modal-title">Ganti Alamat Pengiriman</h2>
+            <hr class="modal-separator">
+
+            <div class="address-form-group">
+                <label for="<?php echo $textareaId; ?>">Alamat Baru</label>
+                <textarea 
+                    id="<?php echo $textareaId; ?>" 
+                    name="new_address" 
+                    rows="4"
+                    placeholder="Masukkan alamat baru (minimal 10 karakter)..."
+                ><?php echo htmlspecialchars($currentAddress); ?></textarea>
+                <small id="<?php echo $errorTextId; ?>" class="error-text"></small>
+            </div>
+
+            <button
+                type="button" class="button button-solid address-submit-btn"
+                id="<?php echo $submitBtnId; ?>">
+                Simpan
+            </button>
+
+        </div>
+    </div>
+<?php
+}
+
 
 ?>

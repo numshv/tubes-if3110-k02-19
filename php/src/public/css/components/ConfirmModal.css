@@ -1,0 +1,73 @@
+.confirm-modal-overlay {
+    background-color: rgba(0, 0, 0, 0.6); 
+    z-index: 1000; 
+}
+
+.confirm-modal {
+    z-index: 1001; 
+}
+
+.confirm-modal .modal-content {
+    min-width: 320px; /* Diperkecil */
+    max-width: 450px; /* Diperkecil */
+    padding: 24px; /* Diperkecil */
+    text-align: center;
+}
+
+.confirm-modal-title {
+    color: #40444E;
+    font-size: 20px; /* Diperkecil */
+    font-weight: 700;
+    margin: 0 0 10px 0; /* Diperkecil */
+}
+
+.confirm-modal-separator {
+    border: none;
+    height: 1px;
+    background-color: #E4EBF5;
+    margin: 15px 0; /* Diperkecil */
+}
+
+.confirm-modal-message {
+    color: #6F7071;
+    font-size: 14px; /* Diperkecil */
+    font-weight: 400;
+    line-height: 1.5;
+    margin: 0 0 20px 0; /* Diperkecil */
+}
+
+.confirm-modal-actions {
+    display: flex;
+    justify-content: space-evenly; 
+    gap: 10px; /* Diperkecil */
+    width: 100%;
+}
+
+.confirm-modal-actions .button {
+    min-width: 80px; /* Diperkecil */
+    height: 36px; /* Diperkecil */
+    font-size: 14px; /* Diperkecil */
+    padding: 6px 14px; /* Disesuaikan */
+}
+
+/* --- Style Baru untuk Tombol Merah --- */
+.button-solid-red {
+    background: #E02954;
+    color: white;
+    border: 1px solid #E02954;
+}
+.button-solid-red:hover {
+    background: #c7254a;
+    border-color: #c7254a;
+}
+
+/* --- Style Baru untuk Tombol Hijau (jika dibutuhkan, tapi button-solid sudah hijau) --- */
+.button-solid-green {
+    background: #00AA5B;
+    color: white;
+    border: 1px solid #00AA5B;
+}
+.button-solid-green:hover {
+    background: #008f4c;
+    border-color: #008f4c;
+}

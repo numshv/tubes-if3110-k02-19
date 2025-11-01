@@ -10,6 +10,8 @@ require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/StoreController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
+require_once __DIR__ . '/controllers/CartController.php';
+require_once __DIR__ . '/controllers/CheckoutController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -22,6 +24,9 @@ $storeController = new StoreController();
 $authController = new AuthController();
 $orderController = new OrderController();
 $productDiscoveryController = new ProductDiscoveryController();
+$cartController = new CartController();
+$CheckoutController = new CheckoutController();
+
 
 switch($path) {
   case '':
@@ -42,6 +47,19 @@ switch($path) {
   case 'register':
     require __DIR__ . '/pages/auth/register.php';
     break;  
+    
+  case 'cart':
+    $cartController->index();
+    break; 
+    
+  case 'checkout':
+    $CheckoutController->index();
+    break; 
+
+  case 'checkout/process':
+    $CheckoutController->process();
+    break;
+   
   case 'auth/login':
     $authController->login();
     break;
@@ -88,6 +106,24 @@ switch($path) {
   case 'orders/mark-received':
     $orderController->markAsReceived();
     break;
+  
+  case 'cart/add':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+          $cartController->add();
+    } else {
+          header('Location: /'); 
+          exit;
+    }
+    break;
+
+  case 'cart/update':
+    $cartController->update();
+    break;
+    
+  case 'cart/delete':
+    $cartController->delete();
+    break;
+  
   case (preg_match('#^/store/(\d+)$#', $request_uri, $matches) ? true : false):
     $storeId = $matches[1];
     $storeController->show($storeId);
@@ -101,6 +137,7 @@ switch($path) {
         $productId = $matches[1];
         $productController->show($productId);
     } else {
+        http_response_code(404);
         echo '<h1>Error 404</h1>';
     }
     break;

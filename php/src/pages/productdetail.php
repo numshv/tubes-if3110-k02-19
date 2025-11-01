@@ -3,6 +3,10 @@ require_once __DIR__ . '/../includes/utils.php';
 
 $imagePath = $productData['main_image_path'] ?? null;
 $isLoggedIn = isLoggedIn();
+$availableStock = (int)($productData['stock'] ?? 0);
+$currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
+$maxAddableQuantity = $availableStock - $currentCartQuantity;
+$isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
 
 ?>
 <!DOCTYPE html>
@@ -110,6 +114,7 @@ $isLoggedIn = isLoggedIn();
             </div>
             <form id="add-to-cart-form" method="POST" action="/cart/add">
             <div class="action-box">
+                <input type="hidden" name="product_id" value="<?php echo htmlspecialchars($productData['product_id']); ?>">
                 <h3 class="action-box-title">Atur jumlah</h3>
                 
                 <div class="action-product-info">
@@ -129,12 +134,12 @@ $isLoggedIn = isLoggedIn();
 
                 <div class="quantity-section">
                     <?php 
-                    renderQuantitySelector(
-                        1, 
-                        $productData['stock'], 
-                        'detail-' . $productData['product_id'], 
-                        'quantity' 
-                    ); 
+                        renderQuantitySelector(
+                            1, 
+                            $maxAddableQuantity > 0 ? $maxAddableQuantity : 0,
+                            'detail-' . $productData['product_id'], 
+                            'quantity' 
+                        );
                     ?>
                     <div class="stock-info">
                         Stok: <span class="stock-remaining">Sisa <?php echo htmlspecialchars($productData['stock']); ?></span>
@@ -143,7 +148,7 @@ $isLoggedIn = isLoggedIn();
 
                 <button type="submit" 
                         class="button button-solid add-to-cart-box <?php echo !$isLoggedIn ? 'requires-login' : ''; ?>"
-                        <?php echo $productData['stock'] <= 0 ? 'disabled' : ''; ?>>
+                        <?php echo $isAddToCartDisabled ? 'disabled' : ''; ?>>
                     + Keranjang
                 </button>
 

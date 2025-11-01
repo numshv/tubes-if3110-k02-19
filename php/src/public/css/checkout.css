@@ -1,0 +1,271 @@
+.cart-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px; 
+}
+
+h1{
+    font-size: 24px;
+}
+
+.checkout-main-content {
+    flex: 1; 
+    min-width: 0; 
+    display: flex;
+    flex-direction: column;
+    gap: 15px; 
+}
+
+.cart-summary {
+    width: 300px; 
+    flex-shrink: 0;
+    position: sticky; 
+    top: 20px; 
+}
+
+@media (max-width: 900px) {
+    .cart-layout {
+        flex-direction: column; 
+    }
+    .cart-summary {
+        width: 100%; 
+        position: static; 
+        margin-top: 15px;
+    }
+}
+
+.checkout-card {
+    background: white;
+    border-radius: 10px;
+    padding: 18px 20px; 
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.address-card {
+    flex-direction: row; 
+    flex-wrap: wrap; 
+    align-items: flex-start;
+    gap: 10px 20px; 
+}
+
+.address-card h3 {
+    width: 100%; 
+    margin: 0 0 8px 0;
+    font-size: 16px; 
+    font-weight: 700;
+    color: #40444E;
+}
+
+.address-card .address-details {
+    flex-grow: 1; 
+    margin: 0;
+    font-size: 14px; 
+    color: #6F7071;
+    line-height: 1.6;
+    min-width: 250px; 
+}
+
+.address-details strong{
+    font-size: 15px; 
+}
+
+.address-card .button-ganti {
+    flex-shrink: 0; 
+    font-size: 13px; 
+    font-weight: 700;
+    padding: 5px 16px; 
+    border-radius: 8px;
+    border: 1px solid #00AA5B;
+    color: #00AA5B;
+    background: white;
+    cursor: pointer;
+}
+.address-card .button-ganti:hover {
+    background: #f8fefc;
+}
+
+.store-order-card {
+    gap: 15px; 
+}
+
+.store-order-card .store-header {
+    display: flex;
+    align-items: center;
+    gap: 10px; 
+    padding-bottom: 10px; 
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.store-order-card .store-header .store-icon {
+    width: 20px; 
+    height: 20px; 
+}
+
+.store-order-card .store-header .store-name {
+    font-size: 16px; 
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    color: #212121;
+}
+
+.order-item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; 
+}
+
+.order-item {
+    display: flex;
+    align-items: flex-start; 
+    gap: 12px; 
+}
+
+.order-item-image {
+    width: 60px; 
+    height: 60px; 
+    object-fit: cover;
+    border-radius: 5px;
+    background-color: #f0f0f0;
+    flex-shrink: 0;
+}
+
+.order-item-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px; 
+    min-width: 0;
+}
+
+.order-item-details .item-name {
+    font-size: 15px; 
+    font-weight: 600;
+    color: #40444E;
+}
+
+.order-item-details .item-qty,
+.order-item-details .item-price-unit {
+    font-size: 13px; 
+    color: #6F7071;
+}
+
+.order-item .item-price-total {
+    font-size: 15px; 
+    font-weight: 700;
+    color: #40444E;
+    flex-shrink: 0;
+    margin-left: auto; 
+    padding-left: 10px;
+}
+
+.store-total {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px; 
+    padding-top: 10px; 
+    border-top: 1px solid #f0f0f0;
+    margin-top: 5px;
+}
+
+.store-total span:first-child {
+    font-size: 15px; 
+    font-weight: 600;
+    color: #6F7071;
+}
+
+.store-total span:last-child {
+    font-size: 16px; 
+    font-weight: 700;
+    color: #212121;
+}
+
+.cart-summary-box h3 {
+    color: black;
+    font-size: 18px; 
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    word-wrap: break-word;
+    margin: 0 0 20px 0; 
+}
+
+.summary-row.balance-row span {
+    font-weight: 700; 
+    color: #40444E;
+}
+
+.summary-row.balance-row .user-balance {
+    color: #00AA5B; 
+    font-weight: 800;
+}
+
+.summary-row .summary-label {
+    color: #40444E;
+    font-size: 14px; 
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+}
+.summary-row .summary-value {
+    color: #40444E;
+    font-size: 14px; 
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 800;
+}
+
+.summary-row.balance-row .user-balance {
+    color: #00AA5B; 
+}
+
+.balance-warning-inline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+}
+.balance-warning-inline .warning-icon-inline {
+    width: 16px;
+    height: 16px;
+}
+.balance-warning-inline span {
+    color: #E02954;
+    font-size: 12px; 
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+}
+
+.top-up-link-container {
+    margin-top: 15px; 
+    text-align: center;
+    font-size: 12px;
+    font-family: 'Nunito Sans', sans-serif;
+}
+.top-up-link-container span {
+    color: #6F7071;
+    font-weight: 600;
+    font-size: 12px; 
+}
+.top-up-link-container .button-link {
+    color: #42B549; 
+    font-size: 12px; 
+    font-weight: 600;
+    text-decoration: underline;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.summary-checkout-btn:disabled {
+    background: #E4EBF5;
+    color: #AAB4C8;
+    border: none;
+    cursor: not-allowed;
+}
+
+.summary-divider{
+    color: #AAB4C8;
+    width: 100%;
+}
