@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const endpoint = '/order-history';
+  const endpoint = 'order-history';
 
   let currentStatus = 'all';
   let isLoading = false;

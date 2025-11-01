@@ -74,7 +74,7 @@ if ($currentUserId){
                 
                 <ul class="dropdown-menu">
                     <li><a href="/profile">Profile</a></li>
-                    <li><a href="/orders">Order History</a></li>
+                    <li><a href="/order-history">Order History</a></li>
                     <li><a href="/logout">Logout</a></li>
                 </ul>
             </div>

@@ -28,7 +28,6 @@ $orderController = new OrderController();
 $productDiscoveryController = new ProductDiscoveryController();
 $cartController = new CartController();
 $CheckoutController = new CheckoutController();
-$sellerController = new SellerController();
 
 
 switch($path) {
@@ -148,6 +147,7 @@ switch($path) {
 
   case 'dashboard':
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $sellerController = new SellerController();
         $sellerController->showDashboard();
     } else {
         http_response_code(405); 
@@ -156,6 +156,7 @@ switch($path) {
     break;
   case 'dashboard/stats':
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $sellerController = new SellerController();
         $sellerController->getDashboardStats();
     } else {
         http_response_code(405); 
@@ -164,6 +165,7 @@ switch($path) {
     break;
   case 'dashboard/export':
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $sellerController = new SellerController();
         $sellerController->exportPerformance();
     } else {
         http_response_code(405); 
@@ -171,6 +173,7 @@ switch($path) {
     }
     break;  case 'store/update':
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $sellerController = new SellerController();
         $sellerController->updateStoreInfo();
     }
     break;
