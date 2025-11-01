@@ -72,7 +72,7 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] !== 'BUYER')) {
                 <div class="total-label">Total Belanja</div>
                 <div class="total-amount">Rp 184.000</div>
               </div>
-              <button id="order-detail-button">Lihat Detail</button>
+              <button class="order-detail-button">Lihat Detail</button>
             </div>
           </div>
         </div>
@@ -87,6 +87,7 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] !== 'BUYER')) {
       </div>
     </div>
     <script src="../public/js/components/TopupModal.js"></script>
+    <script src="../public/js/order-history.js"></script>
   </body>
 
 </html>

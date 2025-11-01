@@ -224,4 +224,38 @@ class Order {
       return [];
     }
   }
+
+  public function getDeliveryInfo($orderId) {
+    try {
+      $sql = "SELECT delivery_time, status FROM orders WHERE order_id = :order_id";
+      $stmt = $this->db->prepare($sql);
+      $stmt->execute([':order_id' => $orderId]);
+      $order = $stmt->fetch();
+
+      if (!$order) {
+        return null;
+      }
+
+      $info = [
+        'status' => $order['status'],
+        'delivery_time' => $order['delivery_time'],
+        'is_delivery_time_passed' => false,
+        'can_mark_received' => false
+      ];
+
+      if ($order['status'] === 'on_delivery' && $order['delivery_time']) {
+        $deliveryTime = new DateTime($order['delivery_time']);
+        $currentTime = new DateTime();
+        
+        $info['is_delivery_time_passed'] = $currentTime > $deliveryTime;
+        $info['can_mark_received'] = $info['is_delivery_time_passed'];
+        $info['delivery_time_formatted'] = $deliveryTime->format('d M Y, H:i');
+      }
+
+      return $info;
+    } catch (Exception $e) {
+      error_log('Getting delivery info failed: ' . $e->getMessage());
+      return null;
+    }
+  }
 }

@@ -171,7 +171,6 @@ body {
   font-family: 'Nunito Sans', sans-serif;
   font-weight: 600;
   font-size: 13px;
-  margin-left: auto;
   color: #40444E;
 }
 
@@ -203,6 +202,8 @@ body {
 
 .product-section {
   flex: 1;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
@@ -262,7 +263,17 @@ body {
   font-weight: 700;
 }
 
-#order-detail-button {
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 16px;
+  color: #6F7071;
+}
+
+.order-detail-button {
   background-color: white;
   color: #00AA5B;
   border: none;
@@ -273,8 +284,32 @@ body {
   text-decoration: underline;
 }
 
-#order-detail-button:hover {
+.order-detail-button:hover {
   color: #008F4C;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.mark-received-button {
+  background-color: #00AA5B;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.mark-received-button:hover {
+  background-color: #008F4C;
 }
 
 .order-none {
@@ -377,6 +412,16 @@ body {
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid #F0F0F0;
+  }
+
+  .action-buttons {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .mark-received-button {
+    font-size: 10px;
+    padding: 6px 8px;
   }
 
   .order-none {

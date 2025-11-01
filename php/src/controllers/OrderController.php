@@ -116,10 +116,18 @@ class OrderController {
       $totalOrders = $this->orderModel->getOrdersCountByBuyer($userId, $status);
       $totalPages = ceil($totalOrders / $limit);
   
-      // Add order items to each order
       foreach ($orders as &$order) {
         $order['items'] = $this->orderModel->getOrderItems($order['order_id']);
         $order['created_at_formatted'] = date('d M Y', strtotime($order['created_at']));
+        
+        if ($order['status'] === 'on_delivery') {
+          $deliveryInfo = $this->orderModel->getDeliveryInfo($order['order_id']);
+          if ($deliveryInfo) {
+            $order['can_mark_received'] = $deliveryInfo['can_mark_received'];
+            $order['is_delivery_time_passed'] = $deliveryInfo['is_delivery_time_passed'];
+            $order['delivery_time_formatted'] = $deliveryInfo['delivery_time_formatted'] ?? '';
+          }
+        }
       }
   
       echo json_encode([
