@@ -210,8 +210,8 @@ document.addEventListener('DOMContentLoaded', function() {
       <div class="product-card" onclick="window.location.href='/product/${product.product_id}'">
         <div class="product-image">
           ${product.main_image_path ? 
-            `<img src="${product.main_image_path}" alt="${product.product_name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='../assets/no-image.png'">` : 
-            '<img src="../assets/no-image.png" alt="No Image" style="width: 100%; height: 100%; object-fit: cover;">'
+            `<img src="${product.main_image_path}" alt="${product.product_name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='public/assets/no-image.png'">` : 
+            '<img src="public/assets/no-image.png" alt="No Image" style="width: 100%; height: 100%; object-fit: cover;">'
           }
         </div>
         <div class="product-info">
