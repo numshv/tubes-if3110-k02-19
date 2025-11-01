@@ -72,51 +72,75 @@ $isLoggedIn = isLoggedIn();
                             </div>
                             
                             <?php foreach ($items['items'] as $item): ?>
-                            <?php $isDisabled = !$item['is_available']; ?>
-                            
-                            <div class="cart-item <?php echo $isDisabled ? 'disabled' : ''; ?>" 
-                                 data-price="<?php echo $item['product_price'] ?? 0; ?>">
-                                
-                                <label class="checkbox-label" for="item-check-<?php echo $item['cart_item_id']; ?>">
-                                    <input type="checkbox" 
-                                        class="item-checkbox cart-checkbox" 
-                                        name="selected_items[]"
-                                        value="<?php echo $item['cart_item_id']; ?>"
-                                        <?php echo $isDisabled ? 'disabled' : ''; ?>
-                                        id="item-check-<?php echo $item['cart_item_id']; ?>"
-                                        aria-label="Pilih <?php echo htmlspecialchars($item['product_name'] ?? 'Produk'); ?>">
-                                </label>
-                                
-                                <img src="<?php echo htmlspecialchars($item['main_image_path'] ?? '/public/assets/icons/image-off.svg'); ?>" alt="<?php echo htmlspecialchars($item['product_name']); ?>" class="cart-item-image">
-                                
-                                <div class="cart-item-details">
-                                    <span class="item-name"><?php echo htmlspecialchars($item['product_name'] ?? 'Produk Dihapus'); ?></span>
-                                    <span class="item-price-unit">Harga satuan: Rp <?php echo number_format($item['product_price'] ?? 0); ?></span>
-                                    <span class="item-price-total">Rp <?php echo number_format(($item['product_price'] ?? 0) * $item['quantity']); ?></span>
-                                </div>
-                                
-                                <div class="cart-item-actions">
-                                    <?php if ($isDisabled): ?>
-                                        <span class="item-status-warning">
-                                            <img src="../public/assets/icons/warning.svg" alt="Warning">
-                                            <?php echo htmlspecialchars($item['status_message']); ?>
-                                        </span>
-                                    <?php else: ?>
-                                        <button type="button" class="button-icon" title="Hapus">
+                                <?php 
+                                    $isDisabled = !$item['is_available']; 
+                                    $isOverstocked = $item['is_overstocked'] ?? false;
+                                    $isDeleted = in_array($item['status_type'] ?? '', ['deleted', 'out_of_stock']);
+                                ?>
+
+                                <div class="cart-item <?php echo $isDisabled ? 'disabled' : ''; ?> <?php echo $isOverstocked ? 'overstocked' : ''; ?>" 
+                                    data-price="<?php echo $item['product_price'] ?? 0; ?>">
+                                    
+                                    <label class="checkbox-label" for="item-check-<?php echo $item['cart_item_id']; ?>">
+                                        <input type="checkbox" 
+                                            class="item-checkbox cart-checkbox" 
+                                            name="selected_items[]"
+                                            value="<?php echo $item['cart_item_id']; ?>"
+                                            <?php echo $isDisabled ? 'disabled' : ''; ?>
+                                            id="item-check-<?php echo $item['cart_item_id']; ?>"
+                                            aria-label="Pilih <?php echo htmlspecialchars($item['product_name'] ?? 'Produk'); ?>">
+                                    </label>
+                                    
+                                    <img src="<?php echo htmlspecialchars($item['main_image_path'] ?? '/public/assets/icons/image-off.svg'); ?>" 
+                                        alt="<?php echo htmlspecialchars($item['product_name']); ?>" 
+                                        class="cart-item-image">
+                                    
+                                    <div class="cart-item-details">
+                                        <span class="item-name"><?php echo htmlspecialchars($item['product_name'] ?? 'Produk Dihapus'); ?></span>
+                                        <span class="item-price-unit">Harga satuan: Rp <?php echo number_format($item['product_price'] ?? 0); ?></span>
+                                        <span class="item-price-total">Rp <?php echo number_format(($item['product_price'] ?? 0) * $item['quantity']); ?></span>
+                                    </div>
+                                    
+                                    <div class="cart-item-actions">
+                                        <?php if ($item['status_message']): ?>
+                                            <span class="item-status-warning <?php echo $isOverstocked ? 'warning-overstocked' : ''; ?>">
+                                                <img src="/public/assets/icons/circle-alert.svg" alt="Warning">
+                                                <?php echo htmlspecialchars($item['status_message']); ?>
+                                            </span>
+                                        <?php endif; ?>
+
+                                        <div class="cart-item-actions-buttons">
+                                        
+                                        <button type="button" class="button-icon delete-item-btn" title="Hapus" data-always-active="true">
                                             <img src="/public/assets/icons/trash.svg" alt="Hapus">
                                         </button>
-                                        <?php 
-                                        renderQuantitySelector(
-                                            $item['quantity'], 
-                                            $item['product_stock'], 
-                                            'cart-' . $item['cart_item_id'], 
-                                            'quantity[' . $item['cart_item_id'] . ']'
-                                        ); 
-                                        ?>
-                                    <?php endif; ?>
+                                        
+                                        <?php if ($isDeleted): ?>
+                                            <?php 
+                                            renderQuantitySelector(
+                                                $item['quantity'], 
+                                                $isOverstocked ? $item['quantity'] : $item['product_stock'], // Max = current qty jika overstocked
+                                                $isDeleted ? $item['quantity'] : 1, // Max = current qty jika overstocked
+                                                'cart-' . $item['cart_item_id'], 
+                                                'quantity[' . $item['cart_item_id'] . ']'
+                                            ); 
+                                            ?>
+                                        <?php else: ?>
+                                            <?php 
+                                            renderQuantitySelector(
+                                                $item['quantity'], 
+                                                $isOverstocked ? $item['quantity'] : $item['product_stock'], // Max = current qty jika overstocked
+                                                $isDeleted ? $item['quantity'] : 1, // Max = current qty jika overstocked
+                                                'cart-' . $item['cart_item_id'], 
+                                                'quantity[' . $item['cart_item_id'] . ']'
+                                            ); 
+                                            ?>
+                                        <?php endif; ?>
+                                        </div>
+
+                                    </div>
                                 </div>
-                            </div>
-                            <?php endforeach; ?>
+                                <?php endforeach; ?>
                         </div>
                         <?php endforeach; ?>
                     </div>

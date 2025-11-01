@@ -1,7 +1,5 @@
-/* File: public/assets/css/components/Loading.css */
-
 .loading-overlay {
-    position: fixed; /* Atau 'absolute' jika di dalam elemen */
+    position: fixed; 
     top: 0;
     left: 0;
     width: 100%;

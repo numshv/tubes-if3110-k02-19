@@ -181,7 +181,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 12px; 
+    gap: 20px; 
 }
 
 .cart-controls {
@@ -286,6 +286,15 @@
     gap: 12px; 
     flex-shrink: 0;
     margin-left: auto; 
+    width: max-content;
+}
+
+.cart-item-actions-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px; 
+    flex-shrink: 0;
+    margin-left: auto; 
 }
 
 .button-icon {
@@ -309,10 +318,9 @@
     align-items: center;
     gap: 6px; 
     padding: 4px 8px;
-    background-color: #FEF3C7;
     border-radius: 4px;
     font-size: 12px; 
-    color: #92400E;
+    color: rgb(224, 41, 84);
     font-weight: 600;
 }
 .item-status-warning img {
@@ -338,21 +346,24 @@
     pointer-events: auto; 
     opacity: 1;
 }
-.cart-item.disabled .button-icon:hover {
-    background-color: #fee;
-}
+
 .cart-item.disabled .quantity-selector {
     pointer-events: none;
     opacity: 0.5;
 }
 .cart-item.disabled .quantity-button {
-    background-color: #e5e7eb;
+    color: #9ca3af;
+}
+
+.cart-item.disabled .quantity-button--plus {
     color: #9ca3af;
     cursor: not-allowed;
 }
+
 .store-group.disabled .store-header {
     opacity: 0.6;
 }
+
 .store-group.disabled .store-name {
     color: #9CA3AF;
 }
@@ -360,6 +371,68 @@
     cursor: not-allowed;
 }
 .cart-item.disabled .cart-item-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.cart-item.disabled {
+    opacity: 0.6;
+    background-color: #f5f5f5;
+}
+
+.cart-item.disabled .cart-item-image {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+.cart-item.disabled .item-name,
+.cart-item.disabled .item-price-unit,
+.cart-item.disabled .item-price-total {
+    color: #9CA3AF;
+}
+
+.cart-item.overstocked {
+    opacity: 0.6;
+    background-color: #f5f5f5;
+}
+
+.cart-item.overstocked .cart-item-image {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+.cart-item.overstocked .item-name,
+.cart-item.overstocked .item-price-unit,
+.cart-item.overstocked .item-price-total {
+    color: #9CA3AF;
+}
+
+/* Checkbox disabled untuk semua unavailable items */
+.cart-item.disabled .item-checkbox,
+.cart-item.overstocked .item-checkbox {
+    cursor: not-allowed;
+}
+
+/* Tombol delete SELALU aktif dan fungsional */
+.cart-item.disabled .button-icon,
+.cart-item.overstocked .button-icon {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+}
+
+/* Quantity selector untuk overstocked: allow interaction */
+.cart-item.overstocked .quantity-selector {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+}
+
+
+/* Cart item actions layout untuk disabled items */
+.cart-item.disabled .cart-item-actions,
+.cart-item.overstocked .cart-item-actions {
     display: flex;
     flex-direction: column;
     gap: 8px;

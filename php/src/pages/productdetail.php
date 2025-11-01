@@ -137,6 +137,7 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
                         renderQuantitySelector(
                             1, 
                             $maxAddableQuantity > 0 ? $maxAddableQuantity : 0,
+                            1,
                             'detail-' . $productData['product_id'], 
                             'quantity' 
                         );

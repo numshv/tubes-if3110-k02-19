@@ -14,38 +14,44 @@ class CartController {
 
     public function index() {
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-             $this->redirect('/login', 'Login untuk melihat keranjang Anda.', 'error');
-             return;
+            $this->redirect('/login', 'Login untuk melihat keranjang Anda.', 'error');
+            return;
         }
         
         $userId = $_SESSION['user_id'];
-        
         $cartItems = $this->cartModel->getCartItemsByUserId($userId); 
-
-        error_log("Cart items fetched: " . count($cartItems));
-        $counted = count($cartItems);
         
         $groupedCart = [];
         $totalItem = 0;
         $totalPrice = 0;
 
         foreach ($cartItems as $item) {
-            $isProductAvailable = $item['product_id'] && !$item['product_deleted_at'] && $item['product_stock'] > 0;
+            $productExists = $item['product_id'] && !$item['product_deleted_at'];
+            $isOverstocked = false;
+
+            if ($productExists && $item['quantity'] > $item['product_stock']) {
+                $isOverstocked = true;
+            }
             
+            $isProductAvailable = $productExists && $item['product_stock'] > 0 && !$isOverstocked;            
             $item['is_available'] = $isProductAvailable;
+            $item['is_overstocked'] = $isOverstocked;
             
-            if (!$isProductAvailable) {
-                if ($item['product_deleted_at']) {
-                    $item['status_message'] = 'Produk tidak tersedia';
-                } else if ($item['product_stock'] <= 0) {
-                    $item['status_message'] = 'Stok habis';
-                } else if (!$item['product_id']) {
-                     $item['status_message'] = 'Produk telah dihapus';
-                } else {
-                    $item['status_message'] = 'Produk tidak tersedia';
-                }
+            if ($item['product_deleted_at']) {
+                $item['status_message'] = 'Produk tidak tersedia';
+                $item['status_type'] = 'deleted';
+            } else if (!$item['product_id']) {
+                $item['status_message'] = 'Produk telah dihapus';
+                $item['status_type'] = 'deleted';
+            } else if ($isOverstocked) {
+                $item['status_message'] = 'Kuantitas melebihi stok (' . $item['product_stock'] . ')';
+                $item['status_type'] = 'overstocked';
+            } else if ($item['product_stock'] <= 0) {
+                $item['status_message'] = 'Stok habis';
+                $item['status_type'] = 'out_of_stock';
             } else {
                 $item['status_message'] = null;
+                $item['status_type'] = null;
             }
 
             if ($item['is_available']) {

@@ -196,7 +196,6 @@ input.error {
   box-shadow: 0 0 0 2px rgba(181, 66, 66, 0.1);
 }
 
-/* Loading spinner */
 .loading-spinner {
   display: inline-block;
   width: 14px;

@@ -165,10 +165,23 @@ document.addEventListener('DOMContentLoaded', () => {
                             updateItemSubtotalUI(cartItemId, result.data.new_subtotal);
                         }
                         
-                        recalculateAndUpdateSummary(); 
+                        // Cek apakah item sudah tidak overstocked lagi
+                        const inputEl = document.getElementById(`cart-${cartItemId}-input`);
+                        const cartItemEl = inputEl ? inputEl.closest('.cart-item') : null;
+                        
+                        if (cartItemEl && cartItemEl.classList.contains('overstocked')) {
+                            // Reload page untuk refresh status
+                            setTimeout(() => {
+                                location.reload();
+                            }, 500);
+                        } else {
+                            recalculateAndUpdateSummary();
+                        }
                         
                     } else {
                         showToast(result.message || 'Gagal mengupdate', 'error');
+                        // Revert UI jika gagal
+                        location.reload();
                     }
                 } catch (e) {
                     console.error("Gagal parse JSON:", e);
@@ -292,14 +305,32 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    const deleteButtons = document.querySelectorAll('.cart-item .button-icon[title="Hapus"]');
+    const deleteButtons = document.querySelectorAll('.cart-item .button-icon.delete-item-btn');
     deleteButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation(); // Prevent any parent handlers
+            
             const cartItemEl = this.closest('.cart-item');
             const quantitySelector = cartItemEl.querySelector('.quantity-selector');
-            if (!quantitySelector) return;
-            const idParts = quantitySelector.id.split('-');
-            const cartItemId = idParts[1];
+            
+            // Untuk deleted items, cari cart_item_id dari checkbox value
+            let cartItemId;
+            if (quantitySelector) {
+                const idParts = quantitySelector.id.split('-');
+                cartItemId = idParts[1];
+            } else {
+                // Fallback: ambil dari checkbox value
+                const checkbox = cartItemEl.querySelector('.item-checkbox');
+                if (checkbox) {
+                    cartItemId = checkbox.value;
+                }
+            }
+            
+            if (!cartItemId) {
+                console.error('Cart item ID not found');
+                return;
+            }
+            
             const productNameEl = cartItemEl.querySelector('.item-name');
             const productName = productNameEl ? productNameEl.textContent : 'item ini';
             
@@ -315,6 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
+
 
     const deleteSelectedBtn = document.getElementById('delete-selected');
     if (deleteSelectedBtn) {
@@ -380,6 +412,17 @@ document.addEventListener('DOMContentLoaded', () => {
             xhr.send(formData);
         });
     }
+
+    document.querySelectorAll('.cart-item.overstocked').forEach(item => {
+        const selector = item.querySelector('.quantity-selector');
+        if (!selector) return;
+        
+        const plusBtn = selector.querySelector('.quantity-button--plus');
+        
+        if (plusBtn) {
+            plusBtn.disabled = true;
+        }
+    });
 
     recalculateAndUpdateSummary();
     

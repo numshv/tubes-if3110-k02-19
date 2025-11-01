@@ -156,19 +156,8 @@ class Cart {
         }
     }
 
-        /**
-     * Mengupdate kuantitas item tertentu di keranjang.
-     *
-     * @param int $userId ID Buyer.
-     * @param int $cartItemId ID item keranjang (PK).
-     * @param int $newQuantity Kuantitas baru.
-     * @return array Status ['success': bool, 'message': string, 'data': array]
-     */
+
     public function updateItemQuantity($userId, $cartItemId, $newQuantity) {
-        // Buat file log sendiri
-        $timestamp = date('Y-m-d H:i:s');
-    
-        
         if ($newQuantity <= 0) {
             return $this->removeItem($userId, $cartItemId);
         }
@@ -179,7 +168,6 @@ class Cart {
             $stmtCheck->execute([':cart_item_id' => $cartItemId, ':user_id' => $userId]);
             $item = $stmtCheck->fetch();
 
-
             if (!$item) {
                 return ['success' => false, 'message' => 'Item keranjang tidak ditemukan.'];
             }
@@ -189,9 +177,14 @@ class Cart {
             if (!$product) {
                 return ['success' => false, 'message' => 'Produk tidak ditemukan.'];
             }
+            
             $availableStock = $product['stock'];
+            $oldQuantity = $item['quantity'];
 
-            if ($newQuantity > $availableStock) {
+            // CRITICAL FIX: Only block if INCREASING quantity beyond stock
+            // Allow DECREASING quantity even if currently overstocked
+            if ($newQuantity > $availableStock && $newQuantity > $oldQuantity) {
+                // User trying to increase beyond stock
                 return ['success' => false, 'message' => 'Jumlah melebihi stok yang tersedia (' . $availableStock . ').'];
             }
 
@@ -205,13 +198,11 @@ class Cart {
                 ':user_id' => $userId
             ]);
             
-            
             $newSummary = $this->_getCartSummary($userId);
-
 
             return [
                 'success' => true,
-                'message' => 'Kuantitas diupdate.',
+                'message' => 'Kuantitas berhasil diupdate.',
                 'data' => [
                     'new_quantity' => $newQuantity,
                     'new_subtotal' => $newQuantity * $product['price'],
@@ -220,6 +211,7 @@ class Cart {
             ];
 
         } catch (PDOException $e) {
+            error_log('Failed to update cart quantity: ' . $e->getMessage());
             return ['success' => false, 'message' => 'Gagal mengupdate kuantitas.'];
         }
     }
