@@ -1,8 +1,8 @@
 <?php
-// Ini juga masih dummy
-$storeName = htmlspecialchars($_SESSION['store_name'] ?? 'Toko Wbd');
-$storeBalance = "Rp 1.125.000";
-$storeImage = ""; 
+$storeName = htmlspecialchars($_SESSION['store_name'] ?? 'Toko Saya');
+$storeBalance = "Rp " . number_format($_SESSION['store_balance'] ?? 0);
+$storeImage = htmlspecialchars($_SESSION['store_logo_path'] ?? '');
+$currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)
 ?>
 
 <aside class="sidebar" id="seller-sidebar">
@@ -16,10 +16,10 @@ $storeImage = "";
                 <div class="store-profile">
                     <div class="store-avatar">
                         <?php 
-                        if (empty($storeImage)) {
+                        if (empty($storeImage) || !file_exists(__DIR__ . '/../../' . $storeImage)) {
                             echo '<img src="/public/assets/icons/user-round.svg" alt="Default Avatar" class="store-avatar-icon">';
                         } else {
-                            echo '<img src="' . htmlspecialchars($storeImage) . '" alt="' . $storeName . ' Avatar" class="store-avatar-image">';
+                            echo '<img src="' . $storeImage . '" alt="' . $storeName . ' Avatar" class="store-avatar-image">';
                         } 
                         ?>
                     </div>
@@ -36,19 +36,19 @@ $storeImage = "";
             <nav class="sidebar-nav">
                 <ul>
                     <li class="nav-item">
-                        <a href="/dashboard" class="nav-link">
+                        <a href="/dashboard" class="nav-link <?php echo ($currentPath == '/dashboard') ? 'active' : ''; ?>" >
                             <img src="/public/assets/icons/store.svg" alt="" class="nav-icon">
-                            <span class="nav-text">Dashboard</span>
+                            <span class="nav-text">Dashboard </span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="/orders" class="nav-link">
+                        <a href="/orders" class="nav-link <?php echo ($currentPath == '/orders') ? 'active' : ''; ?>">
                             <img src="/public/assets/icons/group.svg" alt="" class="nav-icon">
                             <span class="nav-text">Orders</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="/products" class="nav-link">
+                        <a href="/products" class="nav-link <?php echo ($currentPath == '/products') ? 'active' : ''; ?>">
                             <img src="/public/assets/icons/package.svg" alt="" class="nav-icon">
                             <span class="nav-text">Products</span>
                         </a>

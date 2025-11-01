@@ -48,6 +48,7 @@
     height: 36px; /* Diperkecil */
     font-size: 14px; /* Diperkecil */
     padding: 6px 14px; /* Disesuaikan */
+    cursor: pointer;
 }
 
 /* --- Style Baru untuk Tombol Merah --- */

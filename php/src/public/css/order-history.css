@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
 * {
   margin: 0;
   padding: 0;
@@ -12,7 +14,7 @@ body {
 .order-history-container {
   margin: 0 auto;
   max-width: 100vw;
-  padding: 0px 80px 20px 80px;
+  padding: 20px 80px 20px 80px;
   font-family: "Nunito Sans", sans-serif;
 }
 

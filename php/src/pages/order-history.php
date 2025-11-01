@@ -18,13 +18,25 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] !== 'BUYER')) {
     <link rel="stylesheet" href="../public/css/components/Modal.css">
     <link rel="stylesheet" href="../public/css/components/Toast.css">
     <link rel="stylesheet" href="../public/css/order-history.css">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
   </head>
 
   <body>
     <?php loadNavbar(); ?>
     <?php renderTopUpModal(); ?>
     <?php renderToastContainer(); ?>
+    
+    <?php
+    if (isset($_SESSION['toast_message'])) {
+        $toastMessage = $_SESSION['toast_message'];
+        echo "<script>
+            document.addEventListener('DOMContentLoaded', function() {
+                showToast('" . addslashes($flashMessage['message']) . "', '" . $flashMessage['type'] . "');
+            });
+        </script>";
+        unset($_SESSION['toast_message']);
+    }
+    ?>
+    
     <div class="order-history-container">
       <div class="order-history-header">
         <h1>

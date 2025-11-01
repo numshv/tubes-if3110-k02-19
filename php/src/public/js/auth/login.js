@@ -168,7 +168,6 @@ document.addEventListener('DOMContentLoaded', function() {
               const response = JSON.parse(xhr.responseText);
               if (response.status === 'success') {
                 window.location.href = response.redirect;
-                showToast('Login berhasil', 'success');
               } else {
                 showError(emailInput, response.message || 'Login gagal');
                 showToast(response.message || 'Login gagal', 'error');

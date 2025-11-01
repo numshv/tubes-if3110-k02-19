@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
 * {
   margin: 0;
   padding: 0;
@@ -17,6 +19,18 @@
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 40px;
+}
+
+@media (max-width: 768px) {
+  .home-page {
+    padding: 16px 20px;
+  }
+
+  .home-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
 }
 
 .home-search {
@@ -160,22 +174,36 @@
 
 .products-grid {
   display: grid;
-  /* --- MODIFIED: Ukuran dasar kecil untuk mobile --- */
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 15px;
   width: 100%;
 }
 
-/* --- MODIFIED: Media query dikembalikan --- */
-/* Untuk layar tablet dan lebih besar */
-@media (min-width: 768px) {
+
+@media (max-width: 768px) {
   .products-grid {
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 20px;
   }
+
+  input {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  input::placeholder {
+    font-size: 12px;
+  }
+
+  .category-button {
+    font-size: 12px;
+  }
+
+  .category-item {
+    font-size: 12px;
+  }
 }
 
-/* Untuk layar desktop */
 @media (min-width: 1024px) {
   .products-grid {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));

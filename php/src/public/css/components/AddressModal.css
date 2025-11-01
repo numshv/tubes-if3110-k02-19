@@ -40,6 +40,11 @@
 .address-submit-btn{
     margin-top: 15px;
     border: none !important;
+    cursor: pointer !important;
+}
+
+.address-submit-btn:hover {
+    background-color: #008F4C !important;
 }
 
 .modal-content hr.modal-separator {

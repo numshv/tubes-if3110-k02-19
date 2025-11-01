@@ -7,7 +7,7 @@ define('DB_USER', 'admin');
 define('DB_PASSWORD', 'password');
 
 define('BASE_URL', 'http://localhost:8000');
-define('UPLOAD_PATH', __DIR__ . '/uploads/');
+define('UPLOAD_PATH', __DIR__ . '/public/uploads/');
 define('MAX_FILE_SIZE', 100 * 1024 * 1024); 
 
 function getDatabase() {

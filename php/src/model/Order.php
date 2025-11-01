@@ -283,5 +283,310 @@ class Order {
             ':subtotal' => $quantity * $priceAtOrder
         ]);
     }
+    
+    public function getOrdersByStoreId($storeId, $status = null, $search = null, $limit = 10, $offset = 0) {
+        try {
+            $sql = "SELECT DISTINCT
+                        o.order_id,
+                        o.buyer_id,
+                        o.shipping_address,
+                        o.status,
+                        o.total_price,
+                        o.created_at,
+                        o.delivery_time,
+                        o.reject_reason,
+                        u.name as buyer_name,
+                        u.email as buyer_email,
+                        
+                        (CASE o.status
+                            WHEN 'waiting_approval' THEN 1
+                            WHEN 'approved' THEN 2
+                            WHEN 'on_delivery' THEN 3
+                            WHEN 'received' THEN 4
+                            WHEN 'rejected' THEN 5
+                        END) AS status_priority
+                        
+                    FROM orders o
+                    INNER JOIN users u ON o.buyer_id = u.user_id
+                    INNER JOIN order_items oi ON o.order_id = oi.order_id
+                    INNER JOIN product p ON oi.product_id = p.product_id
+                    WHERE p.store_id = :store_id
+                    AND p.deleted_at IS NULL";
+            
+            $params = [':store_id' => $storeId];
+            
+            if ($status && $status !== 'all') {
+                $sql .= " AND o.status = :status";
+                $params[':status'] = $status;
+            }
+            
+            if ($search) {
+                $sql .= " AND (CAST(o.order_id AS VARCHAR) LIKE :search OR LOWER(u.name) LIKE :search_lower)";
+                $params[':search'] = '%' . $search . '%';
+                $params[':search_lower'] = '%' . strtolower($search) . '%';
+            }
+            
+            $sql .= " ORDER BY 
+                        status_priority,
+                        o.created_at DESC";
+            
+            $countStmt = $this->db->prepare($sql);
+            $countStmt->execute($params);
+            $allResults = $countStmt->fetchAll(PDO::FETCH_ASSOC);
+            $totalCount = count($allResults);
+            
+            $sql .= " LIMIT :limit OFFSET :offset";
+            $params[':limit'] = $limit;
+            $params[':offset'] = $offset;
+            
+            $stmt = $this->db->prepare($sql);
+            
+            foreach ($params as $key => $value) {
+                if ($key === ':limit' || $key === ':offset') {
+                    $stmt->bindValue($key, $value, PDO::PARAM_INT);
+                } else {
+                    $stmt->bindValue($key, $value);
+                }
+            }
+            
+            $stmt->execute();
+            $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            foreach ($orders as &$order) {
+                $order['total_count'] = $totalCount;
+                $order['items'] = $this->getOrderItemsSummary($order['order_id'], $storeId);
+            }
+            
+            return $orders;
+
+        } catch (PDOException $e) {
+            error_log('Failed to fetch orders: ' . $e->getMessage());
+            throw new Exception('Failed to fetch orders: ' . $e->getMessage());
+        }
+    }
+
+    private function getOrderItemsSummary($orderId, $storeId) {
+        try {
+            $sql = "SELECT 
+                        oi.quantity,
+                        p.product_name
+                    FROM order_items oi
+                    INNER JOIN product p ON oi.product_id = p.product_id
+                    WHERE oi.order_id = :order_id
+                    AND p.store_id = :store_id
+                    AND p.deleted_at IS NULL
+                    ORDER BY oi.order_item_id ASC";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':order_id' => $orderId,
+                ':store_id' => $storeId
+            ]);
+            
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        } catch (PDOException $e) {
+            error_log('Failed to fetch order items summary: ' . $e->getMessage());
+            return [];
+        }
+    }
+    
+    public function getOrderDetailByIdForStore($orderId, $storeId) {
+        try {
+            $sql = "SELECT DISTINCT
+                        o.*,
+                        u.name as buyer_name,
+                        u.email as buyer_email
+                    FROM orders o
+                    INNER JOIN users u ON o.buyer_id = u.user_id
+                    INNER JOIN order_items oi ON o.order_id = oi.order_id
+                    INNER JOIN product p ON oi.product_id = p.product_id
+                    WHERE o.order_id = :order_id
+                    AND p.store_id = :store_id
+                    AND p.deleted_at IS NULL";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':order_id' => $orderId,
+                ':store_id' => $storeId
+            ]);
+            
+            $order = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if (!$order) {
+                return null;
+            }
+            
+            $sql_items = "SELECT 
+                        oi.*,
+                        p.product_name,
+                        p.main_image_path
+                    FROM order_items oi
+                    INNER JOIN product p ON oi.product_id = p.product_id
+                    WHERE oi.order_id = :order_id
+                    AND p.store_id = :store_id
+                    AND p.deleted_at IS NULL";
+            
+            $stmt_items = $this->db->prepare($sql_items);
+            $stmt_items->execute([
+                ':order_id' => $orderId,
+                ':store_id' => $storeId
+            ]);
+            
+            $order['items'] = $stmt_items->fetchAll(PDO::FETCH_ASSOC);
+            
+            return $order;
+
+        } catch (PDOException $e) {
+            error_log('Failed to fetch order detail: ' . $e->getMessage());
+            throw new Exception('Failed to fetch order detail: ' . $e->getMessage());
+        }
+    }
+
+    public function approveOrder($orderId, $storeId) {
+        try {
+            $this->db->beginTransaction();
+
+            $order = $this->getOrderDetailByIdForStore($orderId, $storeId);
+            if (!$order || $order['status'] !== 'waiting_approval') {
+                throw new Exception('Order tidak valid atau status salah');
+            }
+            
+            $sql = "UPDATE orders 
+                    SET status = 'approved', 
+                        confirmed_at = NOW()
+                    WHERE order_id = :order_id";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':order_id' => $orderId]);
+
+            $this->db->commit();
+            return true;
+
+        } catch (Exception $e) {
+            $this->db->rollBack();
+            error_log('Failed to approve order: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    public function rejectOrder($orderId, $storeId, $reason) {
+        try {
+            $this->db->beginTransaction();
+
+            $order = $this->getOrderDetailByIdForStore($orderId, $storeId);
+            if (!$order || $order['status'] !== 'waiting_approval') {
+                throw new Exception('Order tidak valid atau status salah');
+            }
+            
+            foreach ($order['items'] as $item) {
+                $sql_stock = "UPDATE product SET stock = stock + :quantity WHERE product_id = :product_id";
+                $stmt_stock = $this->db->prepare($sql_stock);
+                $stmt_stock->execute([
+                    ':quantity' => $item['quantity'],
+                    ':product_id' => $item['product_id']
+                ]);
+            }
+            
+            $sql_refund = "UPDATE users 
+                           SET balance = balance + :amount 
+                           WHERE user_id = :buyer_id";
+            $stmt_refund = $this->db->prepare($sql_refund);
+            $stmt_refund->execute([
+                ':amount' => $order['total_price'],
+                ':buyer_id' => $order['buyer_id']
+            ]);
+            
+            $sql_order = "UPDATE orders 
+                          SET status = 'rejected', 
+                              reject_reason = :reason,
+                              confirmed_at = NOW()
+                          WHERE order_id = :order_id";
+            $stmt_order = $this->db->prepare($sql_order);
+            $stmt_order->execute([
+                ':reason' => $reason,
+                ':order_id' => $orderId
+            ]);
+
+            $this->db->commit();
+            return true;
+
+        } catch (Exception $e) {
+            $this->db->rollBack();
+            error_log('Failed to reject order: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    public function setDeliveryTime($orderId, $storeId, $deliveryTime) {
+        try {
+            $this->db->beginTransaction();            $order = $this->getOrderDetailByIdForStore($orderId, $storeId);
+            if (!$order || $order['status'] !== 'approved') {
+                throw new Exception('Order tidak valid atau status salah');
+            }
+            
+            $sql = "UPDATE orders 
+                    SET status = 'on_delivery', 
+                        delivery_time = :delivery_time
+                    WHERE order_id = :order_id";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':delivery_time' => $deliveryTime,
+                ':order_id' => $orderId
+            ]);
+
+            $this->db->commit();
+            return true;
+
+        } catch (Exception $e) {
+            $this->db->rollBack();
+            error_log('Failed to set delivery time: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+    
+
+    public function getOrderCountByStatus($storeId) {
+        try {
+            $sql = "SELECT 
+                        o.status,
+                        COUNT(DISTINCT o.order_id) as count
+                    FROM orders o
+                    INNER JOIN order_items oi ON o.order_id = oi.order_id
+                    INNER JOIN product p ON oi.product_id = p.product_id
+                    WHERE p.store_id = :store_id
+                    AND p.deleted_at IS NULL
+                    GROUP BY o.status";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':store_id' => $storeId]);
+            
+            $counts = [
+                'all' => 0,
+                'waiting_approval' => 0,
+                'approved' => 0,
+                'on_delivery' => 0,
+                'received' => 0,
+                'rejected' => 0
+            ];
+            
+            $total = 0;
+            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                if (isset($counts[$row['status']])) {
+                    $count = (int)$row['count'];
+                    $counts[$row['status']] = $count;
+                    $total += $count;
+                }
+            }
+            $counts['all'] = $total;
+            
+            return $counts;
+
+        } catch (PDOException $e) {
+            error_log('Failed to fetch order counts: ' . $e->getMessage());
+            throw new Exception('Failed to fetch order counts: ' . $e->getMessage());
+        }
+    }
 }
 ?>

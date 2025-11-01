@@ -43,6 +43,7 @@ class AuthController {
       $userId = $this->userModel->createUser($formData);
       $this->createUserSession($userId, $formData);
       
+      $this->setToastMessage('Registrasi berhasil!', 'success');
       echo json_encode(['status' => 'success', 'message' => 'Registrasi berhasil!', 'redirect' => '/']);
       exit;
     } catch (Exception $e) {
@@ -103,9 +104,13 @@ class AuthController {
         $userId = $this->userModel->createUser($userData);
         $storeId = $this->storeModel->createStore($storeData, $userId);
         $this->db->commit();
-
+        $userData['store_id'] = $storeId;
+        $userData['store_name'] = $storeData['store_name'];
+        $userData['store_balance'] = 0;
+        $userData['store_logo_path'] = $storeData['store_logo_path'];
         $this->createUserSession($userId, $userData, $storeId);
         
+        $this->setToastMessage('Pendaftaran toko berhasil!', 'success');
         echo json_encode(['status' => 'success', 'message' => 'Pendaftaran toko berhasil!', 'redirect' => '/dashboard']);
         exit;
       } catch (Exception $e) {
@@ -146,17 +151,31 @@ class AuthController {
         exit;
       }
 
-      $this->createUserSession($user['user_id'], $user);
+      if ($user['role'] == 'SELLER') {
+          $store = $this->storeModel->findByUserId($user['user_id']);
+          if ($store) {
+              $user['store_id'] = $store['store_id'];
+              $user['store_name'] = $store['store_name'];
+              $user['store_balance'] = $store['balance'];
+              $user['store_logo_path'] = $store['store_logo_path'];
+          } else {
+              throw new Exception("Akun seller tidak memiliki data toko terkait.");
+          }
+      }
 
+      
       $redirectUrl = '';
       if ($user['role'] == 'BUYER') {
+        $this->createUserSession($user['user_id'], $user);
         $redirectUrl = '/';
       } elseif ($user['role'] == 'SELLER') {
+        $this->createUserSession($user['user_id'], $user, $user['store_id']);
         $redirectUrl = '/dashboard';
       } else {
         throw new Exception("User tidak valid");
       }
 
+      $this->setToastMessage('Login berhasil!', 'success');
       echo json_encode(['status' => 'success', 'message' => 'Login berhasil!', 'redirect' => $redirectUrl]);
       exit;
     } catch (Exception $e) {
@@ -178,7 +197,9 @@ class AuthController {
 
     session_start();
 
-    $this->redirect('/');
+    $this->setToastMessage('Logout berhasil.', 'success');
+    header('Location: /');
+    exit;
   }
     
   private function createUserSession($userId, $userData, $storeId = null) {
@@ -190,13 +211,15 @@ class AuthController {
     $_SESSION['user_role'] = $userData['role'];
     
     if ($storeId && $userData['role'] === 'SELLER') {
-      $_SESSION['store_id'] = $storeId;
+      $_SESSION['store_id'] = $userData['store_id'] ?? null;
+      $_SESSION['store_name'] = $userData['store_name'] ?? null;
+      $_SESSION['store_balance'] = $userData['store_balance'] ?? 0;
+      $_SESSION['store_logo_path'] = $userData['store_logo_path'] ?? '';
     }
     
     $_SESSION['login_time'] = time();
   }
-    
-  private function handleLogoUpload($file) {
+      private function handleLogoUpload($file) {
     if (!$file || $file['error'] !== UPLOAD_ERR_OK) {
       return false;
     }
@@ -211,33 +234,16 @@ class AuthController {
     $uploadPath = $uploadDir . $filename;
     
     if (move_uploaded_file($file['tmp_name'], $uploadPath)) {
-      return '/uploads/store-logo/' . $filename; 
+      return '/public/uploads/store-logo/' . $filename; 
     }
     
     return false;
-  }
-      
-  private function showRegistrationFormErrors($errors = [], $formData = [], $formType = 'general') {
-      $_SESSION[$formType . '_errors'] = $errors;
-      $_SESSION[$formType . '_form_data'] = $formData;
-      $this->redirect('/register');
-  }
-    
-  private function showLoginFormErrors($errors = []) {
-      $_SESSION['login_errors'] = $errors;
-      $this->redirect('/login');
-  }
-    
+  }    
 
-  private function redirect($url) {
-    // if ($message) {
-    //   $_SESSION['flash_message'] = [
-    //     'message' => $message,
-    //     'type' => $messageType
-    //   ];
-    // }
-    
-    header('Location: ' . $url);
-    exit;
+  private function setToastMessage($message, $type = 'success') {
+    $_SESSION['toast_message'] = [
+      'message' => $message,
+      'type' => $type
+    ];
   }
 }

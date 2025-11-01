@@ -158,7 +158,13 @@
     border: none;
     background-color: #00AA5B;
     color: white;
+    cursor: pointer;
 }
+
+.summary-checkout-btn:hover {
+    background-color: #008F4C;
+}
+
 .summary-checkout-btn[disabled] {
     background: #E4EBF5;
     color: #AAB4C8;

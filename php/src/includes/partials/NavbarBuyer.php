@@ -22,7 +22,7 @@ if ($currentUserId){
 <nav class="navbar">
     <div class="navbar-container">
         
-        <a href="/" class="navbar-logo">nimonspedia</a>
+        <a href="/" class="navbar-logo">wbdpedia</a>
         
         <div class="navbar-buyer-actions">
 
@@ -74,7 +74,7 @@ if ($currentUserId){
                 
                 <ul class="dropdown-menu">
                     <li><a href="/profile">Profile</a></li>
-                    <li><a href="/orders">Order History</a></li>
+                    <li><a href="/order-history">Order History</a></li>
                     <li><a href="/logout">Logout</a></li>
                 </ul>
             </div>

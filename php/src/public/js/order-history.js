@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const endpoint = 'order-history';
+
   let currentStatus = 'all';
   let isLoading = false;
 
@@ -76,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showLoadingState();
 
     const xhr = new XMLHttpRequest();
-    const url = `/orders/filter?status=${currentStatus}`;
+    const url = `/${endpoint}/filter?status=${currentStatus}`;
     
     xhr.open('GET', url, true);
     xhr.setRequestHeader('Content-Type', 'application/json');
@@ -222,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       html += `
         <div class="product-item">
-          <img class="product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='../../public/assets/icons/no-image.png'">
+          <img class="product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='public/assets/no-image.png'">
           <div class="product-details">
             <div class="product-name">${item.product_name}</div>
             <div class="product-quantity">Qty: ${item.quantity}</div>
@@ -273,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showModalLoadingState();
     
     const xhr = new XMLHttpRequest();
-    const url = `/orders/detail?id=${orderId}`;
+    const url = `/${endpoint}/detail?id=${orderId}`;
     
     xhr.open('GET', url, true);
     xhr.setRequestHeader('Content-Type', 'application/json');
@@ -337,11 +339,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let productsHTML = '';
     if (orderData.items && orderData.items.length > 0) {
       orderData.items.forEach(item => {
-        const imageSrc = item.main_image_path || '../../public/assets/icons/no-image.png';
+        const imageSrc = item.main_image_path || 'public/assets/no-image.png';
         const subtotal = item.quantity * item.price_at_order;
         productsHTML += `
           <div class="modal-product-item">
-            <img class="modal-product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='../../public/assets/icons/no-image.png'">
+            <img class="modal-product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='public/assets/no-image.png'">
             <div class="modal-product-details">
               <div class="modal-product-name">${item.product_name}</div>
               <div class="modal-product-quantity">${item.quantity} x ${formatPrice(item.price_at_order)}</div>
@@ -440,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.markOrderReceived = function(orderId) {
 
     const xhr = new XMLHttpRequest();
-    const url = '/orders/mark-received';
+    const url = `/${endpoint}/mark-received`;
     
     xhr.open('POST', url, true);
     xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');

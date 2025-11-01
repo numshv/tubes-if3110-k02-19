@@ -84,117 +84,6 @@ class Product {
     }
   }
 
-  public function getProductByName($name, $limit = 0, $offset = 0) {
-    $sql = "SELECT * FROM product WHERE product_name = :name";
-    $params = [
-      ':name' => $name
-    ];
-
-    if ($limit > 0) {
-      $sql .= " LIMIT :limit";
-      $params[':limit'] = $limit;
-
-      if ($offset > 0) {
-        $sql .= " OFFSET :offset";
-        $params[':offset'] = $offset;
-      }
-    }
-
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute($params);
-    $result = $stmt->fetch(PDO::FETCH_ASSOC);
-    return $result ?: [];
-  }
-
-  public function getProductsByCategories($categories, $limit = 10, $offset = 0) {
-    try {
-      if (empty($categories) || !is_array($categories) || count($categories) < 1) {
-        return [];
-      }
-
-      $placeholders = str_repeat('?,', count($categories) - 1) . '?';
-      $sql = "SELECT DISTINCT p.* FROM product p 
-              JOIN product_category pc ON p.product_id = pc.product_id 
-              WHERE pc.category_id IN ($placeholders)";
-      
-      $params = $categories;
-
-      if ($limit > 0) {
-        $sql .= " LIMIT ?";
-        $params[] = $limit;
-        
-        if ($offset > 0) {
-          $sql .= " OFFSET ?";
-          $params[] = $offset;
-        }
-      }
-
-      $stmt = $this->db->prepare($sql);
-      $stmt->execute($params);
-      
-      return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
-      error_log('Error fetching products by category: ' . $e->getMessage());
-      return [];
-    }
-  }
-
-  public function getProductsByPriceRange($minPrice, $maxPrice, $limit = 10, $offset = 0) {
-    try {
-      if (!is_numeric($minPrice) || !is_numeric($maxPrice) || $minPrice < 0 || $maxPrice < 0 || $minPrice > $maxPrice) {
-        return [];
-      }
-
-      $limit = max(1, min(100, (int)$limit));
-      
-      $sql = "SELECT * FROM product WHERE price BETWEEN :min_price AND :max_price LIMIT :limit";
-      $stmt = $this->db->prepare($sql);
-      $stmt->bindValue(':min_price', (float)$minPrice, PDO::PARAM_STR);
-      $stmt->bindValue(':max_price', (float)$maxPrice, PDO::PARAM_STR);
-      $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
-      $stmt->execute();
-
-      return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
-      error_log('Error fetching products by price range: ' . $e->getMessage());
-      return [];
-    }
-  }
-
-  public function getProductByKeyword($keyword, $limit = 10, $offset = 0) {
-    try {
-      if (empty($keyword)) {
-        return [];
-      }
-
-      $limit = max(0, min(100, (int)$limit));
-      
-      $sql = "SELECT * FROM product WHERE product_name ILIKE :keyword";
-
-      $params = [
-        ':keyword' => '%' . $keyword . '%',
-      ];
-
-      if ($limit > 0) {
-        $sql .= " LIMIT :limit";
-        $params[':limit'] = $limit;
-
-        if ($offset > 0) {
-          $sql .= " OFFSET :offset";
-          $params[':offset'] = $offset;
-        }
-      }
-
-      $stmt = $this->db->prepare($sql);
-      $stmt->execute($params);
-
-      return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
-      error_log('Error searching products by keyword: ' . $e->getMessage());
-      return [];
-    }
-  }
-
   public function getFilteredProducts($filters, $limit = 10, $offset = 0) {
     $sql = "SELECT p.*, s.store_name, s.store_description, s.store_logo_path
             FROM product p
@@ -214,7 +103,7 @@ class Product {
             $placeholders[] = $key;
             $params[$key] = (int)$categoryId;
         }
-        $sql .= " AND product_id IN (SELECT product_id FROM product_category WHERE category_id IN (" . implode(',', $placeholders) . "))";
+        $sql .= " AND p.product_id IN (SELECT product_id FROM category_item WHERE category_id IN (" . implode(',', $placeholders) . "))";
     }
 
     if ((isset($filters['min_price']) && is_numeric($filters['min_price'])) || 
@@ -274,7 +163,7 @@ class Product {
       $params = [];
 
       if (isset($filters['store_id']) && is_numeric($filters['store_id'])) {
-          $sql .= " AND p.store_id = :store_id";
+          $sql .= " AND store_id = :store_id";
           $params[':store_id'] = (int)$filters['store_id'];
       }
 
@@ -285,7 +174,7 @@ class Product {
             $placeholders[] = $key;
             $params[$key] = (int)$categoryId;
         }
-        $sql .= " AND product_id IN (SELECT product_id FROM product_category WHERE category_id IN (" . implode(',', $placeholders) . "))";
+        $sql .= " AND product_id IN (SELECT product_id FROM category_item WHERE category_id IN (" . implode(',', $placeholders) . "))";
       }
 
       if ((isset($filters['min_price']) && is_numeric($filters['min_price'])) || 
@@ -317,6 +206,33 @@ class Product {
      * Mengambil detail produk LENGKAP termasuk info toko terkait.
      * Menggunakan JOIN untuk menggabungkan tabel product dan store.
      */
+    public function createProduct($productData) {
+        try {
+            $sql = "INSERT INTO product 
+                    (store_id, product_name, description, price, stock, main_image_path, created_at, updated_at) 
+                    VALUES 
+                    (:store_id, :product_name, :description, :price, :stock, :main_image_path, NOW(), NOW())
+                    RETURNING product_id";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':store_id' => $productData['store_id'],
+                ':product_name' => $productData['product_name'],
+                ':description' => $productData['description'],
+                ':price' => $productData['price'],
+                ':stock' => $productData['stock'],
+                ':main_image_path' => $productData['main_image_path']
+            ]);
+            
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $result ? $result['product_id'] : null;
+
+        } catch (PDOException $e) {
+            error_log('Failed to create product: ' . $e->getMessage());
+            throw new Exception('Failed to create product');
+        }
+    }
+
     public function getProductDetailById($productId) {
             try {
                 $sql = "SELECT p.*,
@@ -364,4 +280,87 @@ class Product {
 
         return $stmt->rowCount() > 0;
     }
+    public function getProductsByStoreId($storeId) {
+        try {
+            $sql = "SELECT 
+                        p.product_id,
+                        p.product_name,
+                        p.description,
+                        p.price,
+                        p.stock,
+                        p.main_image_path,
+                        p.created_at,
+                        JSON_AGG(
+                            JSON_BUILD_OBJECT(
+                                'category_id', c.category_id,
+                                'name', c.name
+                            )
+                        ) FILTER (WHERE c.category_id IS NOT NULL) AS categories
+                    FROM product p
+                    LEFT JOIN category_item ci ON p.product_id = ci.product_id
+                    LEFT JOIN category c ON ci.category_id = c.category_id
+                    WHERE p.store_id = :store_id AND p.deleted_at IS NULL
+                    GROUP BY p.product_id
+                    ORDER BY p.created_at DESC";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':store_id' => $storeId]);
+            
+            $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            foreach ($products as &$product) {
+                if ($product['categories']) {
+                    $product['categories'] = json_decode($product['categories'], true);
+                } else {
+                    $product['categories'] = [];
+                }
+            }
+            
+            return $products;
+
+        } catch (PDOException $e) {
+            error_log('Failed to fetch products by store: ' . $e->getMessage());
+            throw new Exception('Failed to fetch products');
+        }
+    }
+
+    public function softDeleteProduct($productId) {
+        try {
+            $sql = "UPDATE product 
+                    SET deleted_at = NOW() 
+                    WHERE product_id = :product_id AND deleted_at IS NULL";
+            
+            $stmt = $this->db->prepare($sql);
+            return $stmt->execute([':product_id' => $productId]);
+
+        } catch (PDOException $e) {
+            error_log('Failed to soft delete product: ' . $e->getMessage());
+            throw new Exception('Failed to delete product');
+        }
+    }
+
+    public function updateProduct($productId, $updateData) {
+        try {
+            $sql = "UPDATE product SET ";
+            $fields = [];
+            $params = [];
+
+            foreach ($updateData as $key => $value) {
+                $fields[] = "$key = ?";
+                $params[] = $value;
+            }
+
+            $sql .= implode(", ", $fields);
+            $sql .= ", updated_at = NOW() WHERE product_id = ?";
+            $params[] = $productId;
+
+            $stmt = $this->db->prepare($sql);
+            return $stmt->execute($params);
+
+        } catch (PDOException $e) {
+            error_log('Failed to update product: ' . $e->getMessage());
+            throw new Exception('Failed to update product');
+        }
+    }
 }
+?>

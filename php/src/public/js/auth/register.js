@@ -463,7 +463,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 const response = JSON.parse(xhr.responseText);
                 if (response.status === 'success') {
                   window.location.href = response.redirect || '/';
-                  showToast('Pendaftaran berhasil! Mengalihkan...', 'success');
                 } else {
                   response.errors.forEach(err => {
                     showToast(err, 'error');
@@ -523,7 +522,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 const response = JSON.parse(xhr.responseText);
                 if (response.status === 'success') {
                   window.location.href = response.redirect || '/';
-                  showToast('Pendaftaran berhasil! Mengalihkan...', 'success');
                 } else {
                   response.errors.forEach(err => {
                     showToast(err, 'error');

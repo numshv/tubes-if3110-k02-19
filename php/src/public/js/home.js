@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
   
-  const ajaxEndpoint = '/products';
+  const ajaxEndpoint = '/product-discovery';
   let debounceTimeout;
   
   const searchBar = document.getElementById('home-search-bar');
@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = JSON.parse(xhr.responseText);
             if (data.success && data.data.categories) {
               renderCategories(data.data.categories);
+              console.log(data.data.categories);
             }
           } catch (error) {
             // console.error('Error parsing categories response:', error);
@@ -134,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if (currentFilters.categories.length > 0) {
       currentFilters.categories.forEach(category => {
-        params.append('categories', category);
+        params.append('categories[]', category);
       });
     }
     
@@ -203,12 +204,14 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
 
+    
+
     productsGrid.innerHTML = products.map(product => `
       <div class="product-card" onclick="window.location.href='/product/${product.product_id}'">
         <div class="product-image">
           ${product.main_image_path ? 
-            `<img src="${product.main_image_path}" alt="${product.product_name}" style="width: 100%; height: 100%; object-fit: cover;">` : 
-            '<span>No Image</span>'
+            `<img src="${product.main_image_path}" alt="${product.product_name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='public/assets/no-image.png'">` : 
+            '<img src="public/assets/no-image.png" alt="No Image" style="width: 100%; height: 100%; object-fit: cover;">'
           }
         </div>
         <div class="product-info">
@@ -216,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
           <div class="product-price">Rp ${formatPrice(product.price)}</div>
           <div class="product-store">
             ${product.store_logo_path ? 
-              `<img src="${product.store_logo_path}" alt="${product.store_name}" class="store-logo" />` : 
+              `<img src="${product.store_logo_path}" alt="${product.store_name}" class="store-logo" onerror="this.style.display='none'" />` : 
               ''
             }
             ${product.store_name || 'Unknown Store'}
