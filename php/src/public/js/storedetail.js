@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="product-image">
                     ${product.main_image_path ? 
                         `<img src="${product.main_image_path}" alt="${product.product_name}">` : 
-                        '<span class="no-image-placeholder"><img src="/public/assets/icons/image-off.svg" alt="No image"></span>'
+                        '<span class="no-image-placeholder"><img src="../assets/icons/image-off.svg" alt="No image"></span>'
                     }
                 </div>
                 <div class="product-info">

@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       html += `
         <div class="product-item">
-          <img class="product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='../../public/assets/icons/no-image.png'">
+          <img class="product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='../public/assets/icons/no-image.png'">
           <div class="product-details">
             <div class="product-name">${item.product_name}</div>
             <div class="product-quantity">Qty: ${item.quantity}</div>
@@ -341,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const subtotal = item.quantity * item.price_at_order;
         productsHTML += `
           <div class="modal-product-item">
-            <img class="modal-product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='../../public/assets/icons/no-image.png'">
+            <img class="modal-product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='../public/assets/icons/no-image.png'">
             <div class="modal-product-details">
               <div class="modal-product-name">${item.product_name}</div>
               <div class="modal-product-quantity">${item.quantity} x ${formatPrice(item.price_at_order)}</div>
