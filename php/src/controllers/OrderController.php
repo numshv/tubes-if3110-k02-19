@@ -63,7 +63,7 @@ class OrderController {
       $userId = $_SESSION['user_id'];
   
       if (!$orderId || !is_numeric($orderId)) {
-        echo json_encode(['status' => 'error', 'message' => 'Order ID tidak valid']);
+        echo json_encode(['status' => 'error', 'message' => 'ID Pesanan tidak valid']);
         return;
       }
   
@@ -87,7 +87,7 @@ class OrderController {
       if ($orderDetail['delivery_time']) {
         $orderDetail['delivery_time_formatted'] = date('d M Y, H:i', strtotime($orderDetail['delivery_time']));
       }
-  
+      
       echo json_encode(['status' => 'success', 'data' => $orderDetail]);
     } catch (Exception $e) {
       error_log('API Get Order Detail error: ' . $e->getMessage());

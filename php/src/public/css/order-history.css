@@ -363,6 +363,246 @@ body {
   background-color: #008F4C;
 }
 
+.order-detail-modal {
+  width: 600px;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 30px;
+}
+
+.modal-title {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #212121;
+  margin: 0 0 20px 0;
+  text-align: left;
+}
+
+.modal-separator {
+  border: none;
+  border-top: 1px dashed #E0E0E0;
+  margin: 0 0 25px 0;
+}
+
+.order-detail-content {
+  text-align: left;
+}
+
+.order-detail-header {
+  margin-bottom: 25px;
+}
+
+.order-status-section {
+  margin-bottom: 20px;
+}
+
+.order-status {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.order-status.waiting {
+  color: #856404;
+}
+
+.order-status.approved {
+  color: #0C5460;
+}
+
+.order-status.delivery {
+  color: #6C4DEB;
+}
+
+.order-status.received {
+  color: #00AA5B;
+}
+
+.order-status.rejected {
+  color: #B8404C;
+}
+
+.order-info-grid {
+  display: grid;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.order-info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.info-label {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6F7071;
+  min-width: 140px;
+}
+
+.info-value {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #212121;
+  text-align: right;
+  flex: 1;
+}
+
+.rejection-reason-section {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.rejection-reason-section .info-label {
+  color: #B8404C;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.rejection-reason {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #B8404C;
+  margin: 0;
+  line-height: 1.4;
+  word-wrap: break-word; 
+  word-break: break-word; 
+  white-space: normal; 
+  overflow-wrap: break-word;
+}
+
+.order-detail-body {
+  border-top: 1px dashed #E0E0E0;
+  padding-top: 25px;
+}
+
+.detail-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.detail-section-header h3 {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #212121;
+  margin: 0;
+}
+
+.store-link {
+  text-decoration: none;
+  color: #00AA5B;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.store-link:hover {
+  color: #008F4C;
+}
+
+.store-link-arrow {
+  font-size: 16px;
+}
+
+.modal-products-list {
+  margin-bottom: 25px;
+}
+
+.modal-product-item {
+  display: flex;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.modal-product-item:last-child {
+  border-bottom: none;
+}
+
+.modal-product-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: #F5F5F5;
+}
+
+.modal-product-details {
+  flex: 1;
+}
+
+.modal-product-name {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #212121;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.modal-product-quantity {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6F7071;
+  margin-bottom: 8px;
+}
+
+.modal-product-price {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #212121;
+}
+
+.modal-total-section {
+  border-top: 1px solid #E0E0E0;
+  padding-top: 20px;
+}
+
+.total-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.total-row .total-label {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #212121;
+}
+
+.total-row .total-amount {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #00AA5B;
+}
+
 @media (max-width: 768px) {
   .order-history-header {
     font-size: 20px;
@@ -444,5 +684,43 @@ body {
   .order-none button {
     font-size: 12px;
     padding: 4px 8px;
+  }
+
+  .order-detail-modal {
+    width: 95vw;
+    padding: 20px;
+    max-height: 95vh;
+  }
+  
+  .modal-title {
+    font-size: 20px;
+  }
+  
+  .order-info-item {
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .info-value {
+    text-align: left;
+  }
+  
+  .detail-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .modal-product-item {
+    gap: 10px;
+  }
+  
+  .modal-product-image {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .modal-product-name {
+    font-size: 14px;
   }
 }

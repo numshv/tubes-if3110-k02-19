@@ -200,7 +200,6 @@ document.addEventListener('DOMContentLoaded', function() {
     `).join('');
   }
 
-  // Render products
   function renderProducts(products) {
     if (!products || products.length === 0) {
       productsGrid.innerHTML = `
@@ -239,7 +238,6 @@ document.addEventListener('DOMContentLoaded', function() {
     return new Intl.NumberFormat('id-ID').format(price);
   }
 
-  // Render pagination
   function renderPagination(paginationData) {
     if (!paginationData || paginationData.total_pages <= 1) {
       pagination.innerHTML = '';
@@ -250,14 +248,12 @@ document.addEventListener('DOMContentLoaded', function() {
     
     let paginationHTML = '';
 
-    // Previous button
     paginationHTML += `
       <button ${!has_previous ? 'disabled' : ''} onclick="changePage(${current_page - 1})">
         ←
       </button>
     `;
 
-    // Page numbers (show current page and 2 pages before/after)
     const startPage = Math.max(1, current_page - 2);
     const endPage = Math.min(total_pages, current_page + 2);
 
@@ -283,7 +279,6 @@ document.addEventListener('DOMContentLoaded', function() {
       paginationHTML += `<button onclick="changePage(${total_pages})">${total_pages}</button>`;
     }
 
-    // Next button
     paginationHTML += `
       <button ${!has_next ? 'disabled' : ''} onclick="changePage(${current_page + 1})">
         →
@@ -293,14 +288,12 @@ document.addEventListener('DOMContentLoaded', function() {
     pagination.innerHTML = paginationHTML;
   }
 
-  // Change page function (global scope for onclick)
   window.changePage = function(page) {
     currentPage = page;
     fetchProducts();
     updateURL();
   };
 
-  // Update URL parameters
   function updateURL() {
     const params = new URLSearchParams();
     
@@ -316,7 +309,6 @@ document.addEventListener('DOMContentLoaded', function() {
     window.history.pushState({}, '', newURL);
   }
 
-  // Show error message
   function showError(message) {
     productsGrid.innerHTML = `
       <div class="no-results">

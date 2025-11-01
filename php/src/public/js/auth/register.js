@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
   sellerInputForm.style.display = 'none';
 
-  // Form state management
   let currentForm = 'buyer';
   let quill = null;
 
@@ -35,14 +34,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 
-  // Error handling functions
   function showError(element, message) {
     clearError(element);
     const errorDiv = document.createElement('div');
     errorDiv.className = 'error-text';
     errorDiv.textContent = message;
     
-    // Insert after the input element's parent container
     const container = element.closest('.buyer-input, .seller-nama, .seller-email, .seller-password, .seller-confirm-password, .seller-nama-toko, .seller-deskripsi-toko, .gambar-toko');
     if (container) {
       container.appendChild(errorDiv);
