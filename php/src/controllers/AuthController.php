@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../model/User.php';
 require_once __DIR__ . '/../model/Store.php';
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/utils.php'; 
 
 class AuthController {
   private $userModel;
@@ -17,6 +18,12 @@ class AuthController {
     
   public function registerBuyer() {
     header('Content-Type: application/json');
+
+    if (isLoggedIn()) {
+      $this->setToastMessage('Anda sudah login.', 'success');
+      echo json_encode(['status' => 'success', 'message' => 'Sudah login', 'redirect' => '/']);
+      exit;
+    }
     
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
       echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
@@ -58,6 +65,12 @@ class AuthController {
     
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
       echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
+      exit;
+    }
+
+    if (isLoggedIn()) {
+      $this->setToastMessage('Anda sudah login.', 'success');
+      echo json_encode(['status' => 'success', 'message' => 'Sudah login', 'redirect' => '/dashboard']);
       exit;
     }
 
@@ -134,6 +147,12 @@ class AuthController {
       exit;
     }
 
+    if (isLoggedIn()) {
+      $this->setToastMessage('Anda sudah login.', 'success');
+      echo json_encode(['status' => 'success', 'message' => 'Sudah login', 'redirect' => '/']);
+      exit;
+    }
+
     try {
       $email = trim($_POST['email'] ?? '');
       $password = trim($_POST['password'] ?? '');
@@ -185,6 +204,12 @@ class AuthController {
   }
 
   public function logout() {
+    if (!isLoggedIn()) {
+      $this->setToastMessage('Anda belum login.', 'info');
+      header('Location: /');
+      exit;
+    }
+
     $_SESSION = [];
 
     if (ini_get('session.use_cookies')) {

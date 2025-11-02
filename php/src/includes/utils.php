@@ -48,6 +48,17 @@ function getFieldValue($field, $formData, $default = '') {
   return isset($formData[$field]) ? htmlspecialchars($formData[$field]) : $default;
 }
 
+
+function redirectToError($code = 404, $message = null) {
+    $_SESSION['error_code'] = $code;
+    if ($message) {
+        $_SESSION['error_message'] = $message;
+    }
+    
+    header('Location: /error');
+    exit;
+}
+
 function isLoggedIn() {
   return isset($_SESSION['user_id']);
 }

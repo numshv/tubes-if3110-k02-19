@@ -10,6 +10,10 @@ class ProductDiscoveryController {
   }
 
   public function getAllProducts() {
+    if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+        redirectToError(403, 'Akses ditolak untuk penjual');
+    }
+
     try {
       header('Content-Type: application/json');
 
@@ -52,6 +56,10 @@ class ProductDiscoveryController {
   }
 
   public function getCategories() {
+    if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+        redirectToError(403, 'Akses ditolak untuk penjual');
+    }
+
     try {
       header('Content-Type: application/json');
 
@@ -71,20 +79,6 @@ class ProductDiscoveryController {
         'message' => 'Terjadi kesalahan saat memuat kategori'
       ]);
     }
-  }
-
-  private function getCategoryIds($categories_names) {
-    $categories = $this->productModel->getCategories();
-    $categoryIds = [];
-    foreach ($categories_names as $category_name) {
-      foreach ($categories as $category) {
-        if (strcasecmp($category['name'], $category_name) === 0) {
-          $categoryIds[] = $category['category_id'];
-          break;
-        }
-      }
-    }
-    return $categoryIds;
   }
 
   private function getFilters() {
@@ -110,6 +104,10 @@ class ProductDiscoveryController {
   }
 
   public function getFilteredProducts() {
+    if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+        redirectToError(403, 'Akses ditolak untuk penjual');
+    }
+
     try {
       header('Content-Type: application/json');
 

@@ -204,8 +204,6 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
 
-    
-
     productsGrid.innerHTML = products.map(product => `
       <div class="product-card ${product.stock === 0 ? 'out-of-stock' : ''}" onclick="window.location.href='/product/${product.product_id}'">
         <div class="product-image">

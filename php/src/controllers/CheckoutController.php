@@ -22,8 +22,7 @@ class CheckoutController {
 
     public function index() {
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-             $this->redirect('/login', 'Login untuk melakukan checkout.', 'error');
-             return;
+            redirectToError(401, 'Silakan login sebagai Buyer untuk melakukan checkout');
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

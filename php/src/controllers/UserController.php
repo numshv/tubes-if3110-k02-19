@@ -14,6 +14,11 @@ class UserController {
     }
 
     public function topUpBalance() {
+				if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
+						redirectToError(401, 'Anda harus login sebagai Buyer.');
+						exit;
+				}
+
         header('Content-Type: application/json'); 
 
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
@@ -96,13 +101,12 @@ class UserController {
 
 	// buyer
 	public function updateUserProfile() {
-		header('Content-Type: application/json');
-
 		if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-			http_response_code(401); 
-			echo json_encode(['status' => 'error', 'message' => 'Anda harus login sebagai Buyer.']);
+			redirectToError(401, 'Anda harus login sebagai Buyer.');
 			exit;
 		}
+
+		header('Content-Type: application/json');
 
 		$userId = $_SESSION['user_id'];
 
@@ -141,6 +145,11 @@ class UserController {
 	}
 
 	public function updatePassword() {
+		if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
+			redirectToError(401, 'Anda harus login sebagai Buyer.');
+			exit;
+		}
+
 		header('Content-Type: application/json');
 
 		if (!isLoggedIn()) {
@@ -183,9 +192,9 @@ class UserController {
 	}
 
 	public function showProfile() {
-		if (!isLoggedIn()) {
-			header('Location: /login');
-			exit;
+		if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
+			redirectToError(401,  'Login sebagai Buyer diperlukan.');
+			return;
 		}
 
 		try {
