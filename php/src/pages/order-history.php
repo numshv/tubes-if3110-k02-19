@@ -26,16 +26,16 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] !== 'BUYER')) {
     <?php renderToastContainer(); ?>
     
     <?php
-    if (isset($_SESSION['toast_message'])) {
-        $toastMessage = $_SESSION['toast_message'];
-        echo "<script>
-            document.addEventListener('DOMContentLoaded', function() {
-                showToast('" . addslashes($flashMessage['message']) . "', '" . $flashMessage['type'] . "');
-            });
-        </script>";
-        unset($_SESSION['toast_message']);
-    }
-    ?>
+    // if (isset($_SESSION['toast_message'])) {
+    //     $toastMessage = $_SESSION['toast_message'];
+    //     echo "<script>
+    //         document.addEventListener('DOMContentLoaded', function() {
+    //             showToast('" . addslashes($flashMessage['message']) . "', '" . $flashMessage['type'] . "');
+    //         });
+    //     </script>";
+    //     unset($_SESSION['toast_message']);
+    // }
+    // ?>
     
     <div class="order-history-container">
       <div class="order-history-header">
