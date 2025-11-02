@@ -97,10 +97,15 @@ body {
     justify-content: center;
     align-items: center;
 }
+
 .placeholder-icon {
     width: 60px; 
     height: 60px; 
     opacity: 0.5;
+    display: flex;
+    justify-self: center;
+    align-self: center;
+    padding: 20px;
 }
 
 .middle-column {
@@ -347,8 +352,14 @@ body {
     padding: 6px 10px;
 }
 .button {
-    box-sizing: border-box; display: flex; justify-content: center; align-items: center;
-    min-width: 96px; height: 32px; padding: 6px 10px; border-radius: 5px;
+    box-sizing: border-box; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    min-width: 96px; 
+    height: 32px; 
+    padding: 6px 10px; 
+    border-radius: 5px;
     font-size: 14px; 
     font-family: 'Nunito Sans', sans-serif; font-weight: 700;
     text-decoration: none; transition: all 0.2s ease; border: 1px solid transparent; cursor: pointer;

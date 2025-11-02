@@ -30,12 +30,6 @@ class CheckoutController {
             return;
         }
 
-        if (isset($_SESSION['checkout_data'])) {
-            unset($_SESSION['checkout_data']);
-            $this->redirect('/cart', 'Sesi checkout telah berakhir. Silakan pilih item kembali.', 'info');
-            return;
-        }
-
         $selectedItemIds = $_POST['selected_items'] ?? [];
         if (empty($selectedItemIds)) {
             $this->redirect('/cart', 'Tidak ada item yang dipilih.', 'error');
@@ -125,11 +119,20 @@ class CheckoutController {
         $userId = $_SESSION['user_id'];
 
         // Validasi checkout data exists
-        if (empty($checkoutData) || empty($shippingAddress)) {
+        if (empty($checkoutData)) {
             echo json_encode([
                 'status' => 'error',
                 'message' => 'Data checkout tidak lengkap atau sesi berakhir.',
                 'redirect' => '/cart'
+            ]);
+            exit;
+        }
+
+        if (empty($shippingAddress)) {
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Alamat pengiriman tidak boleh kosong.',
+                'redirect' => '/checkout'
             ]);
             exit;
         }
@@ -241,7 +244,11 @@ class CheckoutController {
             
             // PENTING: Hapus checkout data setelah sukses
             unset($_SESSION['checkout_data']);
-            $this->redirect('/order-history', 'Checkout berhasil! Pesanan Anda sedang diproses.', 'success');
+            echo json_encode([
+                'status' => 'success',
+                'message' => 'Checkout berhasil! Terima kasih atas pembelian Anda.',
+                'redirect' => '/order-history'
+            ]);
 
         } catch (Exception $e) {
             if ($this->db->inTransaction()) {

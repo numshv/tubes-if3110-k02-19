@@ -2,14 +2,6 @@
 
 require_once __DIR__ . '/../includes/utils.php';
 
-if (isset($_SESSION['user_id']) && isset($_SESSION['user_role'])) {
-  $userRole = $_SESSION['user_role'];
-  $welcomeMessage = "Welcome, " . htmlspecialchars($_SESSION['username'] ?? 'User') . " (" . htmlspecialchars($userRole) . ")";
-} else {
-  $userRole = "GUEST";
-  $welcomeMessage = "Welcome, GUESTsss" ;
-}
-
 ?>
 
 <!DOCTYPE html>
