@@ -84,6 +84,9 @@ Lalu aplikasi akan berjalan di `http://localhost:8000`
 <br/>
 
 ## Pembagian Tugas
+
+Pembagian dilakukan secara per page. Setiap orang mengerjakan client side sekaligus server side page tersebut.
+
 | NIM      | Nama         | Tugas                                                     |
 | -------- | ------------ | --------------------------------------------------------- |
 | 13523058 | Noumisyifa Nabila Nareswari   | Product Detail, Store Detail, Cart, Checkout, Components (like Navbar, Toast, Topup, etc.)                       |
