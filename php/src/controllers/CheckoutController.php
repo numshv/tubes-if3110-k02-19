@@ -162,7 +162,7 @@ class CheckoutController {
             $this->cartModel->removeItemsByIds($userId, $cartItemIds);
             $this->db->commit();
             unset($_SESSION['checkout_data']);
-            $this->redirect('/orders', 'Checkout berhasil! Pesanan Anda sedang diproses.', 'success');
+            $this->redirect('/order-history', 'Checkout berhasil! Pesanan Anda sedang diproses.', 'success');
 
         } catch (Exception $e) {
             // $logFile = __DIR__ . '/../logs/cart_debug.log';
