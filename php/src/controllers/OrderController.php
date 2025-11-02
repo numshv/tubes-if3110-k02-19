@@ -172,12 +172,19 @@ class OrderController {
         return;
       }
 
-      $success = $this->orderModel->updateOrderStatus($orderId, 'received');
+      $updateOrder = $this->orderModel->updateOrderStatus($orderId, 'received');
+
+      if (!$updateOrder) {
+        echo json_encode(['status' => 'error', 'message' => 'Gagal memperbarui status pesanan']);
+        return;
+      }
+      
+      $success = $this->orderModel->updateStoreBalance(($orderId));
       
       if ($success) {
         echo json_encode(['status' => 'success', 'message' => 'Pesanan berhasil ditandai sebagai diterima']);
       } else {
-        echo json_encode(['status' => 'error', 'message' => 'Gagal memperbarui status pesanan']);
+        echo json_encode(['status' => 'error', 'message' => 'Gagal memperbarui status pesanan dan store balance']);
       }
     } catch (Exception $e) {
       error_log('API Mark As Received error: ' . $e->getMessage());

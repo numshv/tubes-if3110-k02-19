@@ -137,6 +137,21 @@ class Order {
     }
   }
 
+  public function updateStoreBalance($orderId) {
+    try {
+      $sql = "UPDATE store
+              SET balance = balance + o.total_price
+              FROM orders o
+              WHERE o.order_id = :order_id AND o.store_id = store.store_id";
+      $stmt = $this->db->prepare($sql);
+      $stmt->execute([':order_id' => $orderId]);
+      return $stmt->rowCount() > 0;
+    } catch (PDOException $e) {
+      error_log('Updating store balance failed: ' . $e->getMessage());
+      return false;
+    }
+  }
+
   public function getOrderStatuses() {
     return [
       'waiting_approval' => 'Waiting Approval',
