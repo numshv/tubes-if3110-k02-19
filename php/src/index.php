@@ -265,7 +265,7 @@ switch($path) {
         $orderController->setDelivery($orderId);
     } else {
         http_response_code(404);
-        echo '<h1>Error 404</h1>';
+        require __DIR__ . '/pages/error.php';
     }
     break;
 }
