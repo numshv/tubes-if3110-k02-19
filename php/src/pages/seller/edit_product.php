@@ -9,6 +9,7 @@ if (!$product) {
     header('Location: /products');
     exit;
 }
+$current_categories = $product['current_categories'] ?? [];
 ?>
 
 <!DOCTYPE html>
@@ -91,20 +92,47 @@ if (!$product) {
                                 <span id="desc-counter">0</span>/1000
                             </div>
                             <div class="error-message" id="description-error"></div>
-                        </div>
-
-                        <div class="form-row">
+                        </div>                        <div class="form-row">
                             <div class="form-group">
-                                <label for="product-category">Kategori <span class="required">*</span></label>
-                                <select id="product-category" name="product_category" required>
-                                    <option value="">Pilih Kategori</option>
-                                    <?php foreach ($categories as $category): ?>
-                                        <option value="<?php echo htmlspecialchars($category['category_id']); ?>"
-                                            <?php echo (isset($product['current_category_id']) && $product['current_category_id'] == $category['category_id']) ? 'selected' : ''; ?>>
-                                            <?php echo htmlspecialchars($category['name']); ?>
-                                        </option>
+                                <label>Kategori <span class="required">*</span></label>
+                                <div id="categories-container">
+                                    <?php 
+                                    if (empty($current_categories)) {
+                                        $current_categories[] = ['category_id' => null];
+                                    }
+                                    
+                                    foreach ($current_categories as $index => $current_cat): 
+                                        $current_cat_id = $current_cat['category_id'];
+                                    ?>
+                                    <div class="category-item">
+                                        <select class="product-category" name="product_category[]" required>
+                                            <option value="">Pilih Kategori</option>
+                                            <?php foreach ($categories as $available_cat): ?>
+                                                <option 
+                                                    value="<?php echo htmlspecialchars($available_cat['category_id']); ?>"
+                                                    <?php echo ($available_cat['category_id'] == $current_cat_id) ? 'selected' : ''; ?>>
+                                                    <?php echo htmlspecialchars($available_cat['name']); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <button 
+                                            type="button" 
+                                            class="btn-remove-category" 
+                                            style="<?php echo count($current_categories) > 1 ? 'display: flex;' : 'display: none;'; ?>" 
+                                            title="Hapus kategori">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M18 6L6 18M6 6l12 12"/>
+                                            </svg>
+                                        </button>
+                                    </div>
                                     <?php endforeach; ?>
-                                </select>
+                                </div>
+                                <button type="button" id="add-category-btn" class="btn-add-category">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 5v14M5 12h14"/>
+                                    </svg>
+                                    Tambah Kategori
+                                </button>
                                 <div class="error-message" id="category-error"></div>
                             </div>
 
@@ -137,7 +165,6 @@ if (!$product) {
                         </div>
                     </div>
 
-                    <!-- Form Actions -->
                     <div class="form-actions">
                         <button type="button" id="cancel-btn" class="btn btn-secondary">Batal</button>
                         <button type="submit" id="submit-btn" class="btn btn-primary">
@@ -179,18 +206,18 @@ if (!$product) {
             </div>
         </div>
     </div>
-    <div id="toast" class="toast"></div>
-
-    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>    <script>
+    <div id="toast" class="toast"></div>    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script>
         window.originalProduct = {
             product_id: <?php echo json_encode($product['product_id']); ?>,
             product_name: <?php echo json_encode($product['product_name']); ?>,
             description: <?php echo json_encode($product['description']); ?>,
-            category_id: <?php echo json_encode($product['current_category_id'] ?? null); ?>,
-            price: <?php echo intval($product['price']); ?>,
+            current_categories: <?php echo json_encode(array_column($product['current_categories'], 'category_id')); ?>,            price: <?php echo intval($product['price']); ?>,
             stock: <?php echo intval($product['stock']); ?>,
             main_image_path: <?php echo json_encode($product['main_image_path']); ?>
         };
+        
+        window.availableCategories = <?php echo json_encode($categories); ?>;
     </script>
     <script src="/public/js/seller_edit_product.js"></script>
 </body>

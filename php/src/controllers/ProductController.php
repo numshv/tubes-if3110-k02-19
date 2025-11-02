@@ -107,15 +107,32 @@ class ProductController {
         if (!isset($_SESSION['user_id']) || !isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'SELLER') {
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
             exit;
-        }
-
-        try {
-            $requiredFields = ['product_name', 'product_description', 'product_category', 'product_price', 'product_stock'];
+        }        try {
+            $requiredFields = ['product_name', 'product_description', 'product_price', 'product_stock'];
             foreach ($requiredFields as $field) {
                 if (!isset($_POST[$field]) || trim($_POST[$field]) === '') {
                     echo json_encode(['status' => 'error', 'message' => 'Semua field wajib diisi.']);
                     exit;
                 }
+            }
+
+            if (!isset($_POST['product_category']) || !is_array($_POST['product_category']) || empty($_POST['product_category'])) {
+                echo json_encode(['status' => 'error', 'message' => 'Minimal pilih satu kategori.']);
+                exit;
+            }
+
+            $categories = array_filter($_POST['product_category'], function($cat) {
+                return !empty($cat);
+            });
+
+            if (empty($categories)) {
+                echo json_encode(['status' => 'error', 'message' => 'Minimal pilih satu kategori yang valid.']);
+                exit;
+            }
+            
+            if (count($categories) !== count(array_unique($categories))) {
+                echo json_encode(['status' => 'error', 'message' => 'Kategori tidak boleh duplikat.']);
+                exit;
             }
 
             if (strlen($_POST['product_name']) > 200) {
@@ -169,7 +186,6 @@ class ProductController {
                 exit;
             }
 
-            // Handle image upload
             $imagePath = $this->uploadProductImage($_FILES['product_image']);
             if (!$imagePath) {
                 echo json_encode(['status' => 'error', 'message' => 'Gagal mengupload foto.']);
@@ -192,14 +208,13 @@ class ProductController {
                 'price' => $price,
                 'stock' => $stock,
                 'main_image_path' => $imagePath
-            ];
-
-            // Insert product
+            ];            
             $productId = $this->productModel->createProduct($productData);
 
             if ($productId) {
-                $categoryId = intval($_POST['product_category']);
-                $this->addProductCategory($productId, $categoryId);
+                foreach ($categories as $categoryId) {
+                    $this->addProductCategory($productId, intval($categoryId));
+                }
 
                 echo json_encode(['status' => 'success', 'message' => 'Produk berhasil ditambahkan.', 'product_id' => $productId]);
             } else {
@@ -271,17 +286,13 @@ class ProductController {
             $storeId = $_SESSION['store_id'];
             
             $product = $this->productModel->getProductById($productId);
-            
-            if (!$product || $product['store_id'] != $storeId || $product['deleted_at']) {
+              if (!$product || $product['store_id'] != $storeId || $product['deleted_at']) {
                 header('Location: /products');
                 exit;
             }
 
-            $currentCategory = $this->getProductCategory($productId);
-            if ($currentCategory) {
-                $product['current_category_id'] = $currentCategory['category_id'];
-            }
-
+            $product['current_categories'] = $this->getProductCategories($productId);
+            
             $categories = $this->getAllCategories();
             
             require __DIR__ . '/../pages/seller/edit_product.php';
@@ -310,14 +321,31 @@ class ProductController {
             if (!$product || $product['store_id'] != $storeId) {
                 echo json_encode(['status' => 'error', 'message' => 'Produk tidak ditemukan atau bukan milik toko Anda.']);
                 exit;
-            }
-
-            $requiredFields = ['product_name', 'product_description', 'product_category', 'product_price', 'product_stock'];
+            }            $requiredFields = ['product_name', 'product_description', 'product_price', 'product_stock'];
             foreach ($requiredFields as $field) {
                 if (!isset($_POST[$field]) || trim($_POST[$field]) === '') {
                     echo json_encode(['status' => 'error', 'message' => 'Semua field wajib diisi.']);
                     exit;
                 }
+            }
+
+            if (!isset($_POST['product_category']) || !is_array($_POST['product_category']) || empty($_POST['product_category'])) {
+                echo json_encode(['status' => 'error', 'message' => 'Minimal pilih satu kategori.']);
+                exit;
+            }
+            
+            $categories = array_filter($_POST['product_category'], function($cat) {
+                return !empty($cat);
+            });
+            
+            if (empty($categories)) {
+                echo json_encode(['status' => 'error', 'message' => 'Minimal pilih satu kategori yang valid.']);
+                exit;
+            }
+
+            if (count($categories) !== count(array_unique($categories))) {
+                echo json_encode(['status' => 'error', 'message' => 'Kategori tidak boleh duplikat.']);
+                exit;
             }
 
             if (strlen($_POST['product_name']) > 200) {
@@ -379,13 +407,13 @@ class ProductController {
                     }
                 }
             }
-
-            // Update product
             $success = $this->productModel->updateProduct($productId, $updateData);
 
             if ($success) {
-                $newCategoryId = intval($_POST['product_category']);
-                $this->updateProductCategory($productId, $newCategoryId);
+                $this->deleteProductCategories($productId);
+                foreach ($categories as $categoryId) {
+                    $this->addProductCategory($productId, intval($categoryId));
+                }
 
                 echo json_encode(['status' => 'success', 'message' => 'Produk berhasil diperbarui.']);
             } else {
@@ -487,6 +515,21 @@ class ProductController {
         }
     }
 
+    private function getProductCategories($productId) {
+        try {
+            $stmt = $this->db->prepare("
+                SELECT c.category_id, c.name 
+                FROM category c
+                JOIN category_item ci ON c.category_id = ci.category_id
+                WHERE ci.product_id = ?
+            ");
+            $stmt->execute([$productId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Exception $e) {
+            error_log('Error fetching product categories: ' . $e->getMessage());
+            return [];
+        }
+    }
 
     private function updateProductCategory($productId, $newCategoryId) {
         try {
@@ -497,6 +540,16 @@ class ProductController {
             return $stmt->execute([$newCategoryId, $productId]);
         } catch (Exception $e) {
             error_log('Error updating product category: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    private function deleteProductCategories($productId) {
+        try {
+            $stmt = $this->db->prepare("DELETE FROM category_item WHERE product_id = ?");
+            return $stmt->execute([$productId]);
+        } catch (Exception $e) {
+            error_log('Error deleting product categories: ' . $e->getMessage());
             return false;
         }
     }

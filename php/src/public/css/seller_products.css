@@ -363,6 +363,13 @@ body {
   cursor: not-allowed;
 }
 
+.category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 250px;
+}
+
 .btn-primary {
   background-color: var(--color-green);
   color: var(--color-white);

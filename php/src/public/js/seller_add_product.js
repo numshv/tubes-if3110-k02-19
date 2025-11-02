@@ -38,12 +38,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const uploadProgress = document.getElementById("upload-progress");
   const progressFill = document.getElementById("progress-fill");
   const progressText = document.getElementById("progress-text");
-
   // Form inputs
   const nameInput = document.getElementById("product-name");
   const priceInput = document.getElementById("product-price");
   const stockInput = document.getElementById("product-stock");
-  const categorySelect = document.getElementById("product-category");
   const descriptionHidden = document.getElementById(
     "product-description-hidden"
   );
@@ -65,6 +63,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const cancelModalConfirmBtn = document.getElementById(
     "cancel-modal-confirm-btn"
   );
+  const categoriesContainer = document.getElementById("categories-container");
+  const addCategoryBtn = document.getElementById("add-category-btn");
+
+  let categoryOptionsHtml = "";
+  if (categoriesContainer) {
+    const firstCategorySelect =
+      categoriesContainer.querySelector(".product-category");
+    if (firstCategorySelect) {
+      categoryOptionsHtml = firstCategorySelect.innerHTML;
+    }
+  }
+
   // State
   let isSubmitting = false;
   let selectedImage = null;
@@ -129,7 +139,6 @@ document.addEventListener("DOMContentLoaded", () => {
       nameCounter.parentElement.classList.remove("error");
     }
 
-    // Validate on input
     if (nameInput.value.trim()) {
       hideError(nameError);
       nameInput.classList.remove("error");
@@ -178,13 +187,76 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Category Validation
-  categorySelect.addEventListener("change", () => {
-    if (categorySelect.value) {
-      hideError(categoryError);
-      categorySelect.classList.remove("error");
-    }
-  });
+  function getCategoryOptions() {
+    const firstSelect = categoriesContainer.querySelector(".product-category");
+    return firstSelect.innerHTML;
+  }
+  function updateRemoveButtons() {
+    if (!categoriesContainer) return;
+
+    const categoryItems =
+      categoriesContainer.querySelectorAll(".category-item");
+    categoryItems.forEach((item, index) => {
+      const removeBtn = item.querySelector(".btn-remove-category");
+      if (removeBtn) {
+        removeBtn.style.display = categoryItems.length > 1 ? "flex" : "none";
+      }
+    });
+  }
+
+  function addCategoryField() {
+    const categoryItem = document.createElement("div");
+    categoryItem.className = "category-item";
+    categoryItem.innerHTML = `
+      <select class="product-category" name="product_category[]" required>
+        ${categoryOptionsHtml}
+      </select>
+      <button type="button" class="btn-remove-category" title="Hapus kategori">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    `;
+    categoriesContainer.appendChild(categoryItem);
+    updateRemoveButtons();
+
+    categoryItem
+      .querySelector(".btn-remove-category")
+      .addEventListener("click", function () {
+        this.closest(".category-item").remove();
+        updateRemoveButtons();
+      });
+
+    categoryItem
+      .querySelector(".product-category")
+      .addEventListener("change", () => {
+        hideError(categoryError);
+      });
+  }
+  if (addCategoryBtn) {
+    addCategoryBtn.addEventListener("click", addCategoryField);
+  }
+
+  if (categoriesContainer) {
+    categoriesContainer
+      .querySelectorAll(".btn-remove-category")
+      .forEach((btn) => {
+        btn.addEventListener("click", function () {
+          this.closest(".category-item").remove();
+          updateRemoveButtons();
+        });
+      });
+
+    categoriesContainer
+      .querySelectorAll(".product-category")
+      .forEach((select) => {
+        select.addEventListener("change", () => {
+          hideError(categoryError);
+        });
+      });
+  }
+
+  updateRemoveButtons();
 
   function formatNumber(value) {
     return value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -227,9 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       hideError(nameError);
       nameInput.classList.remove("error");
-    }
-
-    // Validate Description
+    } // Validate Description
     const descText = quill.getText().trim();
     if (!descText || descText.length === 0) {
       showError(descriptionError, "Deskripsi produk wajib diisi.");
@@ -241,14 +311,41 @@ document.addEventListener("DOMContentLoaded", () => {
       hideError(descriptionError);
     }
 
-    // Validate Category
-    if (!categorySelect.value) {
-      showError(categoryError, "Kategori produk wajib dipilih.");
-      categorySelect.classList.add("error");
+    // Validate Categories
+    const categorySelects =
+      categoriesContainer.querySelectorAll(".product-category");
+    let hasValidCategory = false;
+    const selectedCategories = new Set();
+    let isCategoryValid = true;
+
+    categorySelects.forEach((select) => {
+      const value = select.value;
+      if (!value) {
+        select.classList.add("error");
+        isCategoryValid = false;
+      } else if (selectedCategories.has(value)) {
+        select.classList.add("error");
+        isCategoryValid = false;
+      } else {
+        selectedCategories.add(value);
+        select.classList.remove("error");
+        hasValidCategory = true;
+      }
+    });
+
+    if (!hasValidCategory) {
+      isCategoryValid = false;
+    }
+
+    if (!isCategoryValid) {
       isValid = false;
+      if (!hasValidCategory) {
+        showError(categoryError, "Minimal pilih satu kategori.");
+      } else {
+        showError(categoryError, "Kategori tidak boleh duplikat atau kosong.");
+      }
     } else {
       hideError(categoryError);
-      categorySelect.classList.remove("error");
     }
 
     // Validate Price
@@ -310,14 +407,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     descriptionHidden.value = quill.root.innerHTML;
 
-    const formData = new FormData();
-    formData.append("product_name", nameInput.value.trim());
-    formData.append("product_description", descriptionHidden.value);
-    formData.append("product_category", categorySelect.value);
-    formData.append("product_price", parseFormattedNumber(priceInput.value));
-    formData.append("product_stock", stockInput.value);
-    formData.append("product_image", selectedImage);
-
+    const formData = new FormData(form);
+    const plainPrice = parseFormattedNumber(priceInput.value);
+    formData.set("product_price", plainPrice);
     uploadProgress.style.display = "block";
 
     const xhr = new XMLHttpRequest();
@@ -407,10 +499,16 @@ document.addEventListener("DOMContentLoaded", () => {
     cancelModalConfirmBtn.addEventListener("click", () => {
       window.location.href = "/products"; // Arahkan ke halaman produk
     });
-
   form.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
       e.preventDefault();
     }
   });
+
+  function escapeHtml(text) {
+    if (text === null || text === undefined) return "";
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
 });

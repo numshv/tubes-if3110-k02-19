@@ -76,19 +76,32 @@ $pageTitle = "Tambah Produk Baru";
                                 <span id="desc-counter">0</span>/1000
                             </div>
                             <div class="error-message" id="description-error"></div>
-                        </div>
-
-                        <div class="form-row">
+                        </div>                        <div class="form-row">
                             <div class="form-group">
-                                <label for="product-category">Kategori <span class="required">*</span></label>
-                                <select id="product-category" name="product_category" required>
-                                    <option value="">Pilih Kategori</option>
-                                    <?php foreach ($categories as $category): ?>
-                                        <option value="<?php echo htmlspecialchars($category['category_id']); ?>">
-                                            <?php echo htmlspecialchars($category['name']); ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
+                                <label>Kategori <span class="required">*</span></label>
+                                <div id="categories-container">
+                                    <div class="category-item">
+                                        <select class="product-category" name="product_category[]" required>
+                                            <option value="">Pilih Kategori</option>
+                                            <?php foreach ($categories as $category): ?>
+                                                <option value="<?php echo htmlspecialchars($category['category_id']); ?>">
+                                                    <?php echo htmlspecialchars($category['name']); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <button type="button" class="btn-remove-category" style="display: none;" title="Hapus kategori">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M18 6L6 18M6 6l12 12"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="button" id="add-category-btn" class="btn-add-category">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 5v14M5 12h14"/>
+                                    </svg>
+                                    Tambah Kategori
+                                </button>
                                 <div class="error-message" id="category-error"></div>
                             </div>
 
