@@ -46,16 +46,20 @@ Lalu aplikasi akan berjalan di `http://localhost:8000`
 | Halaman            | Screenshot                                             |
 | ------------------ | ------------------------------------------------------ |
 | Login              | ![Login Page](./images/login.png)                      |
-| Register           | ![Register Page](./images/register.png)                |
+| Register Buyer           | ![Buyer Register Page](./images/regbuyer.png)                |
+| Register Seller         | ![Seller Register Page](./images/regseller.png)                |
 | Product Discovery  | ![Home Page](./images/home.png)                        |
-| Detail Produk      | ![Product Detail](./images/product_detail.png)         |
+| Detail Produk      | ![Product Detail](./images/productdet.png)         |
+| Detail Toko      | ![Store Detail](./images/storedet.png)         |
 | Shopping Cart      | ![Cart Page](./images/cart.png)                        |
 | Checkout           | ![Checkout Page](./images/checkout.png)                |
-| Order History      | ![Order History](./images/order_history.png)           |
+| Order History      | ![Order History](./images/history.png)           |
 | Profile            | ![Profile Page](./images/profile.png)                  |
-| Dashboard Seller   | ![Dashboard](./images/dashboard.png)                   |
-| Product Management | ![Product Management](./images/product_management.png) |
-| Order Management   | ![Order Management](./images/order_management.png)     |
+| Topup            | ![Topup Page](./images/topup.png)                  |
+| Dashboard Seller   | ![Dashboard Seller](./images/sellerdash.png)                   |
+| Product Management | ![Product Management](./images/sellerproduct.png) |
+| Order Management   | ![Order Management](./images/sellerorder.png)     |
+| Edit/Add Product   | ![Edit Add Product](./images/editproduct.png)     |
 
 <br/>
 
