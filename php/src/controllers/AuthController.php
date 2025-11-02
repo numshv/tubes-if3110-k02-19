@@ -193,7 +193,10 @@ class AuthController {
         throw new Exception("User tidak valid");
       }
 
-      $this->setToastMessage('Login berhasil!', 'success');
+      if ($user['role'] == 'BUYER') {
+        $this->setToastMessage('Login berhasil!', 'success');
+      }
+      
       echo json_encode(['status' => 'success', 'message' => 'Login berhasil!', 'redirect' => $redirectUrl]);
       exit;
     } catch (Exception $e) {

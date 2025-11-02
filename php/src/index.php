@@ -33,7 +33,11 @@ $CheckoutController = new CheckoutController();
 
 switch($path) {
   case '':
-    $productDiscoveryController->getAllProducts();
+    if (isLoggedIn() && $_SESSION['user_role'] === 'SELLER') {
+        header('Location: /dashboard');
+        exit;
+    }
+    require __DIR__ . '/pages/home.php';
     break;
   case 'product-discovery':
     if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
