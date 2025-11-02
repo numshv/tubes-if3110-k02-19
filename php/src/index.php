@@ -30,6 +30,9 @@ $productDiscoveryController = new ProductDiscoveryController();
 $cartController = new CartController();
 $CheckoutController = new CheckoutController();
 
+if (isset($_SESSION['checkout_data']) && !in_array($path, ['checkout', 'checkout/process'])) {
+    unset($_SESSION['checkout_data']);
+}
 
 switch($path) {
   case '':
