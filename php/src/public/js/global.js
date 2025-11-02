@@ -38,7 +38,7 @@ function showToast(message, type = 'success', duration = 5000, title = null) {
 
     let iconHtml = type === 'success'
         ? '<img src="/public/assets/icons/check.svg" alt="Success" class="toast-icon">'
-        : '<img src="/public/assets/icons/cross.svg" alt="Error" class="toast-icon">'; 
+        : '<img src="/public/assets/icons/cross-white.svg" alt="Error" class="toast-icon">'; 
 
     const toast = document.createElement('div');
     toast.className = `toast toast--${type}`; 

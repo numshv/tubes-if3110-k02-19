@@ -47,7 +47,7 @@ $pageTitle = "Tambah Produk Baru";
                                 </div>
                                 <input type="file" id="product-image" name="product_image" accept="image/jpeg,image/jpg,image/png,image/webp" style="display: none;" required>
                                 <button type="button" id="change-image-btn" class="btn btn-secondary" style="display: none;">
-                                    <img src="/public/assets/icons/repeat.svg" alt="" style="width: 18px; height: 18px;">
+                                    <img src="/public/assets/icons/repeat.svg" alt="change-photo" style="width: 18px; height: 18px;">
                                     Ganti Foto
                                 </button>
                             </div>

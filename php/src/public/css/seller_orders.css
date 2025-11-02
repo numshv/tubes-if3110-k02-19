@@ -73,7 +73,7 @@ body {
   font-family: "Nunito Sans", sans-serif;
   transition: all 0.2s ease;
   background: var(--color-white);
-  box-sizing: border-box; /* Tambahkan ini */
+  box-sizing: border-box; 
 }
 .search-box input:focus {
   outline: none;
@@ -687,7 +687,6 @@ body {
   display: block;
 }
 
-/* Modal Warning */
 .modal-warning {
   padding: 12px 16px;
   background: #fff3e0;
@@ -699,7 +698,6 @@ body {
   margin-top: 12px;
 }
 
-/* Approve Modal */
 .approve-modal {
   max-width: 500px;
 }
@@ -716,7 +714,7 @@ body {
   font-weight: 600;
 }
 
-/* Responsive Styles */
+/* Responsive*/
 @media (max-width: 768px) {
   .page-header h1 {
     font-size: 24px;

@@ -57,7 +57,7 @@ if (!$product) {
                                 </div>
                                 <input type="file" id="product-image" name="product_image" accept="image/jpeg,image/jpg,image/png,image/webp" style="display: none;">
                                 <button type="button" id="change-image-btn" class="btn btn-secondary">
-                                    <img src="/public/assets/icons/image-off.svg" alt="" style="width: 18px; height: 18px;">
+                                    <img src="/public/assets/icons/image-off.svg" alt="change-photo" style="width: 18px; height: 18px;">
                                     Ganti Foto
                                 </button>
                             </div>

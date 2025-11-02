@@ -34,11 +34,11 @@ $storeLogo = htmlspecialchars($storeInfo['store_logo_path'] ?? '');
             
             <section class="quick-actions">
                 <a href="/products/add" class="action-btn action-btn--primary">
-                    <img src="/public/assets/icons/add.svg" alt="">
+                    <img src="/public/assets/icons/add.svg" alt="add-new-product">
                     Tambah Produk Baru
                 </a>
                 <a href="/dashboard/export" class="action-btn action-btn--export">
-                    <img src="/public/assets/icons/export.svg" alt="">
+                    <img src="/public/assets/icons/export.svg" alt="export-laporan">
                     Export Laporan (CSV)
                 </a>
             </section>
@@ -49,7 +49,7 @@ $storeLogo = htmlspecialchars($storeInfo['store_logo_path'] ?? '');
                         <span class="card-label">Total Pendapatan</span>
                         <span class="card-value" id="stat-revenue">Rp 0</span>
                     </div>
-                    <img src="/public/assets/icons/dollar-sign.svg" alt="" class="card-icon">
+                    <img src="/public/assets/icons/dollar-sign.svg" alt="dollar" class="card-icon">
                 </div>
                 
                 <div class="stat-card">
@@ -57,7 +57,7 @@ $storeLogo = htmlspecialchars($storeInfo['store_logo_path'] ?? '');
                         <span class="card-label">Total Produk Unik</span>
                         <span class="card-value" id="stat-products">0</span>
                     </div>
-                    <img src="/public/assets/icons/package.svg" alt="" class="card-icon">
+                    <img src="/public/assets/icons/package.svg" alt="package" class="card-icon">
                 </div>
 
                 <div class="stat-card">
@@ -65,7 +65,7 @@ $storeLogo = htmlspecialchars($storeInfo['store_logo_path'] ?? '');
                         <span class="card-label">Pesanan Perlu Diproses</span>
                         <span class="card-value" id="stat-pending-orders">0</span>
                     </div>
-                    <img src="/public/assets/icons/process.svg" alt="" class="card-icon card-icon--warning">
+                    <img src="/public/assets/icons/process.svg" alt="process" class="card-icon card-icon--warning">
                 </div>
 
                 <div class="stat-card">
@@ -73,7 +73,7 @@ $storeLogo = htmlspecialchars($storeInfo['store_logo_path'] ?? '');
                         <span class="card-label">Stok Menipis</span>
                         <span class="card-value" id="stat-low-stock">0</span>
                     </div>
-                     <img src="/public/assets/icons/chart.svg" alt="" class="card-icon card-icon--danger">
+                     <img src="/public/assets/icons/chart.svg" alt="chart" class="card-icon card-icon--danger">
                 </div>
             </section>
             

@@ -4,6 +4,16 @@
   z-index: 1000;
 }
 
+.navbar-container {
+  padding: 10px 80px; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 56px; 
+  flex-wrap: wrap; 
+  gap: 12px; 
+}
+
 .navbar-buyer-actions {
   display: flex;
   align-items: center;
@@ -183,4 +193,38 @@
 
 .dropdown-menu li a:hover {
   background-color: #f5f5f5;
+}
+
+@media (max-width: 768px) {
+    .navbar-container {
+        /* Tumpuk logo dan tombol secara vertikal */
+        flex-direction: column; 
+        padding: 12px 20px; /* Padding mobile */
+        gap: 12px;
+    }
+
+    .navbar-logo {
+        font-size: 24px; /* Kecilkan logo sedikit */
+    }
+
+    /* Targetkan kedua set tombol (Guest dan Buyer) */
+    .navbar-actions,
+    .navbar-buyer-actions {
+        /* Buat tombol mengisi lebar dan terpusat */
+        width: 100%; 
+        justify-content: center;
+        flex-wrap: wrap; /* Izinkan tombol membungkus jika terlalu banyak */
+        gap: 12px; /* Beri jarak antar tombol */
+    }
+
+    /* Khusus untuk buyer, pastikan dropdown tidak terlalu besar */
+    .navbar-buyer-actions .navbar-dropdown {
+        max-width: 150px;
+    }
+    
+    /* Pastikan tombol balance tidak terlalu memakan tempat */
+    .navbar-buyer-actions .button-balance {
+        min-width: 100px;
+        max-width: 150px;
+    }
 }

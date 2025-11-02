@@ -5,7 +5,7 @@ $errors = getFormErrors('login');
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="id">
   <head>
     <title>Login Page</title>
     <link rel="stylesheet" href="../../public/css/auth/login.css">
@@ -17,7 +17,7 @@ $errors = getFormErrors('login');
 
   <body>
     <div class="image-container">
-      <!-- some image (nunggu figma) -->
+      <img src="../../public/assets/ecommerce.jpeg" alt="ecommerce" title="ecommerce">
     </div>
 
     <div class="login-container">

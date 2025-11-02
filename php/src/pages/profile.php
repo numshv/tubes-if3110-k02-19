@@ -4,7 +4,7 @@
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="id">
   <head>
     <title>Profile Page</title>
     <link rel="stylesheet" href="../../public/css/profile.css">

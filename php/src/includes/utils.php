@@ -78,12 +78,13 @@ function loadNavbar() {
 function renderQuantitySelector(
     $initialValue = 1, 
     $maxValue = 100, 
+    $minValue = 0, 
     $idPrefix = 'qty',
     $inputName = null 
 ) {
     $currentValue = max(1, min($initialValue, $maxValue));
     
-    $minusDisabled = ($currentValue <= 1) ? 'disabled' : '';
+    $minusDisabled = ($currentValue <= 1 || $currentValue <= $minValue) ? 'disabled' : '';
     $plusDisabled = ($currentValue >= $maxValue) ? 'disabled' : '';
     
     $containerId = htmlspecialchars($idPrefix) . '-selector';
@@ -95,6 +96,7 @@ function renderQuantitySelector(
     <div class="quantity-selector" 
          id="<?php echo $containerId; ?>" 
          data-max="<?php echo $maxValue; ?>" 
+         data-min="<?php echo $minValue; ?>" 
          data-value-id="<?php echo $valueId; ?>"
          data-minus-id="<?php echo $minusId; ?>"
          data-plus-id="<?php echo $plusId; ?>"
