@@ -167,11 +167,14 @@ document.addEventListener("DOMContentLoaded", () => {
     tdName.title = product.product_name;
 
     const tdCategory = document.createElement("td");
+    tdCategory.className = "category-list";
     if (product.categories && product.categories.length > 0) {
-      const categoryBadge = document.createElement("span");
-      categoryBadge.className = "category-badge";
-      categoryBadge.textContent = product.categories[0].name;
-      tdCategory.appendChild(categoryBadge);
+      product.categories.forEach((cat) => {
+        const categoryBadge = document.createElement("span");
+        categoryBadge.className = "category-badge";
+        categoryBadge.textContent = cat.name;
+        tdCategory.appendChild(categoryBadge);
+      });
     } else {
       tdCategory.textContent = "-";
     }

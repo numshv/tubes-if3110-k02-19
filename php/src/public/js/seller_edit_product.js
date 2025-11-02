@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const nameInput = document.getElementById("product-name");
   const priceInput = document.getElementById("product-price");
   const stockInput = document.getElementById("product-stock");
-  const categorySelect = document.getElementById("product-category");
+  // const categorySelect = document.getElementById("product-category");
   const descriptionHidden = document.getElementById(
     "product-description-hidden"
   );
@@ -69,6 +69,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const cancelModalConfirmBtn = document.getElementById(
     "cancel-modal-confirm-btn"
   );
+  const categoriesContainer = document.getElementById("categories-container");
+  const addCategoryBtn = document.getElementById("add-category-btn");
+  let categoryOptionsHtml = '<option value="">Pilih Kategori</option>';
+  if (window.availableCategories) {
+    window.availableCategories.forEach((cat) => {
+      categoryOptionsHtml += `<option value="${cat.category_id}">${escapeHtml(
+        cat.name
+      )}</option>`;
+    });
+  }
+
+  function initializeCategories() {
+    if (!categoriesContainer) return;
+
+    const currentCategories = window.originalProduct?.current_categories || [];
+
+    categoriesContainer.innerHTML = "";
+
+    if (currentCategories.length === 0) {
+      addCategoryField();
+    } else {
+      currentCategories.forEach((categoryId, index) => {
+        addCategoryField(categoryId);
+      });
+    }
+
+    updateRemoveButtons();
+  }
+
   // State
   let isSubmitting = false;
   let selectedImage = null;
@@ -181,14 +210,81 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Category Validation
-  categorySelect.addEventListener("change", () => {
-    if (categorySelect.value) {
-      hideError(categoryError);
-      categorySelect.classList.remove("error");
-    }
-  });
+  function updateRemoveButtons() {
+    if (!categoriesContainer) return;
 
+    const categoryItems =
+      categoriesContainer.querySelectorAll(".category-item");
+    categoryItems.forEach((item, index) => {
+      const removeBtn = item.querySelector(".btn-remove-category");
+      if (removeBtn) {
+        removeBtn.style.display = categoryItems.length > 1 ? "flex" : "none";
+      }
+    });
+  }
+
+  function addCategoryField(selectedCategoryId = null) {
+    if (!categoriesContainer) return;
+
+    const categoryItem = document.createElement("div");
+    categoryItem.className = "category-item";
+    categoryItem.innerHTML = `
+      <select class="product-category" name="product_category[]" required>
+        ${categoryOptionsHtml}
+      </select>
+      <button type="button" class="btn-remove-category" title="Hapus kategori">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    `;
+    categoriesContainer.appendChild(categoryItem);
+
+    if (selectedCategoryId) {
+      const select = categoryItem.querySelector(".product-category");
+      select.value = selectedCategoryId;
+    }
+
+    updateRemoveButtons();
+
+    categoryItem
+      .querySelector(".btn-remove-category")
+      .addEventListener("click", function () {
+        this.closest(".category-item").remove();
+        updateRemoveButtons();
+      });
+
+    categoryItem
+      .querySelector(".product-category")
+      .addEventListener("change", () => {
+        hideError(categoryError);
+      });
+  }
+
+  if (addCategoryBtn) {
+    addCategoryBtn.addEventListener("click", () => addCategoryField());
+  }
+
+  initializeCategories();
+
+  if (categoriesContainer) {
+    categoriesContainer
+      .querySelectorAll(".btn-remove-category")
+      .forEach((btn) => {
+        btn.addEventListener("click", function () {
+          this.closest(".category-item").remove();
+          updateRemoveButtons();
+        });
+      });
+
+    categoriesContainer
+      .querySelectorAll(".product-category")
+      .forEach((select) => {
+        select.addEventListener("change", () => {
+          hideError(categoryError);
+        });
+      });
+  }
   function formatNumber(value) {
     return value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
@@ -237,13 +333,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Validate Category
-    if (!categorySelect.value) {
-      showError(categoryError, "Kategori produk wajib dipilih.");
-      categorySelect.classList.add("error");
+    const categorySelects =
+      categoriesContainer.querySelectorAll(".product-category");
+    let hasValidCategory = false;
+    const selectedCategories = new Set();
+    let isCategoryValid = true; // Gunakan flag terpisah
+
+    categorySelects.forEach((select) => {
+      const value = select.value;
+      if (!value) {
+        select.classList.add("error");
+        isCategoryValid = false;
+      } else if (selectedCategories.has(value)) {
+        select.classList.add("error");
+        isCategoryValid = false;
+      } else {
+        selectedCategories.add(value);
+        select.classList.remove("error");
+        hasValidCategory = true;
+      }
+    });
+
+    if (!hasValidCategory) isCategoryValid = false;
+
+    if (!isCategoryValid) {
       isValid = false;
+      if (!hasValidCategory) {
+        showError(categoryError, "Minimal pilih satu kategori.");
+      } else {
+        showError(categoryError, "Kategori tidak boleh duplikat atau kosong.");
+      }
     } else {
       hideError(categoryError);
-      categorySelect.classList.remove("error");
     }
 
     // Validate Price
@@ -280,34 +401,38 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function detectChanges() {
     const changes = [];
+
+    const currentCategoryIds = Array.from(
+      categoriesContainer.querySelectorAll(".product-category")
+    )
+      .map((select) => select.value)
+      .filter(Boolean)
+      .sort();
+
+    const originalCategoryIds = [
+      ...window.originalProduct.current_categories,
+    ].sort();
+
+    if (
+      JSON.stringify(currentCategoryIds) !== JSON.stringify(originalCategoryIds)
+    ) {
+      changes.push("Kategori diperbarui");
+    }
+
     const currentData = {
       product_name: nameInput.value.trim(),
       description: quill.root.innerHTML,
-      category_id: parseInt(categorySelect.value),
       price: parseFormattedNumber(priceInput.value),
       stock: parseInt(stockInput.value),
     };
-
     if (currentData.product_name !== window.originalProduct.product_name) {
       changes.push(
         `Nama: "${window.originalProduct.product_name}" → "${currentData.product_name}"`
       );
     }
-
     if (currentData.description !== window.originalProduct.description) {
       changes.push("Deskripsi produk diperbarui");
     }
-    if (currentData.category_id !== window.originalProduct.category_id) {
-      const oldCat =
-        categorySelect.querySelector(
-          `option[value="${window.originalProduct.category_id}"]`
-        )?.textContent || "Tidak ada";
-      const newCat = categorySelect.querySelector(
-        `option[value="${currentData.category_id}"]`
-      )?.textContent;
-      changes.push(`Kategori: "${oldCat}" → "${newCat}"`);
-    }
-
     if (currentData.price !== window.originalProduct.price) {
       changes.push(
         `Harga: Rp ${formatNumber(
@@ -315,13 +440,11 @@ document.addEventListener("DOMContentLoaded", () => {
         )} → Rp ${formatNumber(String(currentData.price))}`
       );
     }
-
     if (currentData.stock !== window.originalProduct.stock) {
       changes.push(
         `Stok: ${window.originalProduct.stock} → ${currentData.stock}`
       );
     }
-
     if (selectedImage) {
       changes.push("Foto produk akan diganti");
     }
@@ -474,10 +597,16 @@ document.addEventListener("DOMContentLoaded", () => {
       toast.classList.remove("show");
     }, 3000);
   }
-
   form.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
       e.preventDefault();
     }
   });
+
+  function escapeHtml(text) {
+    if (text === null || text === undefined) return "";
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
 });

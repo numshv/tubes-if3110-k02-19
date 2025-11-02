@@ -124,7 +124,7 @@ $pageTitle = "Order Management";
         </div>
         <div class="modal-body" id="detail-modal-content">
             </div>
-    </div>    <!-- Approve Modal -->
+    </div> 
     <div id="approve-modal-overlay" class="modal-overlay"></div>
     <div id="approve-modal" class="modal approve-modal">
         <div class="modal-header">
@@ -146,7 +146,6 @@ $pageTitle = "Order Management";
         </div>
     </div>
 
-    <!-- Reject Modal -->
     <div id="reject-modal-overlay" class="modal-overlay"></div>
     <div id="reject-modal" class="modal reject-modal">
         <div class="modal-header">
