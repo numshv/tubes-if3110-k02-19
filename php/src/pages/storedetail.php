@@ -43,7 +43,7 @@ require_once __DIR__ . '/../includes/utils.php';
 
             <div class="store-description expandable-section" id="store-page-description-section">
                 <div class="description-content" id="store-page-description-content">
-                    <?php echo $storeData['store_description']; ?>
+                    <?php echo htmlspecialchars($storeData['store_description'], ENT_QUOTES, 'UTF-8'); ?>
                 </div>
                 <button class="expand-toggle" data-target="store-page-description-content">Lihat Selengkapnya</button>
             </div>

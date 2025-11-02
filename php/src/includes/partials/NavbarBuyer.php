@@ -46,7 +46,7 @@ if ($currentUserId){
             <button type="button" class="button button-balance" id="top-up-button">
                 <img src="/public/assets/icons/wallet.svg" alt="Dompet" class="button-balance-icon">
                 
-                <span class="button-balance-text" id="balance-display" ><?php echo $balance; ?></span>
+                <span class="button-balance-text" id="balance-display" ><?php echo htmlspecialchars($balance, ENT_QUOTES, 'UTF-8'); ?></span>
             </button>
             
             <div class="navbar-dropdown">
@@ -65,7 +65,7 @@ if ($currentUserId){
                         ?>
                     </div>
                     
-                    <span class="dropdown-username"><?php echo $userName; ?></span>
+                    <span class="dropdown-username"><?php echo htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?></span>
                     
                     <span class="dropdown-arrow">
                         <img src="/public/assets/icons/chevron-down.svg" alt="dropdown-arrow" ...>

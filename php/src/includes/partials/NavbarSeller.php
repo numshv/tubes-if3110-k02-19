@@ -19,15 +19,15 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)
                         if (empty($storeImage) || !file_exists(__DIR__ . '/../../' . $storeImage)) {
                             echo '<img src="/public/assets/icons/user-round.svg" alt="Default Avatar" class="store-avatar-icon">';
                         } else {
-                            echo '<img src="' . $storeImage . '" alt="' . $storeName . ' Avatar" class="store-avatar-image">';
+                            echo '<img src="' . htmlspecialchars($storeImage, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($storeName, ENT_QUOTES, 'UTF-8') . ' Avatar" class="store-avatar-image">';
                         } 
                         ?>
                     </div>
-                    <span class="store-name"><?php echo $storeName; ?></span>
+                    <span class="store-name"><?php echo htmlspecialchars($storeName, ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
                 <div class="store-balance">
                     <span class="balance-label">Saldo</span>
-                    <span class="balance-amount"><?php echo $storeBalance; ?></span>
+                    <span class="balance-amount"><?php echo htmlspecialchars($storeBalance, ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
             </div>
 

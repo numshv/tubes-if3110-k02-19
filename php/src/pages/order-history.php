@@ -28,9 +28,11 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] !== 'BUYER')) {
     <?php
     if (isset($_SESSION['toast_message'])) {
         $toastMessage = $_SESSION['toast_message'];
+        $safeMessage = htmlspecialchars($toastMessage['message'], ENT_QUOTES, 'UTF-8');
+        $safeType = htmlspecialchars($toastMessage['type'], ENT_QUOTES, 'UTF-8');
         echo "<script>
             document.addEventListener('DOMContentLoaded', function() {
-                showToast('" . addslashes($flashMessage['message']) . "', '" . $flashMessage['type'] . "');
+                showToast(" . json_encode($safeMessage) . ", " . json_encode($safeType) . ");
             });
         </script>";
         unset($_SESSION['toast_message']);
