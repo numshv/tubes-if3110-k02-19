@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/utils.php';
+
 $storeInfo = $storeInfo ?? [];
 
 $pageTitle = "Dashboard Toko";
@@ -86,7 +88,7 @@ $storeLogo = htmlspecialchars($storeInfo['store_logo_path'] ?? '');
                             <?php echo htmlspecialchars($storeName, ENT_QUOTES, 'UTF-8'); ?>
                         </h3>
                         <p id="store-description-display" class="store-description-editable" data-field="store_description">
-                            <?php echo htmlspecialchars($storeDescription, ENT_QUOTES, 'UTF-8'); ?>
+                            <?php echo sanitizeRichText($storeDescription); ?>
                         </p>
                     </div>
                     <button id="edit-store-info-btn" class="action-btn">Edit Info</button>

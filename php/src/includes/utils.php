@@ -9,6 +9,20 @@
 //   return null;
 // }
 
+function sanitizeRichText($html) {
+    if (empty($html)) {
+        return '';
+    }
+    
+    $allowedTags = '<p><br><strong><b><em><i><u><ul><ol><li><h1><h2><h3><h4><h5><h6>';
+    
+    $sanitized = strip_tags($html, $allowedTags);
+    
+    $sanitized = preg_replace('/on\w+="[^"]*"/i', '', $sanitized);
+    $sanitized = preg_replace('/javascript:/i', '', $sanitized);
+    
+    return $sanitized;
+}
 
 function getFormErrors($formType = 'general') {
   $sessionKey = $formType . '_errors';

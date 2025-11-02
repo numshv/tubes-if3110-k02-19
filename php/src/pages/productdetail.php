@@ -72,7 +72,7 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
                 <h2>Deskripsi Produk</h2>
                 <div class="description-content" id="product-description-content">
                     <?php 
-                    echo htmlspecialchars($productData['description'], ENT_QUOTES, 'UTF-8'); 
+                    echo sanitizeRichText($productData['description']); 
                     ?>
                 </div>
                 <button class="expand-toggle" data-target="product-description-content">Lihat Selengkapnya</button>
@@ -100,7 +100,7 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
                  <h2>Deskripsi Toko</h2>
                  <div class="description-content" id="store-description-content">
                      <?php 
-                     echo htmlspecialchars($productData['store_description'], ENT_QUOTES, 'UTF-8'); 
+                     echo sanitizeRichText($productData['store_description']); 
                      ?>
                  </div>
                  <button class="expand-toggle" data-target="store-description-content">Lihat Selengkapnya</button>
