@@ -83,7 +83,6 @@ class CheckoutController {
         $isBalanceSufficient = $userData['balance'] >= $grandTotal;
         $remainingBalance = $userData['balance'] - $grandTotal;
 
-        // Generate one-time checkout token
         $checkoutToken = bin2hex(random_bytes(16));
         
         $_SESSION['checkout_data'] = [
@@ -91,8 +90,8 @@ class CheckoutController {
             'grand_total' => $grandTotal,
             'address' => $userData['address'],
             'grouped_items' => $groupedItems,
-            'checkout_token' => $checkoutToken, // Store token in session
-            'created_at' => time() // Timestamp untuk expiry check
+            'checkout_token' => $checkoutToken, 
+            'created_at' => time() 
         ];
 
         require __DIR__ . '/../pages/checkout.php';
@@ -118,7 +117,6 @@ class CheckoutController {
         $shippingAddress = trim($_POST['shipping_address'] ?? '');
         $userId = $_SESSION['user_id'];
 
-        // Validasi checkout data exists
         if (empty($checkoutData)) {
             echo json_encode([
                 'status' => 'error',
@@ -137,29 +135,6 @@ class CheckoutController {
             exit;
         }
 
-        // // Validasi one-time token
-        // $storedToken = $checkoutData['checkout_token'] ?? '';
-        // if (empty($submittedToken) || $submittedToken !== $storedToken) {
-        //     echo json_encode([
-        //         'status' => 'error',
-        //         'message' => 'Sesi checkout tidak valid. Silakan mulai dari keranjang.',
-        //         'redirect' => '/cart'
-        //     ]);
-        //     exit;
-        // }
-
-        // // Validasi token expiry (15 menit)
-        // $tokenAge = time() - ($checkoutData['created_at'] ?? 0);
-        // if ($tokenAge > 900) { // 15 menit = 900 detik
-        //     unset($_SESSION['checkout_data']);
-        //     echo json_encode([
-        //         'status' => 'error',
-        //         'message' => 'Sesi checkout telah berakhir. Silakan mulai dari keranjang.',
-        //         'redirect' => '/cart'
-        //     ]);
-        //     exit;
-        // }
-
         $grandTotal = $checkoutData['grand_total'];
         $groupedItems = $checkoutData['grouped_items'];
         $cartItemIds = $checkoutData['item_ids'];
@@ -167,13 +142,11 @@ class CheckoutController {
         try {
             $this->db->beginTransaction();
 
-            // VALIDASI 1: Cek balance mencukupi
             $userData = $this->userModel->findById($userId);
             if ($userData['balance'] < $grandTotal) {
                 throw new Exception('Saldo Anda tidak mencukupi. Silakan top-up.');
             }
 
-            // VALIDASI 2: Re-check semua produk sebelum proses
             $validationErrors = [];
             foreach ($groupedItems as $storeName => $storeData) {
                 foreach ($storeData['items'] as $item) {
@@ -196,7 +169,6 @@ class CheckoutController {
                 }
             }
 
-            // Jika ada error validasi, kirim response error
             if (!empty($validationErrors)) {
                 $this->db->rollBack();
                 echo json_encode([
@@ -242,7 +214,6 @@ class CheckoutController {
             $this->cartModel->removeItemsByIds($userId, $cartItemIds);
             $this->db->commit();
             
-            // PENTING: Hapus checkout data setelah sukses
             unset($_SESSION['checkout_data']);
             echo json_encode([
                 'status' => 'success',

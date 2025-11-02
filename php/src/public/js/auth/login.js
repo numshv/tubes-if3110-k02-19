@@ -193,15 +193,5 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // window.addEventListener('load', function() {
-  //   const flashMessages = document.querySelectorAll('.flash-message.error');
-  //   if (flashMessages.length > 0) {
-  //     setTimeout(() => {
-  //       flashMessages.forEach(message => {
-  //         message.style.opacity = '0';
-  //         setTimeout(() => message.remove(), 300);
-  //       });
-  //     }, 5000);
-  //   }
-  // });
+
 });

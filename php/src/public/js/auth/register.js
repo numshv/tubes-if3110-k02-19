@@ -551,18 +551,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
   updateSubmitButtonState();
 
-  // window.addEventListener('load', function() {
-  //   const flashMessages = document.querySelectorAll('.flash-message');
-  //   if (flashMessages.length > 0) {
-  //     setTimeout(() => {
-  //       flashMessages.forEach(message => {
-  //         message.style.opacity = '0';
-  //         setTimeout(() => message.remove(), 300);
-  //       });
-  //     }, 6000);
-  //   }
-  // });
-
   if (window.location.search.includes('form=seller')) {
     switchForm('seller');
   }

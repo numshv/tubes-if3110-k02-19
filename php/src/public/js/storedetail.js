@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     
     const container = document.getElementById('store-detail-container');
-    if (!container) return; // Keluar jika tidak di halaman yang benar
+    if (!container) return; 
     
     const storeId = container.dataset.storeId;
     
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     let currentPage = 1;
-    const productsPerPage = 12; // Pastikan ini konsisten dengan controller
+    const productsPerPage = 12;
     let isLoading = false;
     let currentFilters = {
         keyword: '',
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function() {
         minPriceInput.value = currentFilters.minPrice;
         maxPriceInput.value = currentFilters.maxPrice;
         
-        loadCategories(); // Muat kategori, LALU fetch produk
+        loadCategories(); 
         setupEventListeners();
     }
 
@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (page < 1 || page > pagination.total_pages || page === currentPage) return;
         currentPage = page;
         fetchProducts();
-        window.scrollTo(0, 0); // Scroll ke atas
+        window.scrollTo(0, 0);
     };
 
     function updateURL() {
