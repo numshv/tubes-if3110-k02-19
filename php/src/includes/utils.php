@@ -1,5 +1,28 @@
 <?php
 
+// function getFlashMessage() {
+//   if (isset($_SESSION['flash_message'])) {
+//     $message = $_SESSION['flash_message'];
+//     unset($_SESSION['flash_message']);
+//     return $message;
+//   }
+//   return null;
+// }
+
+function sanitizeRichText($html) {
+    if (empty($html)) {
+        return '';
+    }
+    
+    $allowedTags = '<p><br><strong><b><em><i><u><ul><ol><li><h1><h2><h3><h4><h5><h6>';
+    
+    $sanitized = strip_tags($html, $allowedTags);
+    
+    $sanitized = preg_replace('/on\w+="[^"]*"/i', '', $sanitized);
+    $sanitized = preg_replace('/javascript:/i', '', $sanitized);
+    
+    return $sanitized;
+}
 
 function getFormErrors($formType = 'general') {
   $sessionKey = $formType . '_errors';
@@ -23,6 +46,17 @@ function getFormData($formType = 'general') {
 
 function getFieldValue($field, $formData, $default = '') {
   return isset($formData[$field]) ? htmlspecialchars($formData[$field]) : $default;
+}
+
+
+function redirectToError($code = 404, $message = null) {
+    $_SESSION['error_code'] = $code;
+    if ($message) {
+        $_SESSION['error_message'] = $message;
+    }
+    
+    header('Location: /error');
+    exit;
 }
 
 function isLoggedIn() {

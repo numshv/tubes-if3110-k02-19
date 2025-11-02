@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/utils.php';
+
 $storeInfo = $storeInfo ?? [];
 
 $pageTitle = "Dashboard Toko";
@@ -79,14 +81,14 @@ $storeLogo = htmlspecialchars($storeInfo['store_logo_path'] ?? '');
                 <h2>Informasi Toko</h2>
                 <div class="store-details-card">
                     <div class="store-logo-container">
-                        <img id="store-logo-display" src="<?php echo $storeLogo ? $storeLogo : '/public/assets/icons/store.svg'; ?>" alt="Logo Toko" class="store-logo-preview">
+                        <img id="store-logo-display" src="<?php echo $storeLogo ? htmlspecialchars($storeLogo, ENT_QUOTES, 'UTF-8') : '/public/assets/icons/store.svg'; ?>" alt="Logo Toko" class="store-logo-preview">
                     </div>
                     <div class="store-text-info">
                         <h3 id="store-name-display" class="store-name-editable" data-field="store_name">
-                            <?php echo $storeName; ?>
+                            <?php echo htmlspecialchars($storeName, ENT_QUOTES, 'UTF-8'); ?>
                         </h3>
                         <p id="store-description-display" class="store-description-editable" data-field="store_description">
-                            <?php echo $storeDescription; ?>
+                            <?php echo sanitizeRichText($storeDescription); ?>
                         </p>
                     </div>
                     <button id="edit-store-info-btn" class="action-btn">Edit Info</button>

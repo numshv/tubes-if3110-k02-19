@@ -28,6 +28,10 @@ class ProductController {
     }
 
     public function show($id) {
+        if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+            redirectToError(403, 'Akses ditolak untuk penjual');
+        }
+
         try {
             $productData = $this->productModel->getProductDetailById((int)$id);
             

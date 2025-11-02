@@ -19,6 +19,10 @@ class StoreDetailController {
      * Menampilkan halaman detail toko.
      */
     public function show($id) {
+        if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+            redirectToError(403, 'Akses ditolak untuk penjual');
+        }
+
         try {
             $storeData = $this->storeModel->findById((int)$id); 
 
@@ -73,6 +77,10 @@ class StoreDetailController {
     }
 
     public function getFilteredProducts($storeId) {
+        if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+            redirectToError(403, 'Akses ditolak untuk penjual');
+        }
+
         try {
             header('Content-Type: application/json');
 
@@ -109,6 +117,10 @@ class StoreDetailController {
     }
 
     public function getCategoriesForStore($storeId) {
+        if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER') {
+            redirectToError(403, 'Akses ditolak untuk penjual');
+        }
+
         try {
             header('Content-Type: application/json');
             $categories = $this->productModel->getCategories((int)$storeId);

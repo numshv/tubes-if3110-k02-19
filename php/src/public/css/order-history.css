@@ -366,7 +366,7 @@ body {
 }
 
 .order-detail-modal {
-  width: 600px;
+  width: 100%;
   max-width: 90vw;
   max-height: 90vh;
   overflow-y: auto;

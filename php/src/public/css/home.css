@@ -229,6 +229,45 @@
   box-shadow: 0 4px 16px rgba(0,0,0,0.2);
 }
 
+.product-card.out-of-stock {
+  opacity: 0.6;
+  pointer-events: auto;
+}
+
+.product-card.out-of-stock:hover {
+  transform: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.product-card.out-of-stock .product-image {
+  position: relative;
+}
+
+.stock-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.stock-overlay span {
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #333;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
 .product-image {
   width: 100%;
   height: 180px; 

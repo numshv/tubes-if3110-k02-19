@@ -235,12 +235,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         productsGrid.innerHTML = products.map(product => `
-            <div class="product-card" onclick="window.location.href='/product/${product.product_id}'">
+            <div class="product-card ${product.stock === 0 ? 'out-of-stock' : ''}" onclick="window.location.href='/product/${product.product_id}'">
                 <div class="product-image">
                     ${product.main_image_path ? 
                         `<img src="${product.main_image_path}" alt="${product.product_name}">` : 
                         '<span class="no-image-placeholder"><img src="../assets/icons/image-off.svg" alt="No image"></span>'
                     }
+                    ${product.stock === 0 ? '<div class="stock-overlay"><span>Stok Habis</span></div>' : ''}
                 </div>
                 <div class="product-info">
                     <div class="product-name">${product.product_name}</div>

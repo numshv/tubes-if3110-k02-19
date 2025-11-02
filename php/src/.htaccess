@@ -4,6 +4,4 @@ RewriteEngine On
 
 RewriteRule ^public/ - [L]
 
-RewriteRule ^uploads/ - [L]
-
 RewriteRule ^(.+)$ index.php [QSA]

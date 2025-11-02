@@ -12,7 +12,7 @@ class OrderController {
 
   public function showOrderHistory() {
     if (!isLoggedIn() || $_SESSION['user_role'] !== 'BUYER') {
-      $this->redirect('/login');
+      redirectToError(401, 'Silakan login terlebih dahulu');
       return;
     }
 
@@ -42,6 +42,10 @@ class OrderController {
   }
 
   public function getOrderDetails() {
+    if (!isLoggedIn() || $_SESSION['user_role'] !== 'BUYER') {
+      redirectToError(401, 'Silakan login sebagai Buyer terlebih dahulu');
+    }
+
     header('Content-Type: application/json');
 
     try {
@@ -89,6 +93,10 @@ class OrderController {
   }
 
   public function filterOrders() {
+    if (!isLoggedIn() || $_SESSION['user_role'] !== 'BUYER') {
+      redirectToError(401, 'Silakan login sebagai Buyer terlebih dahulu');
+    }
+
     header('Content-Type: application/json');
 
     try {
@@ -133,6 +141,10 @@ class OrderController {
   }
 
   public function markAsReceived() {
+    if (!isLoggedIn() || $_SESSION['user_role'] !== 'BUYER') {
+      redirectToError(401, 'Silakan login sebagai Buyer terlebih dahulu');
+    }
+
     header('Content-Type: application/json');
 
     try {

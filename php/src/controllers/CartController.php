@@ -14,7 +14,7 @@ class CartController {
 
     public function index() {
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-            $this->redirect('/login', 'Login untuk melihat keranjang Anda.', 'error');
+            redirectToError(401, 'Silakan login sebagai Buyer untuk mengakses keranjang Anda');
             return;
         }
         
@@ -122,6 +122,11 @@ class CartController {
     }
 
     public function update() {
+        if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
+            redirectToError(401, 'Login sebagai Buyer untuk mengedit keranjang.');
+            return;
+        }
+
         $this->handleAjaxRequest(function($userId) {
             $cartItemId = $_POST['cart_item_id'] ?? null;
             $quantity = $_POST['quantity'] ?? null;
@@ -135,6 +140,11 @@ class CartController {
     }
 
     public function delete() {
+        if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
+            redirectToError(401, 'Login sebagai Buyer untuk menghapus keranjang.');
+            return;
+        }
+
         $this->handleAjaxRequest(function($userId) {
             $cartItemId = $_POST['cart_item_id'] ?? null;
 
@@ -152,7 +162,7 @@ class CartController {
             return;
         }
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-            $this->jsonResponse(401, 'error', 'Login sebagai Buyer diperlukan.');
+            redirectToError(401, 'Login sebagai Buyer diperlukan.');
             return;
         }
 

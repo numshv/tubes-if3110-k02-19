@@ -355,6 +355,12 @@ body {
 }
 .button-solid { background: #00AA5B; color: white; border-color: #00AA5B; }
 .button-solid:hover { background: #008f4c; border-color: #008f4c; }
+.button-solid:disabled {
+    background-color: #E4EBF5;
+    border: none;
+    color: #AAB4C8;
+    cursor: not-allowed;
+}
 
 @media (max-width: 1200px) {
     .product-detail-page {

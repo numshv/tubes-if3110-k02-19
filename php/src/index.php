@@ -4,6 +4,7 @@ session_start();
 
 $request_uri = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 
+require_once __DIR__ . '/includes/utils.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductDiscoveryController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
@@ -32,21 +33,39 @@ $CheckoutController = new CheckoutController();
 
 switch($path) {
   case '':
+    if (isLoggedIn() && $_SESSION['user_role'] === 'SELLER') {
+        header('Location: /dashboard');
+        exit;
+    }
     require __DIR__ . '/pages/home.php';
     break;
   case 'product-discovery':
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+      redirectToError(405, 'Method dilarang');
+    } 
     $productDiscoveryController->getAllProducts();
     break;
   case 'product-discovery/categories':
     $productDiscoveryController->getCategories();
     break;
   case 'product-discovery/filter':
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+      redirectToError(405, 'Method dilarang');
+    }
     $productDiscoveryController->getFilteredProducts();
     break;
   case 'login':
+    if (isLoggedIn()) {
+      header('Location: /');
+      exit;
+    }
     require __DIR__ . '/pages/auth/login.php';
     break;
   case 'register':
+    if (isLoggedIn()) {
+      header('Location: /');
+      exit;
+    }
     require __DIR__ . '/pages/auth/register.php';
     break;  
     
@@ -78,22 +97,21 @@ switch($path) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $userController->updateUserProfile();
     } else {
-      header('Location: /profile');
+      redirectToError(405, 'Method dilarang');
     }
     break;
   case 'profile/change-password':
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $userController->updatePassword();
-    } else {
-        header('Location: /profile');
+    } else { 
+      redirectToError(405, 'Method dilarang.');
     }
     break;
   case 'balance/topup':
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $userController->topUpBalance(); 
     } else {
-        http_response_code(405); 
-        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+        redirectToError(405, 'Method dilarang.');
     }
     break;
   case 'order-history':
@@ -143,6 +161,10 @@ switch($path) {
 
   case 'logout':
     $authController->logout();
+    break;
+
+  case 'error':
+    require __DIR__ . '/pages/error.php';
     break;
 
   case 'dashboard':
@@ -264,8 +286,7 @@ switch($path) {
         $orderController = new OrderController();
         $orderController->setDelivery($orderId);
     } else {
-        http_response_code(404);
-        echo '<h1>Error 404</h1>';
+        redirectToError(404, 'Halaman yang Anda cari tidak ditemukan');
     }
     break;
 }

@@ -22,8 +22,7 @@ class CheckoutController {
 
     public function index() {
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-             $this->redirect('/login', 'Login untuk melakukan checkout.', 'error');
-             return;
+            redirectToError(401, 'Silakan login sebagai Buyer untuk melakukan checkout');
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -242,13 +241,7 @@ class CheckoutController {
             
             // PENTING: Hapus checkout data setelah sukses
             unset($_SESSION['checkout_data']);
-            
-            echo json_encode([
-                'status' => 'success',
-                'message' => 'Checkout berhasil! Pesanan Anda sedang diproses.',
-                'redirect' => '/order-history'
-            ]);
-            exit;
+            $this->redirect('/order-history', 'Checkout berhasil! Pesanan Anda sedang diproses.', 'success');
 
         } catch (Exception $e) {
             if ($this->db->inTransaction()) {
