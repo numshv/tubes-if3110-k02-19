@@ -1,7 +1,3 @@
-/**
- * Menampilkan overlay loading global.
- * @param {string} id ID overlay loading (default: global-loading-overlay).
- */
 function showLoading(id = 'global-loading-overlay') {
     const overlay = document.getElementById(id);
     if (overlay) {
@@ -9,10 +5,6 @@ function showLoading(id = 'global-loading-overlay') {
     }
 }
 
-/**
- * Menyembunyikan overlay loading global.
- * @param {string} id ID overlay loading (default: global-loading-overlay).
- */
 function hideLoading(id = 'global-loading-overlay') {
     const overlay = document.getElementById(id);
     if (overlay) {
@@ -21,13 +13,6 @@ function hideLoading(id = 'global-loading-overlay') {
 }
 
 
-/**
- * Menampilkan toast notification.
- * @param {string} message Pesan utama toast.
- * @param {string} type Tipe toast ('success' atau 'error').
- * @param {number} duration Durasi tampil (ms), default 5000.
- * @param {string} title Judul toast (opsional).
- */
 function showToast(message, type = 'success', duration = 5000, title = null) {
     const container = document.getElementById('toast-container');
     if (!container) return;
