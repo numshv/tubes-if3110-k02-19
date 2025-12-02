@@ -1,5 +1,4 @@
-FROM php:8.3-apache
-# add configuration here as needed
+FROM php:8.3-fpm
 
 RUN apt-get update \
     && apt-get install -y libpq-dev \
@@ -8,4 +7,4 @@ RUN apt-get update \
 
 COPY ./php/src /var/www/html
 
-RUN a2enmod rewrite
+EXPOSE 9000

@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
+
 :root {
   --color-green: #42b549;
   --color-danger: #f44336;
@@ -19,12 +21,26 @@
   transition: opacity 0.3s ease;
   pointer-events: none;
   display: none;
+  font-family: "Nunito Sans", sans-serif;
 }
 
 .modal-overlay.show {
   opacity: 1;
   pointer-events: auto;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Confirmation modal specific - when modal-content is direct child of overlay */
+.modal-overlay > .modal-content.confirmation-modal {
+  background-color: var(--color-white);
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  max-width: 400px;
+  padding: 24px;
+  position: relative;
 }
 
 .modal {
@@ -60,16 +76,16 @@
 }
 
 .modal-close-btn {
-    position: absolute;
-    top: 10px;
-    right: 15px;
-    background: none;
-    border: none;
-    font-size: 24px; 
-    color: #909090; 
-    cursor: pointer;
-    padding: 0;
-    line-height: 1;
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #909090;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
 }
 
 .modal-content h2 {

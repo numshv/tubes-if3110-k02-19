@@ -54,6 +54,65 @@ function isLoggedIn() {
   return isset($_SESSION['user_id']);
 }
 
+/**
+ * Sync PHP session to database for Node.js verification
+ * This must be called before making API calls to Node.js endpoints
+ */
+function syncSessionToDatabase() {
+    if (!isLoggedIn()) {
+        return false;
+    }
+    
+    try {
+        $pdo = getDatabase();
+        $sessionId = session_id();
+        $userId = $_SESSION['user_id'];
+        $expiresAt = date('Y-m-d H:i:s', time() + (24 * 60 * 60)); // 24 hours
+        
+        // Get user info
+        $stmt = $pdo->prepare(
+            "SELECT u.user_id, u.email, u.name, u.role, s.store_id 
+             FROM users u 
+             LEFT JOIN store s ON u.user_id = s.user_id 
+             WHERE u.user_id = ?"
+        );
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+        
+        if (!$user) {
+            return false;
+        }
+        
+        // Upsert session
+        $stmt = $pdo->prepare(
+            "INSERT INTO sessions (session_id, user_id, user_role, user_name, user_email, store_id, created_at, expires_at)
+             VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)
+             ON CONFLICT (session_id) 
+             DO UPDATE SET 
+                user_id = EXCLUDED.user_id,
+                user_role = EXCLUDED.user_role,
+                user_name = EXCLUDED.user_name,
+                user_email = EXCLUDED.user_email,
+                store_id = EXCLUDED.store_id,
+                expires_at = EXCLUDED.expires_at"
+        );
+        $stmt->execute([
+            $sessionId,
+            $user['user_id'],
+            $user['role'],
+            $user['name'],
+            $user['email'],
+            $user['store_id'],
+            $expiresAt
+        ]);
+        
+        return true;
+    } catch (Exception $e) {
+        error_log("Session sync error: " . $e->getMessage());
+        return false;
+    }
+}
+
 function loadNavbar() {
     $baseDir = __DIR__ . '/partials/';
 

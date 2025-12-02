@@ -1,16 +1,72 @@
 services:
+  # Build React app first
+  react-builder:
+    image: node:20-alpine
+    container_name: wbdpedia-react-builder-k19
+    working_dir: /app
+    volumes:
+      - ./react:/app
+      - react_dist:/app/dist
+    command: sh -c "npm install && npm run build"
+    networks:
+      - wbdpedia-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: wbdpedia-nginx-k19
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./php/src:/var/www/html
+      - react_dist:/var/www/react
+    depends_on:
+      react-builder:
+        condition: service_completed_successfully
+      php:
+        condition: service_started
+      node:
+        condition: service_healthy
+    networks:
+      - wbdpedia-network
+
   php:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: wbdpedia-php-k19
-    ports:
-      - 8000:80
     volumes:
       - ./php/src/:/var/www/html/
       - ./php/php.ini:/usr/local/etc/php/php.ini
     depends_on:
       - db
+    networks:
+      - wbdpedia-network
+
+  node:
+    build:
+      context: ./node
+      dockerfile: Dockerfile
+    container_name: wbdpedia-node-k19
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./node/src:/app/src
+      - ./node/.env:/app/.env
+      - ./php/src/public/uploads:/var/www/html/public/uploads
+    depends_on:
+      db:
+        condition: service_started
+    environment:
+      - NODE_ENV=production
+    networks:
+      - wbdpedia-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   db:
     image: postgres:latest
@@ -25,6 +81,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
       - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - wbdpedia-network
 
   adminer:
     image: adminer
@@ -33,6 +91,13 @@ services:
       - "8081:8080"
     depends_on:
       - db
+    networks:
+      - wbdpedia-network
+
+networks:
+  wbdpedia-network:
+    driver: bridge
 
 volumes:
   postgres_data:
+  react_dist:
