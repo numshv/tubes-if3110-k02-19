@@ -1,6 +1,10 @@
 <?php
   require_once __DIR__ . '/../config.php';
   require_once __DIR__ . '/../includes/utils.php';
+  
+  if (isLoggedIn()) {
+    syncSessionToDatabase();
+  }
 ?>
 
 <!DOCTYPE html>
@@ -27,6 +31,7 @@
           <div class="profile-tab">
             <button class="tab-button active" id="tab-button-profile" data-tab="update-profile">Ubah Profil</button>
             <button class="tab-button" id="tab-button-password" data-tab="change-password">Ubah Password</button>
+            <button class="tab-button" id="tab-button-notifications" data-tab="notification-settings">Notifikasi</button>
           </div>
   
           <div class="tab-section">
@@ -79,18 +84,55 @@
       
                 <button class="button" type="button" id="change-password-btn">Ganti Password</button>
               </form>
+            </div>            <div class="tab-content" id="notification-settings">
+              <div class="notification-settings-container">
+                <h3>Pengaturan Notifikasi</h3>
+                <p class="notification-description">Kelola preferensi notifikasi push untuk berbagai aktivitas.</p>
+                
+                <div class="notification-option">
+                  <div class="notification-option-info">
+                    <label for="notif-chat">Notifikasi Chat</label>
+                    <span class="notification-option-desc">Terima notifikasi pesan chat baru</span>
+                  </div>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="notif-chat" name="chat_notifications" checked>
+                    <span class="checkmark"></span>
+                  </label>
+                </div>
+                
+                <div class="notification-option">
+                  <div class="notification-option-info">
+                    <label for="notif-auction">Notifikasi Lelang</label>
+                    <span class="notification-option-desc">Terima notifikasi update lelang (coming soon)</span>
+                  </div>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="notif-auction" name="auction_notifications" checked>
+                    <span class="checkmark"></span>
+                  </label>
+                </div>
+                
+                <div class="notification-option">
+                  <div class="notification-option-info">
+                    <label for="notif-order">Notifikasi Pesanan</label>
+                    <span class="notification-option-desc">Terima notifikasi status pesanan</span>
+                  </div>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="notif-order" name="order_notifications" checked>
+                    <span class="checkmark"></span>
+                  </label>
+                </div>
+
+                <button class="button" type="button" id="save-notification-btn">Simpan Preferensi</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <?php renderConfirmationModal('confirmation-modal', 'Apakah Anda yakin ingin menyimpan perubahan?', 'Konfirmasi'); ?>
+    </div>    <?php renderConfirmationModal('confirmation-modal', 'Apakah Anda yakin ingin menyimpan perubahan?', 'Konfirmasi'); ?>
 
     <script src="../../public/js/global.js"></script>
-    <script src="../../public/js/components/Toast.js"></script>
-    <script src="../../public/js/profile.js"></script>
     <script src="../../public/js/components/ConfirmationModal.js"></script>
+    <script src="../../public/js/profile.js"></script>
     <script src="../../public/js/components/TopupModal.js"></script>
   </body>
 </html>

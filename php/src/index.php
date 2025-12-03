@@ -15,6 +15,8 @@ require_once __DIR__ . '/controllers/CartController.php';
 require_once __DIR__ . '/controllers/CheckoutController.php';
 require_once __DIR__ . '/controllers/SellerController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
+require_once __DIR__ . '/controllers/ChatController.php';
+require_once __DIR__ . '/controllers/SessionController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -29,6 +31,8 @@ $orderController = new OrderController();
 $productDiscoveryController = new ProductDiscoveryController();
 $cartController = new CartController();
 $CheckoutController = new CheckoutController();
+$chatController = new ChatController();
+$sessionController = new SessionController();
 
 if (isset($_SESSION['checkout_data']) && !in_array($path, ['checkout', 'checkout/process'])) {
     unset($_SESSION['checkout_data']);
@@ -57,6 +61,41 @@ switch($path) {
     }
     $productDiscoveryController->getFilteredProducts();
     break;
+    
+  case 'api/session/check':
+    header('Content-Type: application/json');
+    $sessionController->checkSession();
+    break;
+    
+  case 'api/chat/start':
+    header('Content-Type: application/json');
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+      $chatController->startChat();
+    } else {
+      http_response_code(405);
+      echo json_encode(['error' => 'Method not allowed']);
+    }
+    break;
+    
+  case 'api/chat/unread-count':
+    header('Content-Type: application/json');
+    $chatController->getUnreadCount();
+    break;
+    
+  case 'api/chat/feature-status':
+    header('Content-Type: application/json');
+    $chatController->checkFeatureStatus();
+    break;
+    
+  case 'chat':
+    if (!isLoggedIn()) {
+      header('Location: /login');
+      exit;
+    }
+    header('Location: /app/chat');
+    exit;
+    break;
+    
   case 'login':
     if (isLoggedIn()) {
       header('Location: /');
@@ -253,6 +292,11 @@ switch($path) {
   default:
     if (preg_match('#^/product/(\d+)$#', $request_uri, $matches)) {
         $productId = $matches[1];
+        // If seller, redirect to edit page instead of product detail
+        if (isLoggedIn() && $_SESSION['user_role'] === 'SELLER') {
+            header("Location: /products/edit/{$productId}");
+            exit;
+        }
         $productController->show($productId);
     } elseif (preg_match('#^/products/delete/(\d+)$#', $request_uri, $matches)) {
         $productId = $matches[1];

@@ -94,6 +94,18 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
                     </div>
                     <span class="store-name"><?php echo htmlspecialchars($productData['store_name']); ?></span>
                  </a>
+                 
+                 <?php if ($isLoggedIn && $_SESSION['user_role'] === 'BUYER'): ?>
+                 <button type="button" 
+                         class="btn-start-chat" 
+                         onclick="startChatWithStore(<?php echo htmlspecialchars($productData['store_id']); ?>)"
+                         title="Chat dengan Toko">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                     </svg>
+                     <span>Chat</span>
+                 </button>
+                 <?php endif; ?>
             </section>
              
             <section class="store-description expandable-section" id="store-description-section">

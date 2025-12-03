@@ -1,10 +1,12 @@
 <?php
 
 require_once __DIR__ . '/../../model/User.php';
+require_once __DIR__ . '/../../controllers/ChatController.php';
 $user = new User();
 $currentUserId = $_SESSION['user_id'] ?? null;
 $cartCount = 0;
 $balance = 0;
+$unreadChatCount = 0;
 $userName = htmlspecialchars($_SESSION['user_name'] ?? 'User');
 $userImage = "";
 
@@ -14,6 +16,15 @@ if ($currentUserId){
 
     if($currentUserData){
         $balance = "Rp " . number_format($currentUserData['balance'] ?? 0);
+    }
+    
+    // Get unread chat count
+    try {
+        $chatController = new ChatController();
+        $unreadResult = $chatController->getUnreadCount($currentUserId);
+        $unreadChatCount = $unreadResult['count'] ?? 0;
+    } catch (Exception $e) {
+        $unreadChatCount = 0;
     }
 }
 
@@ -25,6 +36,24 @@ if ($currentUserId){
         <a href="/" class="navbar-logo">wbdpedia</a>
         
         <div class="navbar-buyer-actions">
+
+            <div class="chat-section">
+                <a href="/chat" class="navbar-chat-link" id="navbar-chat-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navbar-chat-icon">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </a>
+                
+                <span class="navbar-chat-badge <?php echo $unreadChatCount > 0 ? '' : 'hidden'; ?>" id="navbar-chat-badge">
+                    <?php 
+                    if ($unreadChatCount > 99) {
+                        echo '99+';
+                    } elseif ($unreadChatCount > 0) {
+                        echo $unreadChatCount;
+                    } 
+                    ?>
+                </span>
+            </div>
 
             <div class="cart-section">
                 <a href="/cart" class="navbar-cart-link">
@@ -71,8 +100,7 @@ if ($currentUserId){
                         <img src="/public/assets/icons/chevron-down.svg" alt="dropdown-arrow" ...>
                     </span>
                 </div>
-                
-                <ul class="dropdown-menu">
+                  <ul class="dropdown-menu">
                     <li><a href="/profile">Profile</a></li>
                     <li><a href="/order-history">Order History</a></li>
                     <li><a href="/logout">Logout</a></li>
@@ -82,3 +110,6 @@ if ($currentUserId){
         </div>
     </div>
 </nav>
+
+<!-- Chat notification script for real-time unread count -->
+<script src="/public/js/components/ChatNotification.js"></script>

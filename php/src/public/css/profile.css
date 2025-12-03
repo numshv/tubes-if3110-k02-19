@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
 
 * {
   margin: 0;
@@ -17,7 +17,7 @@ body {
   width: 100%;
   align-items: center;
   justify-content: center;
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: "Nunito Sans", sans-serif;
   padding: 40px;
 }
 
@@ -56,7 +56,7 @@ body {
   transition: all 0.3s ease;
   position: relative;
   width: 50%;
-  background-color: #e9ecef;  
+  background-color: #e9ecef;
   border: none;
 }
 
@@ -65,6 +65,10 @@ body {
 }
 
 #tab-button-password {
+  border-top-right-radius: 0;
+}
+
+#tab-button-notifications {
   border-top-right-radius: 10px;
 }
 
@@ -74,13 +78,13 @@ body {
 }
 
 .tab-button.active::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -2px;
   left: 0;
   right: 0;
   height: 3px;
-  background: #00AA5B;
+  background: #00aa5b;
 }
 
 .tab-section {
@@ -130,21 +134,21 @@ input {
   width: 100%;
   padding: 8px 10px;
   border-radius: 5px;
-  border: 1px solid #AAB4C8;
+  border: 1px solid #aab4c8;
   box-sizing: border-box;
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: "Nunito Sans", sans-serif;
   font-weight: 600;
   font-size: 14px;
-  color: #40444E;
+  color: #40444e;
 }
 
 .error {
-  border-color: #B54242;
+  border-color: #b54242;
 }
 
 input:read-only {
-  background-color: #E4EBF5;
-  color: #AAB4C8;
+  background-color: #e4ebf5;
+  color: #aab4c8;
   cursor: not-allowed;
 }
 
@@ -153,21 +157,21 @@ textarea {
   padding: 8px 10px;
   min-height: 100px;
   border-radius: 5px;
-  border: 1px solid #AAB4C8;
+  border: 1px solid #aab4c8;
   box-sizing: border-box;
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: "Nunito Sans", sans-serif;
   font-weight: 600;
   font-size: 14px;
-  color: #40444E;
+  color: #40444e;
   resize: vertical;
 }
 
 .tab-section button {
   width: 50%;
   padding: 6px 10px;
-  background-color: #00AA5B;
+  background-color: #00aa5b;
   color: white;
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: "Nunito Sans", sans-serif;
   font-weight: bold;
   font-size: 20px;
   border: none;
@@ -178,9 +182,9 @@ textarea {
 
 .button {
   padding: 12px 24px;
-  background-color: #00AA5B;
+  background-color: #00aa5b;
   color: white;
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: "Nunito Sans", sans-serif;
   font-weight: bold;
   font-size: 16px;
   border: none;
@@ -190,17 +194,20 @@ textarea {
   justify-content: center;
 }
 
-button:hover, .button:hover {
-  background-color: #33BB7C;
+button:hover,
+.button:hover {
+  background-color: #33bb7c;
 }
 
-button:active, .button:active {
-  background-color: #4DC38C;
+button:active,
+.button:active {
+  background-color: #4dc38c;
 }
 
-button:disabled, .button:disabled {
-  background-color: #E4EBF5;
-  color: #AAB4C8;
+button:disabled,
+.button:disabled {
+  background-color: #e4ebf5;
+  color: #aab4c8;
   cursor: not-allowed;
 }
 
@@ -216,31 +223,32 @@ button:disabled, .button:disabled {
   width: 20px;
   height: 20px;
   cursor: pointer;
-  filter: invert(34%) sepia(6%) saturate(0%) hue-rotate(175deg) brightness(91%) contrast(87%);
+  filter: invert(34%) sepia(6%) saturate(0%) hue-rotate(175deg) brightness(91%)
+    contrast(87%);
 }
 
 #confirm-btn {
   width: 50%;
   padding: 12px 24px;
-  background-color: #00AA5B;
+  background-color: #00aa5b;
   color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: "Nunito Sans", sans-serif;
   font-weight: 700;
-  font-size: 16px; 
+  font-size: 16px;
   display: flex;
   align-self: center;
   justify-self: center;
 }
 
 #confirm-btn:hover {
-  background-color: #33BB7C;
+  background-color: #33bb7c;
 }
 
 #confirm-btn:active {
-  background-color: #4DC38C;
+  background-color: #4dc38c;
 }
 
 .loading-spinner {
@@ -255,12 +263,154 @@ button:disabled, .button:disabled {
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 button:disabled .loading-spinner,
 .button:disabled .loading-spinner {
   border-top-color: #aaa;
   border-color: rgba(170, 170, 170, 0.3);
+}
+
+/* Notification Settings Styles */
+.notification-settings-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.notification-settings-container h3 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #40444e;
+  margin-bottom: 0;
+}
+
+.notification-description {
+  font-size: 14px;
+  color: #6c6d71;
+  margin-bottom: 10px;
+}
+
+.notification-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.notification-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notification-option-info label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #40444e;
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+.notification-option-desc {
+  font-size: 12px;
+  color: #6c6d71;
+}
+
+/* Custom Checkbox with green background and white checkmark */
+.checkbox-container {
+  display: block;
+  position: relative;
+  padding-left: 0;
+  cursor: pointer !important;
+  user-select: none;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.checkbox-container input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer !important;
+  height: 24px;
+  width: 24px;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* Override generic input styles for checkboxes */
+input[type="checkbox"] {
+  width: auto;
+  padding: 0;
+  cursor: pointer;
+}
+
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 24px;
+  width: 24px;
+  background-color: #e9ecef;
+  border-radius: 6px;
+  border: 2px solid #ccc;
+  transition: all 0.2s ease;
+  cursor: pointer !important;
+}
+
+.checkbox-container:hover .checkmark {
+  border-color: #00aa5b;
+}
+
+.checkbox-container input:checked ~ .checkmark {
+  background-color: #00aa5b;
+  border-color: #00aa5b;
+}
+
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+  display: block;
+}
+
+.checkbox-container .checkmark:after {
+  left: 7px;
+  top: 3px;
+  width: 6px;
+  height: 12px;
+  border: solid white;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.checkbox-container input:disabled ~ .checkmark {
+  background-color: #e9ecef;
+  border-color: #ccc;
+  cursor: not-allowed;
+}
+
+.checkbox-container input:disabled:checked ~ .checkmark {
+  background-color: #a8d5ba;
+  border-color: #a8d5ba;
+}
+
+#save-notification-btn {
+  width: 100%;
+  margin-top: 10px;
 }

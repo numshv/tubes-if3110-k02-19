@@ -1,8 +1,22 @@
 <?php
+require_once __DIR__ . '/../../controllers/ChatController.php';
 $storeName = htmlspecialchars($_SESSION['store_name'] ?? 'Toko Saya');
 $storeBalance = "Rp " . number_format($_SESSION['store_balance'] ?? 0);
 $storeImage = htmlspecialchars($_SESSION['store_logo_path'] ?? '');
-$currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)
+$currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+// Get unread chat count for seller
+$unreadChatCountSeller = 0;
+$currentStoreId = $_SESSION['store_id'] ?? null;
+if ($currentStoreId) {
+    try {
+        $chatController = new ChatController();
+        $unreadResult = $chatController->getUnreadCount(null, $currentStoreId);
+        $unreadChatCountSeller = $unreadResult['count'] ?? 0;
+    } catch (Exception $e) {
+        $unreadChatCountSeller = 0;
+    }
+}
 ?>
 
 <aside class="sidebar" id="seller-sidebar">
@@ -52,17 +66,29 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)
                             <img src="/public/assets/icons/package.svg" alt="" class="nav-icon">
                             <span class="nav-text">Products</span>
                         </a>
+                    </li>                    <li class="nav-item">
+                        <a href="/chat" class="nav-link <?php echo ($currentPath == '/chat') ? 'active' : ''; ?>">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <span class="nav-text">Chat</span>
+                            <span class="nav-badge <?php echo $unreadChatCountSeller > 0 ? '' : 'hidden'; ?>" id="navbar-chat-badge">
+                                <?php echo $unreadChatCountSeller > 99 ? '99+' : $unreadChatCountSeller; ?>
+                            </span>
+                        </a>
                     </li>
                 </ul>
             </nav>
         </div>
         
         <div class="sidebar-bottom">
-            <button class="sidebar-toggle" id="sidebar-toggle-btn" aria-label="sidebartoggle"></button>
-            <a href="/logout" class="sidebar-logout-button">
+            <button class="sidebar-toggle" id="sidebar-toggle-btn" aria-label="sidebartoggle"></button>            <a href="/logout" class="sidebar-logout-button">
                 <span class="nav-text">Logout</span>
             </a>
         </div>
         
     </div>
 </aside>
+
+<!-- Chat notification script for real-time unread count -->
+<script src="/public/js/components/ChatNotification.js"></script>
