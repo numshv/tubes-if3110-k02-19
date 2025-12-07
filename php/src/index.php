@@ -17,11 +17,16 @@ require_once __DIR__ . '/controllers/SellerController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/ChatController.php';
 require_once __DIR__ . '/controllers/SessionController.php';
+require_once __DIR__ . '/controllers/AuctionController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
 
 $path = trim($request,'/');
+
+file_put_contents('debug.log', date('Y-m-d H:i:s') . " - Path: '$path'" . PHP_EOL, FILE_APPEND);
+file_put_contents('debug.log', "Request URI: " . $_SERVER['REQUEST_URI'] . PHP_EOL, FILE_APPEND);
+file_put_contents('debug.log', "Method: " . $_SERVER['REQUEST_METHOD'] . PHP_EOL . PHP_EOL, FILE_APPEND);
 
 $productController = new ProductController();
 $userController = new UserController();
@@ -33,6 +38,7 @@ $cartController = new CartController();
 $CheckoutController = new CheckoutController();
 $chatController = new ChatController();
 $sessionController = new SessionController();
+$auctionController = new AuctionController();
 
 if (isset($_SESSION['checkout_data']) && !in_array($path, ['checkout', 'checkout/process'])) {
     unset($_SESSION['checkout_data']);
@@ -104,7 +110,10 @@ switch($path) {
     header('Location: /app/auction');
     exit;
     break; 
-    
+  
+  case 'auction/create':
+    $auctionController->create();
+    break;
     
   case 'login':
     if (isLoggedIn()) {

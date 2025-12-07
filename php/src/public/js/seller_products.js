@@ -37,6 +37,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
   const deleteLoading = document.getElementById("delete-loading");
 
+  // punya auction
+  const auctionOverlay = document.getElementById('auction-modal-overlay');
+  const auctionModal = document.getElementById('auction-modal');
+  const auctionForm = document.getElementById('create-auction-form');
+  const closeAuctionBtn = document.getElementById('close-auction-modal');
+  const cancelAuctionBtn = document.getElementById('cancel-auction-btn');
+  const auctionError = document.getElementById('auction-error');
+
   init();
 
   function init() {
@@ -225,6 +233,17 @@ document.addEventListener("DOMContentLoaded", () => {
     deleteBtn.textContent = "Hapus";
     deleteBtn.onclick = () => openDeleteModal(product);
 
+    if (product.stock > 0) {
+        const auctionBtn = document.createElement("button");
+        auctionBtn.className = "btn btn-sm btn-outline-success btn-auction";
+        auctionBtn.textContent = "Jadikan Lelang";
+        auctionBtn.dataset.id = product.product_id;
+        auctionBtn.dataset.name = product.product_name;
+        auctionBtn.dataset.stock = product.stock;
+        auctionBtn.dataset.price = product.price;
+        actionButtons.appendChild(auctionBtn);
+    }
+
     actionButtons.appendChild(editBtn);
     actionButtons.appendChild(deleteBtn);
     tdActions.appendChild(actionButtons);
@@ -256,10 +275,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function hideAllStates() {
-    loadingState.style.display = "none";
-    emptyState.style.display = "none";
-    productsContainer.style.display = "none";
-    noResultsState.style.display = "none";
+      if (loadingState) loadingState.style.display = "none";
+      if (emptyState) emptyState.style.display = "none";
+      if (productsContainer) productsContainer.style.display = "none";
+      if (noResultsState) noResultsState.style.display = "none";
   }
   function openDeleteModal(product) {
     currentProductId = product.product_id;
@@ -355,4 +374,128 @@ document.addEventListener("DOMContentLoaded", () => {
       toast.classList.remove("show");
     }, 3000);
   }
+
+  // Function to open modal
+  function openAuctionModal(product) {
+      document.getElementById('auction-product-id').value = product.product_id;
+      document.getElementById('auction-product-name').textContent = product.product_name;
+      document.getElementById('auction-product-stock').textContent = product.stock;
+      
+      // Reset form
+      auctionForm.reset();
+      
+      // Set default values
+      document.getElementById('auction-start-price').value = product.price;
+      document.getElementById('auction-quantity').max = product.stock;
+      document.getElementById('auction-quantity').value = 1;
+      
+      // Set default times
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById('auction-start-time').value = now.toISOString().slice(0, 16);
+      
+      // const tomorrow = new Date(now);
+      // tomorrow.setDate(tomorrow.getDate() + 1);
+      // document.getElementById('auction-end-time').value = tomorrow.toISOString().slice(0, 16);
+
+      // Show modal
+      auctionOverlay.classList.add('show');
+      auctionModal.classList.add('show');
+      auctionError.style.display = 'none';
+      
+      // Disable body scroll
+      document.body.style.overflow = 'hidden';
+  }
+
+  // Function to close modal
+  function closeAuctionModal() {
+      auctionOverlay.classList.remove('show');
+      auctionModal.classList.remove('show');
+      auctionError.style.display = 'none';
+      
+      // Enable body scroll
+      document.body.style.overflow = '';
+  }
+
+  // Event Delegation untuk tombol "Jadikan Lelang"
+  document.querySelector('.products-table').addEventListener('click', (e) => {
+      const auctionBtn = e.target.closest('.btn-auction');
+      
+      if (auctionBtn) {
+          const product = {
+              product_id: auctionBtn.dataset.id,
+              product_name: auctionBtn.dataset.name,
+              stock: auctionBtn.dataset.stock,
+              price: auctionBtn.dataset.price
+          };
+          
+          openAuctionModal(product);
+      }
+  });
+
+  // Close modal handlers
+  closeAuctionBtn.addEventListener('click', closeAuctionModal);
+  cancelAuctionBtn.addEventListener('click', closeAuctionModal);
+  auctionOverlay.addEventListener('click', closeAuctionModal);
+
+  // Prevent closing when clicking inside modal
+  auctionModal.addEventListener('click', (e) => {
+      e.stopPropagation();
+  });
+
+  // Handle Submit Form
+  auctionForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      auctionError.style.display = 'none';
+      
+      const submitBtn = document.getElementById('submit-auction-btn');
+      const spinner = document.getElementById('auction-spinner');
+      const btnText = document.getElementById('auction-submit-text');
+      
+      // Loading State
+      submitBtn.disabled = true;
+      spinner.style.display = 'inline-block';
+      btnText.textContent = 'Memproses...';
+
+      try {
+          const formData = new FormData(auctionForm);
+          
+          const response = await fetch('/auction/create', {
+              method: 'POST',
+              body: formData
+          });
+
+          const result = await response.json();
+          
+          if (response.ok && result.status === 'success') {
+              // Success! Close modal and show toast
+              closeAuctionModal();
+              showToast(result.message || 'Lelang berhasil dibuat!', 'success');
+              
+              // Optional: Refresh page or update product list
+              setTimeout(() => {
+                  window.location.reload();
+              }, 1500);
+          } else {
+              throw new Error(result.message || 'Gagal membuat lelang');
+          }
+
+      } catch (error) {
+          console.error('=== ERROR ===');
+          console.error(error);
+          
+          // Show error in modal
+          const errorText = document.getElementById('auction-error-text');
+          if (errorText) {
+              errorText.textContent = error.message;
+          }
+          auctionError.style.display = 'flex';
+          
+      } finally {
+          submitBtn.disabled = false;
+          spinner.style.display = 'none';
+          btnText.textContent = 'Buat Lelang';
+      }
+  });
 });
