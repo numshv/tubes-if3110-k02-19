@@ -37,6 +37,12 @@ if ($currentUserId){
         
         <div class="navbar-buyer-actions">
 
+            <div class="auction-section">
+                <a href="/auction" class="navbar-auction-link" id="navbar-auction-link">
+                    <img src="/public/assets/icons/auction.svg" alt="Auction">
+                </a>
+            </div>
+
             <div class="chat-section">
                 <a href="/chat" class="navbar-chat-link" id="navbar-chat-link">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navbar-chat-icon">

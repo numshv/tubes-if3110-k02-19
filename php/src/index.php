@@ -95,6 +95,16 @@ switch($path) {
     header('Location: /app/chat');
     exit;
     break;
+        
+  case 'auction':
+    if (!isLoggedIn()){
+      header('Location: /login');
+      exit;
+    }
+    header('Location: /app/auction');
+    exit;
+    break; 
+    
     
   case 'login':
     if (isLoggedIn()) {

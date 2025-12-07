@@ -5,6 +5,8 @@ import { ToastProvider } from "./context/ToastContext";
 import ChatPage from "./pages/ChatPage";
 import FeatureDisabled from "./pages/FeatureDisabled";
 import NotFound from "./pages/NotFound";
+import AuctionListPage from "./pages/AuctionListPage";
+import AuctionDetailPage from "./pages/AuctionDetailPage";
 
 function App() {
   return (
@@ -13,6 +15,8 @@ function App() {
         <SocketProvider>
           <Routes>
             <Route path="/chat" element={<ChatPage />} />
+            <Route path="/auction" element={<AuctionListPage />} />
+            <Route path="/auction/:auctionId" element={<AuctionDetailPage />} />
             <Route path="/feature-disabled" element={<FeatureDisabled />} />
             <Route path="/" element={<Navigate to="/chat" replace />} />
             <Route path="*" element={<NotFound />} />
