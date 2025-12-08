@@ -73,6 +73,8 @@ class AuctionController {
 
             $auctionId = $this->auctionModel->createAuction($auctionData);
 
+            $this->productModel->deductStock($productId, $quantity);
+
             echo json_encode([
                 'status' => 'success', 
                 'message' => 'Lelang berhasil dibuat!',
@@ -127,7 +129,7 @@ class AuctionController {
                 exit;
             }
 
-            // Ambil bid history (latest 20 bids)
+            // Ambil bid history (latest 10 bids)
             $bidSql = "SELECT 
                             ab.bid_id,
                             ab.bid_amount,
@@ -138,7 +140,7 @@ class AuctionController {
                        JOIN users u ON ab.bidder_id = u.user_id
                        WHERE ab.auction_id = :auction_id
                        ORDER BY ab.bid_time DESC
-                       LIMIT 20";
+                       LIMIT 10";
             
             $bidStmt = $this->db->prepare($bidSql);
             $bidStmt->execute([':auction_id' => $auctionId]);
@@ -174,26 +176,32 @@ class AuctionController {
 
         try {
             $input = json_decode(file_get_contents('php://input'), true);
-            
             $auctionId = $input['auction_id'] ?? null;
+            $storeId = $_SESSION['store_id'];
 
             if (!$auctionId) {
                 throw new Exception("ID lelang tidak valid.");
             }
 
-            // HAPUS validasi cancel_reason
+            $cancelledAuction = $this->auctionModel->cancelAuction($auctionId, $storeId); 
 
-            $storeId = $_SESSION['store_id'];
+            if ($cancelledAuction) {
+                // Restore Stock
+                $productId = $cancelledAuction['product_id'];
+                $quantity = $cancelledAuction['quantity'];
+                
+                $this->productModel->restoreStock($productId, $quantity); 
+                
+                echo json_encode([
+                    'status' => 'success',
+                    'message' => 'Lelang berhasil dibatalkan. Stok dikembalikan.'
+                ]);
+            } else {
+                throw new Exception("Pembatalan gagal karena kondisi tidak terpenuhi.");
+            }
 
-            // UBAH: Panggil tanpa parameter reason
-            $this->auctionModel->cancelAuction($auctionId, $storeId);
-
-            echo json_encode([
-                'status' => 'success',
-                'message' => 'Lelang berhasil dibatalkan.'
-            ]);
-
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             error_log('Error canceling auction: ' . $e->getMessage());
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);

@@ -125,7 +125,7 @@ $activeAuctionId = $activeAuctionId ?? null;
                                     <td>...</td>
                                     <td><div class="action-buttons">
                                             <?php if ($isThisProductAuctioned): ?>
-                                                <a href="/app/auction/<?php echo $activeAuctionId; ?>" class="btn btn-sm btn-info btn-view-auction" target="_blank">
+                                                <a href="/app/auction/<?php echo $activeAuctionId; ?>" class="btn btn-sm btn-info btn-view-auction">
                                                     Lihat Lelang
                                                 </a>
                                             <?php elseif ($canStartAuction): ?>

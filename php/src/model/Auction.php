@@ -110,7 +110,7 @@ class Auction {
             $this->db->beginTransaction();
 
             // 1. Cek kepemilikan dan status (scheduled/active)
-            $sqlCheck = "SELECT a.auction_id, a.status, " . $this->getBidCountSubQuery() . "
+            $sqlCheck = "SELECT a.auction_id, a.product_id, a.quantity, " . $this->getBidCountSubQuery() . "
                         FROM auctions a 
                         JOIN product p ON a.product_id = p.product_id
                         WHERE a.auction_id = :auction_id 
@@ -151,7 +151,7 @@ class Auction {
             }
 
             $this->db->commit();
-            return true;
+            return $auction;
 
         } catch (Exception $e) {
             $this->db->rollBack();

@@ -362,5 +362,38 @@ class Product {
             throw new Exception('Failed to update product');
         }
     }
+
+    // keperluan auction as a helper
+  public function deductStock($productId, $quantity) {
+    $sql = "UPDATE product SET stock = stock - :quantity, updated_at = NOW() 
+            WHERE product_id = :product_id AND stock >= :quantity";
+            
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+        ':quantity' => $quantity,
+        ':product_id' => $productId
+    ]);
+    
+    if ($stmt->rowCount() === 0) {
+        throw new Exception("Gagal mengurangi stok produk untuk lelang. Stok tidak mencukupi.");
+    }
+
+  }
+
+  public function restoreStock($productId, $quantity) {
+    try {
+        $sql = "UPDATE product SET stock = stock + :quantity, updated_at = NOW() 
+                WHERE product_id = :product_id";
+        
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            ':quantity' => $quantity,
+            ':product_id' => $productId
+        ]);
+    } catch (PDOException $e) {
+        error_log('Failed to restore stock: ' . $e->getMessage());
+        throw new Exception('Gagal mengembalikan stok produk.');
+    }
+  }
 }
 ?>
