@@ -1,110 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { User, ImageIcon } from 'lucide-react';
+import { User, ImageIcon, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useSocket } from '../context/SocketContext';
+import { useToast } from '../context/ToastContext';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import ConfirmationModal from '../components/common/ConfirmationModal';
 
-// Dummy data - nanti bisa dipindah ke file terpisah atau fetch dari API
-const auctionsData = [
-  { 
-    id: 1, 
-    title: 'Celana Cargo Tactical Military Style Premium', 
-    storeName: 'Toko wbdjaya', 
-    storeId: 101,
-    currentBid: 58000,
-    startingPrice: 58000,
-    bidderCount: 0, 
-    endDateTime: new Date(Date.now() + 20 * 60 * 60 * 1000 + 18 * 60 * 1000 + 4 * 1000).toISOString(),
-    startDateTime: new Date(Date.now() + 1 * 60 * 60 * 1000).toISOString(),
-    imageUrl: null,
-    description: 'Celana cargo tactical dengan bahan premium dan banyak kantong. Cocok untuk outdoor activities dan daily wear. Material breathable dan tahan lama.',
-    quantity: 2,
-    minIncrement: 5000,
-    status: 'scheduled',
-    winnerId: null,
-    winnerName: null
-  },
-  { 
-    id: 2, 
-    title: 'Kemeja Flannel Kotak', 
-    storeName: 'Fashion Store', 
-    storeId: 102,
-    currentBid: 125000,
-    startingPrice: 100000,
-    bidderCount: 12, 
-    endDateTime: new Date(Date.now() + 1 * 60 * 60 * 1000 + 45 * 60 * 1000 + 20 * 1000).toISOString(),
-    startDateTime: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    imageUrl: null,
-    description: 'Kemeja flannel motif kotak-kotak yang stylish. Material cotton yang nyaman dan breathable. Cocok untuk casual dan semi-formal.',
-    quantity: 1,
-    minIncrement: 10000,
-    status: 'active',
-    winnerId: null,
-    winnerName: null
-  },
-  { 
-    id: 3, 
-    title: 'Sepatu Running Nike', 
-    storeName: 'Sport Station', 
-    storeId: 103,
-    currentBid: 850000,
-    startingPrice: 700000,
-    bidderCount: 25, 
-    endDateTime: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
-    startDateTime: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString(),
-    imageUrl: null,
-    description: 'Sepatu Nike running original dengan teknologi air cushioning. Ringan dan nyaman untuk lari jarak jauh. Kondisi 95% like new.',
-    quantity: 1,
-    minIncrement: 50000,
-    status: 'ended',
-    winnerId: 5,
-    winnerName: 'Anthony C.'
-  },
-  { 
-    id: 4, 
-    title: 'Headphone Wireless Sony', 
-    storeName: 'Audio Store', 
-    storeId: 104,
-    currentBid: 450000,
-    startingPrice: 400000,
-    bidderCount: 20, 
-    endDateTime: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    startDateTime: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString(),
-    imageUrl: null,
-    description: 'Headphone Sony wireless dengan noise cancelling. Battery life hingga 30 jam. Masih garansi resmi.',
-    quantity: 1,
-    minIncrement: 25000,
-    status: 'cancelled',
-    cancelReason: 'Barang tidak tersedia',
-    winnerId: null,
-    winnerName: null
-  }
-];
+function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isLoadingAction }) {
+  const isSeller = user?.role === 'SELLER' && parseInt(user?.storeId) === parseInt(auction.store_id);
+  const hasBids = auction.bid_count > 0;
 
-const bidHistoryData = {
-  2: [
-    { bidder: 'Anthony C.', amount: 125000, time: 'Sep 15 2025, 12:22:00', isCurrentUser: false },
-    { bidder: 'Anda', amount: 120000, time: 'Sep 15 2025, 12:21:45', isCurrentUser: true },
-    { bidder: 'Anthony C.', amount: 115000, time: 'Sep 15 2025, 12:21:30', isCurrentUser: false },
-    { bidder: 'John D.', amount: 110000, time: 'Sep 15 2025, 12:21:00', isCurrentUser: false },
-    { bidder: 'Sarah M.', amount: 105000, time: 'Sep 15 2025, 12:20:30', isCurrentUser: false },
-  ],
-  3: [
-    { bidder: 'Anthony C.', amount: 850000, time: 'Sep 15 2025, 12:22:00', isCurrentUser: false },
-    { bidder: 'Sarah M.', amount: 800000, time: 'Sep 15 2025, 12:21:00', isCurrentUser: false },
-  ]
-};
-
-function AuctionStatusCard({ auction, timeRemaining }) {
   if (auction.status === 'cancelled') {
     return (
       <div className="bg-red-50 border border-[#E02954] rounded-lg px-8 py-4">
         <h3 className="text-[#E02954] text-xl font-bold mb-1">CANCELLED</h3>
-        <p className="text-[#40444E] text-sm">Reason for cancelling is {auction.cancelReason}</p>
+        <p className="text-[#40444E] text-sm">Lelang ini telah dibatalkan oleh penjual.</p>
       </div>
     );
   }
 
   if (auction.status === 'ended') {
-    // TODO
     const progressPercent = 100;
     return (
       <div className="bg-green-50 border border-[#42B549] rounded-lg px-8 py-4">
@@ -114,10 +30,10 @@ function AuctionStatusCard({ auction, timeRemaining }) {
         </div>
         <div className="flex justify-between items-center mb-3">
           <span className="text-green-800 text-sm font-medium">
-            {new Date(auction.startDateTime).toLocaleString('id-ID')}
+            {new Date(auction.start_time).toLocaleString('id-ID')}
           </span>
           <span className="text-green-800 text-sm font-medium">
-            {new Date(auction.endDateTime).toLocaleString('id-ID')}
+            {new Date(auction.end_time).toLocaleString('id-ID')}
           </span>
         </div>
         <div className="relative w-full h-2 bg-green-200 rounded-full mb-4">
@@ -132,11 +48,11 @@ function AuctionStatusCard({ auction, timeRemaining }) {
         </div>
         <div className="bg-white border border-green-300 rounded p-3">
           <h3 className="text-green-800 text-lg font-bold mb-1">
-            Winning Bid - {auction.winnerName}
+            Winning Bid - {auction.winner_name || 'No Winner'}
           </h3>
           <p className="text-green-700 text-2xl font-bold">
-            Rp {auction.currentBid.toLocaleString('id-ID')} 
-            <span className="text-sm font-normal ml-2">({auction.bidderCount} bids)</span>
+            Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
+            <span className="text-sm font-normal ml-2">({auction.bid_count} bids)</span>
           </p>
         </div>
       </div>
@@ -162,16 +78,31 @@ function AuctionStatusCard({ auction, timeRemaining }) {
         </div>
         <div className="flex justify-between items-center mb-3">
           <span className="text-[#40444E] text-[14px] font-bold">
-            {new Date(auction.startDateTime).toLocaleString('id-ID')}
+            {new Date(auction.start_time).toLocaleString('id-ID')}
           </span>
           <span className="text-[#40444E] text-[14px] font-bold">
-            {new Date(auction.endDateTime).toLocaleString('id-ID')}
+            {auction.end_time ? new Date(auction.end_time).toLocaleString('id-ID') : 'Saat selesai'}
           </span>
         </div>
-        <h3 className="text-black text-lg font-bold">Starting Bid</h3>
-        <p className="text-[#42B549] text-xl font-bold">
-          Rp {auction.startingPrice.toLocaleString('id-ID')}
-        </p>
+        <div className='flex justify-between items-center'>
+          <div className='flex flex-col'>
+            <h3 className="text-black text-lg font-bold">Starting Bid</h3>
+            <p className="text-[#42B549] text-xl font-bold">
+              Rp {parseInt(auction.starting_price).toLocaleString('id-ID')}
+            </p>
+          </div>
+          {isSeller && (
+            <div>
+              <button 
+                onClick={onCancel}
+                disabled={isLoadingAction || hasBids}
+                className="w-full py-2 px-2 bg-red-100 text-red-600 border border-red-200 rounded-lg text-[14px] font-semibold hover:bg-red-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoadingAction ? 'Memproses...' : 'Batalkan Lelang'}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -183,11 +114,11 @@ function AuctionStatusCard({ auction, timeRemaining }) {
       <div className="relative w-full h-2 bg-gray-200 rounded-full mb-1">
         <div 
           className="absolute h-2 bg-green-500 rounded-full"
-          style={{  width: `${progressPercent}%` }}
+          style={{ width: `${progressPercent}%` }}
         />
         <div 
           className="absolute w-4 h-4 bg-[#42B549] rounded-full border-2 border-white -top-1"
-          style={{  left: `calc(${progressPercent}% - 8px)` }}
+          style={{ left: `calc(${progressPercent}% - 8px)` }}
         />
       </div>
       <div className="flex justify-between items-center">
@@ -196,30 +127,115 @@ function AuctionStatusCard({ auction, timeRemaining }) {
       </div>
       <div className="flex justify-between items-center mb-3">
         <span className="text-[#40444E] text-[14px] font-bold">
-          {new Date(auction.startDateTime).toLocaleString('id-ID')}
+          {new Date(auction.start_time).toLocaleString('id-ID')}
         </span>
         <span className="text-[#40444E] text-[14px] font-bold">
-          {new Date(auction.endDateTime).toLocaleString('id-ID')}
+          {auction.end_time ? new Date(auction.end_time).toLocaleString('id-ID') : 'Saat selesai'}
         </span>
       </div>
-      <h3 className="text-black text-lg font-bold">
-        Current Winning Bid - Anthony C.
+      <div className='flex justify-between items-center'>
+          <div className='flex flex-col'>
+            <h3 className="text-black text-lg font-bold">
+              {auction.bid_count === 0 ? 'Starting Bid' : `Current Winning Bid - ${auction.highest_bidder_name || 'Anonymous'}`}
+            </h3>
+            <p className="text-[#42B549] text-xl font-bold">
+              Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
+            </p>
+          </div>
+          {isSeller && (
+            <div>
+              {!hasBids ? (
+                <button 
+                  onClick={onCancel}
+                  disabled={isLoadingAction}
+                  className="w-full py-2 px-2 bg-red-100 text-red-600 border border-red-200 rounded-lg font-semibold hover:bg-red-200 transition-colors disabled:opacity-50"
+                >
+                  {isLoadingAction ? 'Memproses...' : 'Batalkan Lelang'}
+                </button>
+              ) : (
+                <button 
+                  onClick={onStop}
+                  disabled={isLoadingAction}
+                  className="w-full py-2 px-2 bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-lg font-semibold hover:bg-yellow-200 transition-colors disabled:opacity-50"
+                >
+                  {isLoadingAction ? 'Memproses...' : 'Hentikan Lelang Sekarang'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      {/* <h3 className="text-black text-lg font-bold">
+        {auction.bid_count === 0 ? 'Starting Bid' : `Current Winning Bid - ${auction.highest_bidder_name || 'Anonymous'}`}
       </h3>
       <div className='flex gap-2 items-center'>
         <p className="text-[#42B549] text-xl font-bold">
-        Rp {auction.currentBid.toLocaleString('id-ID')} 
+          Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
         </p>
-        <p className="text-sm font-semibold text-[#6F7071]">({auction.bidderCount} bids)</p>
+        <p className="text-sm font-semibold text-[#6F7071]">({auction.bid_count} bids)</p>
       </div>
+
+      {isSeller && (
+        <div>
+          {!hasBids ? (
+            <button 
+              onClick={onCancel}
+              disabled={isLoadingAction}
+              className="w-full py-2 bg-red-100 text-red-600 border border-red-200 rounded-lg font-bold hover:bg-red-200 transition-colors disabled:opacity-50"
+            >
+              {isLoadingAction ? 'Memproses...' : 'Batalkan Lelang'}
+            </button>
+          ) : (
+            <button 
+              onClick={onStop}
+              disabled={isLoadingAction}
+              className="w-full py-2 bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-lg font-bold hover:bg-yellow-200 transition-colors disabled:opacity-50"
+            >
+              {isLoadingAction ? 'Memproses...' : 'Hentikan Lelang Sekarang'}
+            </button>
+          )}
+        </div>
+      )} */}
     </div>
   );
 }
 
-function BidForm({ auction, userBalance = 100000 }) {
+function BidForm({ auction, user, socket, userBalance = 0 }) {
   const [bidAmount, setBidAmount] = useState('');
-  const minBid = auction.currentBid + auction.minIncrement;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showToast } = useToast();
+
+  const currentPrice = parseInt(auction.current_price);
+  const minIncrement = parseInt(auction.min_increment);
+  const minBid = currentPrice + minIncrement;
+  
   const isInsufficientBalance = bidAmount && parseInt(bidAmount) > userBalance;
   const isBidTooLow = bidAmount && parseInt(bidAmount) < minBid;
+
+  const handleBid = async () => {
+    if (!socket) {
+      showToast("Koneksi WebSocket tidak tersedia", "error");
+      return;
+    }
+    
+    setIsSubmitting(true);
+
+    try {
+      socket.emit('auction:place_bid', {
+        auction_id: auction.auction_id,
+        bid_amount: parseInt(bidAmount),
+        user_id: user.userId
+      });
+      
+      setBidAmount('');
+      showToast("Bid berhasil ditempatkan!", "success");
+
+    } catch (error) {
+      console.error(error);
+      showToast("Gagal melakukan bid", "error");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="bg-white border border-gray-300 rounded-lg p-4">
@@ -263,78 +279,257 @@ function BidForm({ auction, userBalance = 100000 }) {
       </div>
 
       <button
-        disabled={!bidAmount || isBidTooLow || isInsufficientBalance}
-        className="w-full py-3 bg-gray-200 text-gray-400 rounded-lg font-semibold disabled:cursor-not-allowed hover:bg-gray-300 transition-colors"
+        onClick={handleBid}
+        disabled={!bidAmount || isBidTooLow || isInsufficientBalance || isSubmitting}
+        className="w-full py-3 bg-[#00AA5B] text-white rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-green-700 transition-colors"
       >
-        Bid
+        {isSubmitting ? 'Memproses...' : 'Bid'}
       </button>
 
       {isInsufficientBalance && (
         <p className="text-center text-sm mt-2">
-          Balance tidak cukup? <a href="#" className="text-green-600 hover:underline">Top-up balance anda</a>
+          Balance tidak cukup? <a href="/profile" className="text-green-600 hover:underline">Top-up balance anda</a>
         </p>
       )}
     </div>
   );
 }
 
-function AuctionDetailPage() {
+
+export default function AuctionDetailPage() {
   const { auctionId } = useParams();
   const navigate = useNavigate();
-  const auction = auctionsData.find(a => a.id === parseInt(auctionId));
+  const { user, isAuthenticated } = useAuth();
+  const { socket, connected } = useSocket();
+  const { showToast } = useToast();
+
+  const [auction, setAuction] = useState(null);
+  const [bidHistory, setBidHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [timeRemaining, setTimeRemaining] = useState({ hours: '00', minutes: '00', seconds: '00' });
+  const [actionLoading, setActionLoading] = useState(false);
   const [showAllBids, setShowAllBids] = useState(false);
 
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const [isDescriptionOverflow, setIsDescriptionOverflow] = useState(false);
+  const descriptionRef = useRef(null); 
+
+  const userBalance = user?.balance || 0;
+  const isBuyer = user?.role === 'BUYER';
+
+  
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showStopModal, setShowStopModal] = useState(false);
+
+  // 1. Fetch Data Awal
+  useEffect(() => {
+    const fetchAuctionDetail = async () => {
+      try {
+        const response = await fetch(`/auction/${auctionId}`, {
+          headers: { 'Accept': 'application/json' }
+        });
+        
+        if (!response.ok) {
+          if (response.status === 404) throw new Error("Lelang tidak ditemukan");
+          throw new Error("Gagal memuat data lelang");
+        }
+
+        const data = await response.json();
+        setAuction(data.data);
+        setBidHistory(data.bids || []);
+      } catch (err) {
+        showToast(err.message, "error");
+        navigate('/app/auction');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAuctionDetail();
+  }, [auctionId, navigate, showToast]);
+
+  // 2. Real-time Timer
   useEffect(() => {
     if (!auction) return;
 
-    const calculateTimeRemaining = () => {
+    const timer = setInterval(() => {
       const now = new Date().getTime();
       const targetTime = auction.status === 'scheduled' 
-        ? new Date(auction.startDateTime).getTime()
-        : new Date(auction.endDateTime).getTime();
+        ? new Date(auction.start_time).getTime()
+        : new Date(auction.end_time).getTime();
+      
       const distance = targetTime - now;
 
       if (distance < 0) {
         setTimeRemaining({ hours: '00', minutes: '00', seconds: '00' });
-        return;
+      } else {
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        setTimeRemaining({
+          hours: String(hours).padStart(2, '0'),
+          minutes: String(minutes).padStart(2, '0'),
+          seconds: String(seconds).padStart(2, '0')
+        });
       }
+    }, 1000);
 
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-      setTimeRemaining({
-        hours: String(hours).padStart(2, '0'),
-        minutes: String(minutes).padStart(2, '0'),
-        seconds: String(seconds).padStart(2, '0')
-      });
-    };
-
-    calculateTimeRemaining();
-    const interval = setInterval(calculateTimeRemaining, 1000);
-
-    return () => clearInterval(interval);
+    return () => clearInterval(timer);
   }, [auction]);
 
-  if (!auction) {
+  // 3. WebSocket Integration
+  useEffect(() => {
+    if (!socket || !auctionId) return;
+
+    socket.emit('auction:join', { auctionId });
+
+    socket.on('auction:update', (updatedAuctionData) => {
+      setAuction(prev => ({ ...prev, ...updatedAuctionData }));
+      showToast("Penawaran baru masuk!", "info");
+    });
+
+    socket.on('auction:bid_history', (newBid) => {
+      setBidHistory(prev => [newBid, ...prev]);
+    });
+
+    socket.on('auction:error', (err) => {
+      showToast(err.message, "error");
+    });
+
+    return () => {
+      socket.emit('auction:leave', { auctionId });
+      socket.off('auction:update');
+      socket.off('auction:bid_history');
+      socket.off('auction:error');
+    };
+  }, [socket, auctionId, showToast]);
+
+  const handleStop = async () => {
+    showToast(`Lelang berhasil ${'dihentikan'}`,"success");
+    setAuction(prev => ({ ...prev, status: 'ended'}));
+  };
+
+  const handleSellerAction = async (actionType) => {
+    if (!window.confirm(`Apakah Anda yakin ingin ${actionType === 'cancel' ? 'membatalkan' : 'menghentikan'} lelang ini?`)) return;
+
+    setActionLoading(true);
+    try {
+      const response = await fetch(`/auction/${actionType}`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ auction_id: auctionId })
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        showToast(`Lelang berhasil ${actionType === 'cancel' ? 'dibatalkan' : 'dihentikan'}`, "success");
+        setAuction(prev => ({ ...prev, status: actionType === 'cancel' ? 'cancelled' : 'ended' }));
+      } else {
+        throw new Error(result.message || "Gagal memproses aksi");
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (auction && descriptionRef.current) {
+        const limitHeight = 100; 
+        
+        if (descriptionRef.current.scrollHeight > limitHeight) {
+            setIsDescriptionOverflow(true);
+        } else {
+            setIsDescriptionOverflow(false);
+        }
+        
+        descriptionRef.current.style.maxHeight = showFullDescription ? 'none' : `${limitHeight}px`;
+        descriptionRef.current.style.overflow = showFullDescription ? 'visible' : 'hidden';
+    }
+  }, [auction, showFullDescription]);
+
+  if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold mb-4">Auction not found</h2>
-          <button
-            onClick={() => navigate('/')}
-            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-          >
-            Back to Auctions
-          </button>
-        </div>
+      <div className="flex h-screen items-center justify-center bg-white">
+        <LoadingSpinner size="lg" />
       </div>
     );
   }
 
-  const bidHistory = bidHistoryData[auction.id] || [];
+  if (!auction) return null;
+
   const displayedBids = showAllBids ? bidHistory : bidHistory.slice(0, 10);
+
+
+  const handleCancelClick = () => {
+    setShowCancelModal(true);
+  };
+
+  const handleStopClick = () => {
+    setShowStopModal(true);
+  };
+
+  const handleConfirmCancel = async () => {
+    setActionLoading(true);
+    try {
+      const response = await fetch(`/auction/cancel`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ auction_id: auctionId })
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        showToast(result.message || 'Lelang berhasil dibatalkan', "success");
+        setAuction(prev => ({ ...prev, status: 'cancelled' }));
+        setShowCancelModal(false);
+      } else {
+        throw new Error(result.message || "Gagal membatalkan lelang");
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleConfirmStop = async () => {
+    setActionLoading(true);
+    try {
+      const response = await fetch(`/auction/stop`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ auction_id: auctionId })
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        showToast('Lelang berhasil dihentikan', "success");
+        setAuction(prev => ({ ...prev, status: 'ended' }));
+        setShowStopModal(false);
+      } else {
+        throw new Error(result.message || "Gagal menghentikan lelang");
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -343,7 +538,7 @@ function AuctionDetailPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/app/auction')}
               className="text-gray-600 hover:text-gray-800"
             >
               ← Back
@@ -353,13 +548,17 @@ function AuctionDetailPage() {
             <h1 className="text-lg font-semibold text-gray-700">Auction</h1>
           </div>
           <div className="flex items-center gap-4">
-            <button className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold">
-              Rp 1.125.000
-            </button>
-            <div className="flex items-center gap-2">
-              <User className="w-6 h-6 text-gray-600" />
-              <span className="font-semibold">Noumi</span>
-            </div>
+            {user && (
+              <>
+                <button className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold">
+                  Rp {userBalance.toLocaleString('id-ID')}
+                </button>
+                <div className="flex items-center gap-2">
+                  <User className="w-6 h-6 text-gray-600" />
+                  <span className="font-semibold">{user.name}</span>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -367,13 +566,15 @@ function AuctionDetailPage() {
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-6">
           <div className='flex w-full justify-between items-center mb-2'>
-            <h1 className="text-3xl font-bold">{auction.title}</h1>
+            <h1 className="text-3xl font-bold">{auction.product_name}</h1>
             <p className="text-m font-bold text-[#40444E]">Qty: {auction.quantity}</p>
           </div>
           <div className='flex w-full justify-between items-center'>
             <p className="text-[#6F7071] font-semibold flex items-center gap-2">
               Auctioned by 
-              <span className="font-semibold text-[#40444E] underline">{auction.storeName}</span>
+              <a href={`/store/${auction.store_id}`} className="font-semibold text-[#40444E] hover:underline cursor-pointer">
+                {auction.store_name}
+              </a>
             </p>
             {auction.status !== 'ended' && auction.status !== 'cancelled' && (
               <div className="flex items-center gap-2 text-gray-700">
@@ -394,60 +595,74 @@ function AuctionDetailPage() {
                   </div>
                 </div>
               </div>
-          )}
+            )}
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Left: Image */}
           <div className="lg:col-span-1">
             <div className="w-full aspect-square bg-[#E4EBF5] rounded-lg flex items-center justify-center">
-              {auction.imageUrl ? (
-                <img src={auction.imageUrl} alt={auction.title} className="w-full h-full object-cover rounded-lg" />
+              {auction.main_image_path ? (
+                <img src={auction.main_image_path} alt={auction.product_name} className="w-full h-full object-cover rounded-lg" />
               ) : (
                 <ImageIcon className="w-24 h-24 text-[#C9CED5]" strokeWidth={1.5} />
               )}
             </div>
           </div>
 
-          {/* Right: Status and Info */}
           <div className="lg:col-span-2 space-y-4">
-            <AuctionStatusCard auction={auction} timeRemaining={timeRemaining} />
+            <AuctionStatusCard 
+              auction={auction} 
+              timeRemaining={timeRemaining}
+              user={user}
+              onCancel={handleCancelClick}
+              onStop={handleStopClick}
+              isLoadingAction={actionLoading}
+            />
 
             <div className="flex gap-4">
               <div>
                 <span className="text-[#00AA5B] text-[14px] font-bold">Starting Price:</span>
                 <span className="ml-2 font-bold text-[#00AA5B] text-[14px]">
-                  Rp {auction.startingPrice.toLocaleString('id-ID')}
+                  Rp {parseInt(auction.starting_price).toLocaleString('id-ID')}
                 </span>
               </div>
               <div>
                 <span className="text-[#40444E] text-[14px] font-bold">Minimum increment:</span>
                 <span className="ml-2 text-[14px] font-bold text-[#40444E]">
-                  Rp {auction.minIncrement.toLocaleString('id-ID')}
+                  Rp {parseInt(auction.min_increment).toLocaleString('id-ID')}
                 </span>
               </div>
             </div>
 
             <div>
-              <p className="text-black leading-relaxed text-[14px]">{auction.description}</p>
-            </div>
-
-            <a href="#" className="text-[#00AA5B] text-[14px] hover:underline text-sm font-semibold inline-block">
-              Lihat Selengkapnya
-            </a>
+              <div 
+                ref={descriptionRef}
+                className="text-black leading-relaxed text-[14px] description-content"
+                // use dangerouslySetInnerHTML to render HTML tags
+                dangerouslySetInnerHTML={{ __html: auction.description }}
+              />
+              
+              {(isDescriptionOverflow || showFullDescription) && (
+                <button 
+                    onClick={() => setShowFullDescription(prev => !prev)}
+                    className="text-[#00AA5B] hover:underline text-sm font-semibold inline-block mt-2"
+                >
+                    {showFullDescription ? 'Tutup' : 'Lihat Selengkapnya'}
+                </button>
+              )}
+              </div>
           </div>
         </div>
 
-        {/* Bid History and Bid Form */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <h2 className="text-2xl font-bold mb-4">Bid History</h2>
             
             {bidHistory.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">No bids yet</div>
+              <div></div>
             ) : (
               <>
+                <h2 className="text-2xl font-bold mb-4">Bid History</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead className="border-b-2 border-gray-300">
@@ -462,21 +677,21 @@ function AuctionDetailPage() {
                         <tr
                           key={index}
                           className={`border-b border-gray-200 ${
-                            bid.isCurrentUser ? 'bg-green-50' : ''
+                            bid.bidder_id === user?.userId ? 'bg-green-50' : ''
                           }`}
                         >
                           <td className="py-3 px-4">
-                            {bid.isCurrentUser ? (
+                            {bid.bidder_id === user?.userId ? (
                               <span className="font-semibold text-green-700">Current user</span>
                             ) : (
-                              bid.bidder
+                              bid.user_name || 'Anonymous'
                             )}
                           </td>
                           <td className="text-right py-3 px-4 font-semibold">
-                            Rp {bid.amount.toLocaleString('id-ID')}
+                            Rp {parseInt(bid.bid_amount).toLocaleString('id-ID')}
                           </td>
                           <td className="text-right py-3 px-4 text-sm">
-                            {bid.time}
+                            {new Date(bid.bid_time).toLocaleString('id-ID')}
                           </td>
                         </tr>
                       ))}
@@ -499,12 +714,41 @@ function AuctionDetailPage() {
           </div>
 
           <div className="lg:col-span-1">
-            {auction.status === 'active' && <BidForm auction={auction} />}
+            {isBuyer && auction.status === 'active' && (
+              <BidForm 
+                auction={auction} 
+                user={user} 
+                socket={socket}
+                userBalance={userBalance}
+              />
+            )}
           </div>
         </div>
       </main>
+
+      <ConfirmationModal
+        show={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        onConfirm={handleConfirmCancel}
+        title="Batalkan Lelang"
+        message="Apakah Anda yakin ingin membatalkan lelang ini? Tindakan ini tidak dapat dibatalkan."
+        confirmText="Ya, Batalkan"
+        cancelText="Tidak"
+        variant="danger"
+        isLoading={actionLoading}
+      />
+
+      <ConfirmationModal
+        show={showStopModal}
+        onClose={() => setShowStopModal(false)}
+        onConfirm={handleConfirmStop}
+        title="Hentikan Lelang"
+        message="Apakah Anda yakin ingin menghentikan lelang ini sekarang? Pemenang saat ini akan menjadi pemenang lelang."
+        confirmText="Ya, Hentikan"
+        cancelText="Tidak"
+        variant="warning"
+        isLoading={actionLoading}
+      />
     </div>
   );
 }
-
-export default AuctionDetailPage;

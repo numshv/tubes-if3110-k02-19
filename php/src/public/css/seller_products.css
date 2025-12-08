@@ -719,6 +719,47 @@ body {
     margin-left: 8px;
 }
 
+.auction-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  background-color: #ffe0b2; 
+  color: #ff9800;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  margin-right: 8px; 
+}
+
+.btn-view-auction {
+    font-size: 12px;
+    padding: 4px 8px;
+    border: 1px solid #1976d2; 
+    color: #1976d2;
+    background: #e3f2fd;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.auction-badge-inline {
+  display: inline-block;
+  padding: 4px 6px; 
+  background-color: #ffe0b2; 
+  color: #ff9800; 
+  border-radius: 4px; 
+  font-size: 11px; 
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.products-table th:nth-child(2), 
+.products-table td:nth-child(2) {
+    width: 50px; 
+    padding-left: 0;
+    padding-right: 0;
+}
+
 /* Responsive */
 @media (max-width: 992px) {
   .seller-main-content {

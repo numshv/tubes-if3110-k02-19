@@ -8,8 +8,10 @@ require_once __DIR__ . '/../includes/utils.php';
 class AuctionController {
     private $auctionModel;
     private $productModel;
+    private $db;
 
     public function __construct() {
+        $this->db = getDatabase(); 
         $this->auctionModel = new Auction();
         $this->productModel = new Product();
     }
@@ -35,7 +37,6 @@ class AuctionController {
         $startingPrice = (int)($_POST['starting_price'] ?? 0);
         $minIncrement = (int)($_POST['min_increment'] ?? 0);
         $startTimeStr = $_POST['start_time'] ?? null;
-        // $endTimeStr = $_POST['end_time'] ?? null;
 
         try {
             // validasi input
@@ -59,15 +60,7 @@ class AuctionController {
 
             // validasi waktu
             $startTime = new DateTime($startTimeStr);
-            // $endTime = new DateTime($endTimeStr);
             $now = new DateTime();
-
-            // if ($endTime <= $startTime) {
-            //     throw new Exception("Waktu selesai harus lebih besar dari waktu mulai.");
-            // }
-            // if ($endTime <= $now) {
-            //     throw new Exception("Waktu selesai harus di masa depan.");
-            // }
 
             // buat auction
             $auctionData = [
@@ -76,7 +69,6 @@ class AuctionController {
                 'starting_price' => $startingPrice,
                 'min_increment' => $minIncrement,
                 'start_time' => $startTime->format('Y-m-d H:i:s')
-                // 'end_time' => $endTime->format('Y-m-d H:i:s')
             ];
 
             $auctionId = $this->auctionModel->createAuction($auctionData);
@@ -88,6 +80,164 @@ class AuctionController {
             ]);
 
         } catch (Exception $e) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
+
+    public function getDetail($auctionId) {
+        header('Content-Type: application/json');
+
+        try {
+            // Validasi auction ID
+            if (!$auctionId || !is_numeric($auctionId)) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'ID lelang tidak valid']);
+                exit;
+            }
+
+            // Ambil detail auction dengan join ke product, store, dll
+            $sql = "SELECT 
+                        a.*,
+                        p.product_name,
+                        p.description,
+                        p.main_image_path,
+                        s.store_name,
+                        s.store_id,
+                        u.name as winner_name,
+                        (SELECT COUNT(*) FROM auction_bids WHERE auction_id = a.auction_id) as bid_count,
+                        (SELECT u2.name FROM auction_bids ab2 
+                         JOIN users u2 ON ab2.bidder_id = u2.user_id 
+                         WHERE ab2.auction_id = a.auction_id 
+                         ORDER BY ab2.bid_amount DESC LIMIT 1) as highest_bidder_name
+                    FROM auctions a
+                    JOIN product p ON a.product_id = p.product_id
+                    JOIN store s ON p.store_id = s.store_id
+                    LEFT JOIN users u ON a.winner_id = u.user_id
+                    WHERE a.auction_id = :auction_id";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':auction_id' => $auctionId]);
+            
+            $auction = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if (!$auction) {
+                http_response_code(404);
+                echo json_encode(['status' => 'error', 'message' => 'Lelang tidak ditemukan']);
+                exit;
+            }
+
+            // Ambil bid history (latest 20 bids)
+            $bidSql = "SELECT 
+                            ab.bid_id,
+                            ab.bid_amount,
+                            ab.bid_time,
+                            ab.bidder_id,
+                            u.name as user_name
+                       FROM auction_bids ab
+                       JOIN users u ON ab.bidder_id = u.user_id
+                       WHERE ab.auction_id = :auction_id
+                       ORDER BY ab.bid_time DESC
+                       LIMIT 20";
+            
+            $bidStmt = $this->db->prepare($bidSql);
+            $bidStmt->execute([':auction_id' => $auctionId]);
+            $bids = $bidStmt->fetchAll(PDO::FETCH_ASSOC);
+
+            echo json_encode([
+                'status' => 'success',
+                'data' => $auction,
+                'bids' => $bids
+            ]);
+
+        } catch (Exception $e) {
+            error_log('Error getting auction detail: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server: ' . $e->getMessage()]);
+        }
+    }
+
+    public function cancel() {
+        header('Content-Type: application/json');
+
+        if (!isLoggedIn() || $_SESSION['user_role'] !== 'SELLER') {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+            exit;
+        }
+
+        try {
+            $input = json_decode(file_get_contents('php://input'), true);
+            
+            $auctionId = $input['auction_id'] ?? null;
+
+            if (!$auctionId) {
+                throw new Exception("ID lelang tidak valid.");
+            }
+
+            // HAPUS validasi cancel_reason
+
+            $storeId = $_SESSION['store_id'];
+
+            // UBAH: Panggil tanpa parameter reason
+            $this->auctionModel->cancelAuction($auctionId, $storeId);
+
+            echo json_encode([
+                'status' => 'success',
+                'message' => 'Lelang berhasil dibatalkan.'
+            ]);
+
+        } catch (Exception $e) {
+            error_log('Error canceling auction: ' . $e->getMessage());
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
+
+    public function stop() {
+        header('Content-Type: application/json');
+
+        if (!isLoggedIn() || $_SESSION['user_role'] !== 'SELLER') {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+            exit;
+        }
+
+        try {
+            // Parse JSON body
+            $input = json_decode(file_get_contents('php://input'), true);
+            
+            $auctionId = $input['auction_id'] ?? null;
+
+            if (!$auctionId) {
+                throw new Exception("ID lelang tidak valid.");
+            }
+
+            $storeId = $_SESSION['store_id'];
+
+            // Panggil method dari model
+            $auctionData = $this->auctionModel->stopAuction($auctionId, $storeId);
+
+            echo json_encode([
+                'status' => 'success',
+                'message' => 'Lelang berhasil dihentikan.',
+                'data' => $auctionData
+            ]);
+
+        } catch (Exception $e) {
+            error_log('Error stopping auction: ' . $e->getMessage());
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
         }

@@ -114,7 +114,29 @@ switch($path) {
   case 'auction/create':
     $auctionController->create();
     break;
-    
+  
+  case (preg_match('#^auction/(\d+)$#', $path, $matches) ? true : false):
+    $auctionId = $matches[1];
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $auctionController->getDetail($auctionId);
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+  
+  case 'auction/cancel': 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+      $auctionController->cancel();
+    }
+    break;
+
+  case 'auction/stop': 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+      $auctionController->stop();
+    }
+    break;
+
   case 'login':
     if (isLoggedIn()) {
       header('Location: /');

@@ -4,6 +4,9 @@ require_once __DIR__ . '/../../includes/utils.php';
 $products = $products ?? [];
 $categories = $categories ?? [];
 $pageTitle = "Manajemen Produk";
+$auctionActiveProductId = $auctionActiveProductId ?? null; 
+$hasActiveAuction = $auctionActiveProductId !== null;
+$activeAuctionId = $activeAuctionId ?? null;
 ?>
 
 <!DOCTYPE html>
@@ -88,48 +91,44 @@ $pageTitle = "Manajemen Produk";
                         <thead>
                             <tr>
                                 <th style="width: 80px;">Foto</th>
-                                <th>Nama Produk</th>
-                                <th>Kategori</th>
-                                <th>Harga</th>
-                                <th>Stok</th>
-                                <th>Status</th>
-                                <th style="width: 220px;">Aksi</th>
+                                <th style="width: 50px;"></th> <th>Nama Produk</th>
+                                <th>Kategori</th> <th>Harga</th> <th>Stok</th> <th>Status</th> <th style="width: 220px;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="products-table-body">
                             <?php foreach ($products as $p): ?>
+                                <?php 
+                                    $productId = (int)$p['product_id'];
+                                    $isThisProductAuctioned = $auctionActiveProductId === $productId;
+                                    $canStartAuction = $p['stock'] > 0 && !$hasActiveAuction;
+                                ?>
                                 <tr>
-                                    <td>
-                                        <img src="<?php echo htmlspecialchars($p['main_image_path'] ?? '/public/assets/icons/image-off.svg'); ?>" 
-                                             class="product-thumbnail" 
-                                             alt="Thumbnail">
+                                    <td><img src="<?php echo htmlspecialchars($p['main_image_path'] ?? '/public/assets/icons/image-off.svg'); ?>" 
+                                            class="product-thumbnail" 
+                                            alt="Thumbnail">
                                     </td>
+                                    
+                                    <td><?php if ($isThisProductAuctioned): ?>
+                                            <span class="auction-badge-inline">
+                                                Dalam Lelang
+                                            </span>
+                                        <?php endif; ?>
+                                    </td>
+
                                     <td class="product-name" title="<?php echo htmlspecialchars($p['product_name']); ?>">
                                         <?php echo htmlspecialchars($p['product_name']); ?>
                                     </td>
-                                    <td class="category-list">
-                                        <?php 
-                                        if (!empty($p['categories'])) {
-                                            foreach ($p['categories'] as $cat) {
-                                                echo '<span class="category-badge">' . htmlspecialchars($cat['name']) . '</span> ';
-                                            }
-                                        } else {
-                                            echo '-';
-                                        }
-                                        ?>
-                                    </td>
-                                    <td class="product-price">Rp <?php echo number_format($p['price'], 0, ',', '.'); ?></td>
-                                    <td class="product-stock <?php echo $p['stock'] < 10 ? ($p['stock'] == 0 ? 'stock-low' : 'stock-medium') : 'stock-high'; ?>">
-                                        <?php echo $p['stock']; ?>
-                                    </td>
-                                    <td>
-                                        <span class="status-badge <?php echo $p['stock'] > 0 ? 'status-available' : 'status-out-of-stock'; ?>">
-                                            <?php echo $p['stock'] > 0 ? 'Tersedia' : 'Habis'; ?>
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="action-buttons">
-                                            <?php if ($p['stock'] > 0): ?>
+                                    
+                                    <td class="category-list">...</td>
+                                    <td class="product-price">...</td>
+                                    <td class="product-stock">...</td>
+                                    <td>...</td>
+                                    <td><div class="action-buttons">
+                                            <?php if ($isThisProductAuctioned): ?>
+                                                <a href="/app/auction/<?php echo $activeAuctionId; ?>" class="btn btn-sm btn-info btn-view-auction" target="_blank">
+                                                    Lihat Lelang
+                                                </a>
+                                            <?php elseif ($canStartAuction): ?>
                                                 <button 
                                                     class="btn btn-sm btn-outline-success btn-auction" 
                                                     data-id="<?php echo $p['product_id']; ?>"
@@ -141,12 +140,8 @@ $pageTitle = "Manajemen Produk";
                                                 </button>
                                             <?php endif; ?>
                                             
-                                            <a href="/products/edit/<?php echo $p['product_id']; ?>" class="btn-icon btn-edit" title="Edit">
-                                                Edit
-                                            </a>
-                                            <button class="btn-icon btn-delete" data-id="<?php echo $p['product_id']; ?>" title="Hapus">
-                                                Hapus
-                                            </button>
+                                            <a href="/products/edit/<?php echo $p['product_id']; ?>" class="btn-icon btn-edit" title="Edit">Edit</a>
+                                            <button class="btn-icon btn-delete" data-id="<?php echo $p['product_id']; ?>" title="Hapus">Hapus</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -316,6 +311,9 @@ $pageTitle = "Manajemen Produk";
 
     <script>
         window.initialProducts = <?php echo json_encode($products); ?>;
+        window.auctionActiveProductId = <?php echo json_encode($auctionActiveProductId); ?>;
+        window.hasActiveAuction = <?php echo json_encode($hasActiveAuction); ?>;
+        window.activeAuctionId = <?php echo json_encode($activeAuctionId); ?>;
     </script>
     <script src="/public/js/seller_products.js"></script>
 </body>
