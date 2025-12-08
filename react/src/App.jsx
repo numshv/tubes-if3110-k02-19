@@ -1,23 +1,38 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { AdminAuthProvider } from "./context/AdminAuthContext";
 import { SocketProvider } from "./context/SocketContext";
 import { ToastProvider } from "./context/ToastContext";
 import ChatPage from "./pages/ChatPage";
 import FeatureDisabled from "./pages/FeatureDisabled";
 import NotFound from "./pages/NotFound";
+import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
+import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
 
 function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <SocketProvider>
-          <Routes>
-            <Route path="/chat" element={<ChatPage />} />
-            <Route path="/feature-disabled" element={<FeatureDisabled />} />
-            <Route path="/" element={<Navigate to="/chat" replace />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </SocketProvider>
+        <AdminAuthProvider>
+          <SocketProvider>
+            <Routes>
+              <Route path="/chat" element={<ChatPage />} />
+              <Route path="/feature-disabled" element={<FeatureDisabled />} />
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route
+                path="/admin/dashboard"
+                element={
+                  <ProtectedAdminRoute>
+                    <AdminDashboard />
+                  </ProtectedAdminRoute>
+                }
+              />
+              <Route path="/" element={<Navigate to="/chat" replace />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </SocketProvider>
+        </AdminAuthProvider>
       </AuthProvider>
     </ToastProvider>
   );
