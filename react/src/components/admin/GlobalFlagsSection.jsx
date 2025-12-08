@@ -54,15 +54,16 @@ export default function GlobalFlagsSection({ initialFlags, onSave }) {
   };
 
   const handleSaveClick = () => {
-    // Validate reasons for disabled flags
+    setShowConfirm(true);
+  };
+
+  const isFormValid = () => {
     for (const [flagName, config] of Object.entries(flags)) {
       if (!config.is_enabled && (!config.reason || config.reason.trim().length < 20)) {
-        alert(`Alasan harus diisi minimal 20 karakter untuk global flag ${flagName}`);
-        return;
+        return false;
       }
     }
-
-    setShowConfirm(true);
+    return true;
   };
 
   const handleConfirmSave = async () => {
@@ -94,14 +95,14 @@ export default function GlobalFlagsSection({ initialFlags, onSave }) {
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
-      <div className="mb-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Global Feature Flags</h2>
-        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
+    <div className="bg-white rounded-lg border border-gray-200 p-4 lg:p-5 h-full">
+      <div className="mb-4">
+        <h2 className="text-lg lg:text-xl font-bold text-gray-900 mb-2">Global Feature Flags</h2>
+        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded">
           <div className="flex">
             <div className="flex-shrink-0">
               <svg
-                className="h-5 w-5 text-yellow-400"
+                className="h-4 w-4 text-yellow-400"
                 viewBox="0 0 20 20"
                 fill="currentColor"
               >
@@ -112,34 +113,34 @@ export default function GlobalFlagsSection({ initialFlags, onSave }) {
                 />
               </svg>
             </div>
-            <div className="ml-3">
-              <p className="text-sm text-yellow-700">
-                <strong>Peringatan:</strong> Menonaktifkan global flag akan memengaruhi semua pengguna di platform. Pastikan Anda memberikan alasan yang jelas.
+            <div className="ml-2">
+              <p className="text-xs text-yellow-700">
+                <strong>Peringatan:</strong> Menonaktifkan global flag akan memengaruhi semua pengguna.
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {Object.entries(flags).map(([flagName, config]) => {
           const currentStatus = getCurrentStatus(flagName);
           return (
             <div
               key={flagName}
-              className={`border rounded-lg p-4 ${
+              className={`border rounded-lg p-3 ${
                 !config.is_enabled ? "border-red-300 bg-red-50" : "border-gray-200"
               }`}
             >
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm lg:text-base font-semibold text-gray-900 truncate">
                     {getFeatureLabel(flagName)}
                   </h3>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs text-gray-500">Status global saat ini:</span>
+                  <div className="flex items-center gap-1 mt-1">
+                    <span className="text-xs text-gray-500">Status:</span>
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                      className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                         currentStatus.enabled
                           ? "bg-green-100 text-green-800"
                           : "bg-red-100 text-red-800"
@@ -149,7 +150,7 @@ export default function GlobalFlagsSection({ initialFlags, onSave }) {
                     </span>
                   </div>
                   {!currentStatus.enabled && currentStatus.reason && (
-                    <p className="text-xs text-red-600 mt-2 italic">
+                    <p className="text-xs text-red-600 mt-1 italic line-clamp-2">
                       Alasan: {currentStatus.reason}
                     </p>
                   )}
@@ -157,32 +158,36 @@ export default function GlobalFlagsSection({ initialFlags, onSave }) {
                 <button
                   type="button"
                   onClick={() => handleToggle(flagName)}
-                  className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors ${
+                  className={`ml-2 relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
                     config.is_enabled ? "bg-green-600" : "bg-red-600"
                   }`}
                 >
                   <span
-                    className={`inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${
-                      config.is_enabled ? "translate-x-7" : "translate-x-1"
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                      config.is_enabled ? "translate-x-6" : "translate-x-1"
                     }`}
                   />
                 </button>
               </div>
 
               {!config.is_enabled && (
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Alasan Maintenance (minimal 20 karakter) <span className="text-red-600">*</span>
+                <div className="mt-3">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Alasan Maintenance (min 20 karakter) <span className="text-red-600">*</span>
                   </label>
                   <textarea
                     value={config.reason}
                     onChange={(e) => handleReasonChange(flagName, e.target.value)}
-                    placeholder="Contoh: Fitur sedang dalam pemeliharaan untuk upgrade server dan perbaikan bug kritis..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                    rows={3}
+                    placeholder="Masukkan alasan menonaktifkan fitur ini..."
+                    className={`w-full px-2 py-1.5 border rounded-lg focus:outline-none focus:ring-2 text-xs ${
+                      config.reason.trim().length > 0 && config.reason.trim().length < 20
+                        ? "border-red-300 focus:ring-red-500"
+                        : "border-gray-300 focus:ring-blue-500"
+                    }`}
+                    rows={2}
                     required
                   />
-                  {config.reason.trim().length < 20 && (
+                  {config.reason.trim().length > 0 && config.reason.trim().length < 20 && (
                     <p className="text-red-600 text-xs mt-1">
                       {config.reason.trim().length}/20 karakter minimum 
                     </p>
@@ -194,11 +199,11 @@ export default function GlobalFlagsSection({ initialFlags, onSave }) {
         })}
       </div>
 
-      <div className="mt-6 flex justify-end">
+      <div className="mt-4 flex justify-end">
         <button
           onClick={handleSaveClick}
-          disabled={!hasChanges}
-          className="px-6 py-2 bg-nimons-green text-white font-medium rounded-lg hover:bg-nimons-green-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          disabled={!hasChanges || !isFormValid()}
+          className="px-4 py-1.5 bg-nimons-green text-white text-sm font-medium rounded-lg hover:bg-nimons-green-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           Simpan Global Flags
         </button>

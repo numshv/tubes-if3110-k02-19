@@ -40,14 +40,6 @@ export default function FeatureFlagsModal({ user, onClose, onSave }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Validate reasons for disabled flags
-    for (const [flagName, config] of Object.entries(flags)) {
-      if (!config.is_enabled && (!config.reason || config.reason.trim().length < 10)) {
-        alert(`Alasan harus diisi minimal 10 karakter untuk fitur ${flagName}`);
-        return;
-      }
-    }
 
     setLoading(true);
     try {
@@ -58,6 +50,15 @@ export default function FeatureFlagsModal({ user, onClose, onSave }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const isFormValid = () => {
+    for (const [flagName, config] of Object.entries(flags)) {
+      if (!config.is_enabled && (!config.reason || config.reason.trim().length < 10)) {
+        return false;
+      }
+    }
+    return true;
   };
 
   const getFeatureLabel = (flagName) => {
@@ -135,13 +136,17 @@ export default function FeatureFlagsModal({ user, onClose, onSave }) {
                       value={config.reason}
                       onChange={(e) => handleReasonChange(flagName, e.target.value)}
                       placeholder="Masukkan alasan menonaktifkan fitur ini..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-nimons-green text-sm"
+                      className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 text-sm ${
+                        config.reason.trim().length > 0 && config.reason.trim().length < 10
+                          ? "border-red-300 focus:ring-red-500"
+                          : "border-gray-300 focus:ring-blue-500"
+                      }`}
                       rows={2}
                       required
                     />
-                    {config.reason && config.reason.trim().length < 10 && (
+                    {config.reason.trim().length > 0 && config.reason.trim().length < 10 && (
                       <p className="text-xs text-red-600 mt-1">
-                        {config.reason.trim().length}/10 karakter
+                        {config.reason.trim().length}/10 karakter minimum
                       </p>
                     )}
                   </div>
@@ -161,8 +166,8 @@ export default function FeatureFlagsModal({ user, onClose, onSave }) {
             </button>
             <button
               type="submit"
-              disabled={loading}
-              className="px-4 py-2 text-sm font-medium text-white bg-nimons-green rounded-lg hover:bg-nimons-green-dark disabled:opacity-50"
+              disabled={loading || !isFormValid()}
+              className="px-4 py-2 text-sm font-medium text-white bg-nimons-green rounded-lg hover:bg-nimons-green-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? "Menyimpan..." : "Simpan"}
             </button>

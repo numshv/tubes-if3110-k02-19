@@ -163,7 +163,7 @@ export default function UserTable({ users, onManageFlags }) {
               </div>
               <button
                 onClick={() => handleManageFlags(user)}
-                className="w-full px-3 py-2 rounded-md font-medium text-sm transition-colors bg-blue-600 text-white hover:bg-blue-700"
+                className="w-full px-3 py-2 rounded-md font-medium text-sm transition-colors bg-nimons-green text-white hover:bg-nimons-green-dark"
               >
                 Kelola Flags
               </button>

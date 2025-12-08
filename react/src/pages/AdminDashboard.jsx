@@ -114,94 +114,98 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gray-50">
       <AdminHeader />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <GlobalFlagsSection initialFlags={globalFlags} onSave={handleSaveGlobalFlags} />
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="mb-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Manajemen Pengguna</h2>
-            <div className="flex flex-col sm:flex-row gap-4 mb-4">
-              <div className="flex-1">
-                <SearchBar
-                  onSearch={handleSearch}
-                  placeholder="Cari user berdasarkan nama atau email..."
-                  debounceMs={300}
-                />
-              </div>
-              <RoleFilter selectedRole={selectedRole} onRoleChange={handleRoleChange} />
-            </div>
+      <main className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col lg:flex-row gap-6">
+          <div className="lg:w-1/4 w-full">
+            <GlobalFlagsSection initialFlags={globalFlags} onSave={handleSaveGlobalFlags} />
           </div>
 
-          {loading ? (
-            <LoadingSpinner />
-          ) : (
-            <>
-              <UserTable
-                users={users}
-                onManageFlags={handleManageUserFlags}
-              />
-
-              {totalPages > 1 && (
-                <div className="mt-6 flex justify-center items-center gap-2">
-                  <button
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Sebelumnya
-                  </button>
-                  
-                  <div className="flex items-center gap-1">
-                    {[...Array(totalPages)].map((_, index) => {
-                      const page = index + 1;
-                      if (
-                        page === 1 ||
-                        page === totalPages ||
-                        (page >= currentPage - 1 && page <= currentPage + 1)
-                      ) {
-                        return (
-                          <button
-                            key={page}
-                            onClick={() => handlePageChange(page)}
-                            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                              currentPage === page
-                                ? "bg-blue-600 text-white"
-                                : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-                            }`}
-                          >
-                            {page}
-                          </button>
-                        );
-                      } else if (page === currentPage - 2 || page === currentPage + 2) {
-                        return (
-                          <span key={page} className="px-2 text-gray-500">
-                            ...
-                          </span>
-                        );
-                      }
-                      return null;
-                    })}
+          <div className="lg:w-3/4 w-full">
+            <div className="bg-white rounded-lg border border-gray-200 p-6">
+              <div className="mb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4">Manajemen Pengguna</h2>
+                <div className="flex flex-col sm:flex-row gap-4 mb-4">
+                  <div className="flex-1">
+                    <SearchBar
+                      onSearch={handleSearch}
+                      placeholder="Cari user berdasarkan nama atau email..."
+                      debounceMs={300}
+                    />
                   </div>
-
-                  <button
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages}
-                    className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Selanjutnya
-                  </button>
+                  <RoleFilter selectedRole={selectedRole} onRoleChange={handleRoleChange} />
                 </div>
-              )}
+              </div>
 
-              {users.length === 0 && (
-                <p className="text-center text-sm text-gray-500 mt-6">
-                  Tidak ada data pengguna
-                </p>
+              {loading ? (
+                <LoadingSpinner />
+              ) : (
+                <>
+                  <UserTable
+                    users={users}
+                    onManageFlags={handleManageUserFlags}
+                  />
+
+                  {totalPages > 1 && (
+                    <div className="mt-6 flex justify-center items-center gap-2">
+                      <button
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        Sebelumnya
+                      </button>
+                      
+                      <div className="flex items-center gap-1">
+                        {[...Array(totalPages)].map((_, index) => {
+                          const page = index + 1;
+                          if (
+                            page === 1 ||
+                            page === totalPages ||
+                            (page >= currentPage - 1 && page <= currentPage + 1)
+                          ) {
+                            return (
+                              <button
+                                key={page}
+                                onClick={() => handlePageChange(page)}
+                                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                  currentPage === page
+                                    ? "bg-nimons-green text-white"
+                                    : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                                }`}
+                              >
+                                {page}
+                              </button>
+                            );
+                          } else if (page === currentPage - 2 || page === currentPage + 2) {
+                            return (
+                              <span key={page} className="px-2 text-gray-500">
+                                ...
+                              </span>
+                            );
+                          }
+                          return null;
+                        })}
+                      </div>
+
+                      <button
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        Selanjutnya
+                      </button>
+                    </div>
+                  )}
+
+                  {users.length === 0 && (
+                    <p className="text-center text-sm text-gray-500 mt-6">
+                      Tidak ada data pengguna
+                    </p>
+                  )}
+                </>
               )}
-            </>
-          )}
+            </div>
+          </div>
         </div>
       </main>
     </div>
