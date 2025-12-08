@@ -18,7 +18,6 @@ if ($currentUserId){
         $balance = "Rp " . number_format($currentUserData['balance'] ?? 0);
     }
     
-    // Get unread chat count
     try {
         $chatController = new ChatController();
         $unreadResult = $chatController->getUnreadCount($currentUserId);
@@ -111,5 +110,5 @@ if ($currentUserId){
     </div>
 </nav>
 
-<!-- Chat notification script for real-time unread count -->
 <script src="/public/js/components/ChatNotification.js"></script>
+<script src="/public/js/pushSubscription.js"></script>

@@ -5,7 +5,6 @@ $storeBalance = "Rp " . number_format($_SESSION['store_balance'] ?? 0);
 $storeImage = htmlspecialchars($_SESSION['store_logo_path'] ?? '');
 $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-// Get unread chat count for seller
 $unreadChatCountSeller = 0;
 $currentStoreId = $_SESSION['store_id'] ?? null;
 if ($currentStoreId) {
@@ -77,6 +76,12 @@ if ($currentStoreId) {
                             </span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="/profile" class="nav-link <?php echo ($currentPath == '/profile') ? 'active' : ''; ?>">
+                            <img src="/public/assets/icons/user-round.svg" alt="" class="nav-icon">
+                            <span class="nav-text">Profile</span>
+                        </a>
+                    </li>
                 </ul>
             </nav>
         </div>
@@ -90,5 +95,5 @@ if ($currentStoreId) {
     </div>
 </aside>
 
-<!-- Chat notification script for real-time unread count -->
 <script src="/public/js/components/ChatNotification.js"></script>
+<script src="/public/js/pushSubscription.js"></script>

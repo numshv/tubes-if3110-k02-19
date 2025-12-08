@@ -57,11 +57,14 @@ class PushNotificationService {
               auth: sub.auth_key,
             },
           };
-
           try {
             await webpush.sendNotification(
               pushSubscription,
-              JSON.stringify(payload)
+              JSON.stringify(payload),
+              {
+                TTL: 86400, // 24 hours
+                urgency: "high",
+              }
             );
             return { success: true };
           } catch (error) {
@@ -163,7 +166,6 @@ class PushNotificationService {
     }
   }
 
-  // Unsubscribe user from push notifications
   async unsubscribe(userId, endpoint) {
     try {
       await pool.query(

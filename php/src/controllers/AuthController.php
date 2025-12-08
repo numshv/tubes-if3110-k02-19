@@ -45,9 +45,11 @@ class AuthController {
       if (!empty($errors)) {
         echo json_encode(['status' => 'error', 'message' => 'Registrasi gagal', 'errors' => $errors]);
         exit;
-      }
-
-      $userId = $this->userModel->createUser($formData);
+      }      $userId = $this->userModel->createUser($formData);
+      
+      // Auto-create push_preferences with all enabled (TRUE)
+      $this->createDefaultPushPreferences($userId);
+      
       $this->createUserSession($userId, $formData);
       
       $this->setToastMessage('Registrasi berhasil!', 'success');
@@ -111,10 +113,11 @@ class AuthController {
 
       $storeData['store_logo_path'] = $logoPath;
 
-      $this->db->beginTransaction();
-
-      try {
+      $this->db->beginTransaction();      try {
         $userId = $this->userModel->createUser($userData);
+        
+        $this->createDefaultPushPreferences($userId);
+        
         $storeId = $this->storeModel->createStore($storeData, $userId);
         $this->db->commit();
         $userData['store_id'] = $storeId;
@@ -167,9 +170,7 @@ class AuthController {
       if (!$user) {
         echo json_encode(['status' => 'error', 'message' => 'Email atau password tidak valid']);
         exit;
-      }
-
-      if ($user['role'] == 'SELLER') {
+      }      if ($user['role'] == 'SELLER') {
           $store = $this->storeModel->findByUserId($user['user_id']);
           if ($store) {
               $user['store_id'] = $store['store_id'];
@@ -181,6 +182,7 @@ class AuthController {
           }
       }
 
+      $this->ensurePushPreferences($user['user_id']);
       
       $redirectUrl = '';
       if ($user['role'] == 'BUYER') {
@@ -193,11 +195,18 @@ class AuthController {
         throw new Exception("User tidak valid");
       }
 
+      $shouldSubscribe = $this->shouldAutoSubscribePush($user['user_id']);
+
       if ($user['role'] == 'BUYER') {
         $this->setToastMessage('Login berhasil!', 'success');
       }
       
-      echo json_encode(['status' => 'success', 'message' => 'Login berhasil!', 'redirect' => $redirectUrl]);
+      echo json_encode([
+        'status' => 'success', 
+        'message' => 'Login berhasil!', 
+        'redirect' => $redirectUrl,
+        'shouldSubscribePush' => $shouldSubscribe
+      ]);
       exit;
     } catch (Exception $e) {
       error_log('Login error: ' . $e->getMessage());
@@ -205,12 +214,16 @@ class AuthController {
       exit;
     }
   }
-
   public function logout() {
     if (!isLoggedIn()) {
       $this->setToastMessage('Anda belum login.', 'info');
       header('Location: /');
       exit;
+    }
+
+    $userId = $_SESSION['user_id'] ?? null;
+    if ($userId) {
+      $this->deletePushSubscription($userId);
     }
 
     $_SESSION = [];
@@ -266,11 +279,67 @@ class AuthController {
     
     return false;
   }    
-
   private function setToastMessage($message, $type = 'success') {
     $_SESSION['toast_message'] = [
       'message' => $message,
       'type' => $type
     ];
+  }
+  private function createDefaultPushPreferences($userId) {
+    try {
+      $stmt = $this->db->prepare("
+        INSERT INTO push_preferences (user_id, chat_enabled, lelang_enabled, pesanan_enabled)
+        VALUES (:user_id, TRUE, TRUE, TRUE)
+        ON CONFLICT (user_id) DO NOTHING
+      ");
+      $stmt->execute(['user_id' => $userId]);
+      error_log("Created push_preferences for user $userId");
+    } catch (Exception $e) {
+      error_log("Failed to create push_preferences for user $userId: " . $e->getMessage());
+    }
+  }
+
+  private function ensurePushPreferences($userId) {
+    try {
+      $stmt = $this->db->prepare("SELECT user_id FROM push_preferences WHERE user_id = :user_id");
+      $stmt->execute(['user_id' => $userId]);
+      
+      if (!$stmt->fetch()) {
+        $this->createDefaultPushPreferences($userId);
+        error_log("Created missing push_preferences for existing user $userId");
+      }
+    } catch (Exception $e) {
+      error_log("Failed to ensure push_preferences for user $userId: " . $e->getMessage());
+    }
+  }
+
+  private function deletePushSubscription($userId) {
+    try {
+      $stmt = $this->db->prepare("DELETE FROM push_subscriptions WHERE user_id = :user_id");
+      $stmt->execute(['user_id' => $userId]);
+    } catch (Exception $e) {
+      error_log("Failed to delete push_subscription for user $userId: " . $e->getMessage());
+    }
+  }
+
+  private function shouldAutoSubscribePush($userId) {
+    try {
+      $stmt = $this->db->prepare("
+        SELECT chat_enabled, lelang_enabled, pesanan_enabled
+        FROM push_preferences
+        WHERE user_id = :user_id
+      ");
+      $stmt->execute(['user_id' => $userId]);
+      $prefs = $stmt->fetch(PDO::FETCH_ASSOC);
+      
+      if (!$prefs) {
+        return false;
+      }
+      
+      return $prefs['chat_enabled'] || $prefs['lelang_enabled'] || $prefs['pesanan_enabled'];
+    } catch (Exception $e) {
+      error_log("Failed to check push preferences for user $userId: " . $e->getMessage());
+      return false;
+    }
   }
 }

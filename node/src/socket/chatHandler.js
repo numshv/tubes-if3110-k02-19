@@ -7,17 +7,21 @@ const fs = require("fs");
 class ChatSocketHandler {
   constructor(io) {
     this.io = io;
-    this.chatService = new ChatService(io);
+    this.chatService = new ChatService(io, this); // Pass 'this' reference to chatService
     this.userSockets = new Map();
   }
-
   initialize() {
     this.io.on("connection", (socket) => {
       console.log(
         `User connected: ${socket.user.userId} (${socket.user.role})`
       );
 
+      const isFirstConnection = !this.userSockets.has(socket.user.userId);
       this.addUserSocket(socket.user.userId, socket.id);
+
+      if (isFirstConnection) {
+        this.markUserMessagesAsDelivered(socket.user.userId);
+      }
 
       this.setupEventHandlers(socket);
 
@@ -125,9 +129,10 @@ class ChatSocketHandler {
         });
         return;
       }
-
       const roomKey = this.chatService.getRoomKey(storeId, buyerId);
       socket.join(roomKey);
+
+      socket.userId = socket.user.userId;
 
       const roomInfo = await this.chatService.getRoomInfo(
         storeId,
@@ -145,6 +150,21 @@ class ChatSocketHandler {
         userId: socket.user.userId,
         name: socket.user.name,
       });
+
+      // Mark undelivered messages as delivered (user is now online)
+      const deliveredMessageIds = await this.chatService.markAsDelivered(
+        storeId,
+        buyerId,
+        socket.user.userId
+      );
+
+      if (deliveredMessageIds.length > 0) {
+        this.io.to(roomKey).emit("chat:messages_delivered", {
+          messageIds: deliveredMessageIds,
+          storeId,
+          buyerId,
+        });
+      }
 
       console.log(`User ${socket.user.userId} joined room ${roomKey}`);
     } catch (error) {
@@ -219,11 +239,18 @@ class ChatSocketHandler {
         }
         return;
       }
-
       this.chatService.setTyping(storeId, buyerId, socket.user.userId, false);
 
       const roomKey = this.chatService.getRoomKey(storeId, buyerId);
       this.io.to(roomKey).emit("chat:new_message", result.message);
+
+      if (result.message.is_delivered) {
+        this.io.to(roomKey).emit("chat:messages_delivered", {
+          messageIds: [result.message.message_id],
+          storeId,
+          buyerId,
+        });
+      }
 
       this.emitToUser(buyerId, "chat:room_updated", {
         storeId,
@@ -450,6 +477,74 @@ class ChatSocketHandler {
       for (const socketId of sockets) {
         this.io.to(socketId).emit(event, data);
       }
+    }
+  }
+
+  isUserOnline(userId) {
+    return (
+      this.userSockets.has(userId) && this.userSockets.get(userId).size > 0
+    );
+  }
+
+  async markUserMessagesAsDelivered(userId) {
+    try {
+      console.log(
+        `[User Online] Marking messages as delivered for user ${userId}`
+      );
+      const result = await pool.query(
+        `UPDATE chat_messages 
+         SET is_delivered = TRUE
+         WHERE is_delivered = FALSE
+           AND sender_id != $1
+           AND (
+             (sender_type = 'STORE' AND buyer_id = $1)
+             OR (sender_type = 'BUYER' AND store_id IN (SELECT store_id FROM store WHERE user_id = $1))
+           )
+         RETURNING message_id, store_id, buyer_id, sender_id`,
+        [userId]
+      );
+
+      if (result.rows.length > 0) {
+        console.log(
+          `[User Online] Marked ${result.rows.length} messages as delivered`
+        );
+
+        const roomMessages = new Map();
+        for (const row of result.rows) {
+          const roomKey = `chat:${row.store_id}:${row.buyer_id}`;
+          if (!roomMessages.has(roomKey)) {
+            roomMessages.set(roomKey, {
+              storeId: row.store_id,
+              buyerId: row.buyer_id,
+              messageIds: [],
+              senderIds: new Set(),
+            });
+          }
+          roomMessages.get(roomKey).messageIds.push(row.message_id);
+          roomMessages.get(roomKey).senderIds.add(row.sender_id);
+        }
+
+        for (const [roomKey, data] of roomMessages) {
+          this.io.to(roomKey).emit("chat:messages_delivered", {
+            messageIds: data.messageIds,
+            storeId: data.storeId,
+            buyerId: data.buyerId,
+          });
+
+          for (const senderId of data.senderIds) {
+            this.emitToUser(senderId, "chat:messages_delivered", {
+              messageIds: data.messageIds,
+              storeId: data.storeId,
+              buyerId: data.buyerId,
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.error(
+        "[User Online] Error marking messages as delivered:",
+        error
+      );
     }
   }
 }

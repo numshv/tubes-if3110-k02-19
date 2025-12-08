@@ -144,7 +144,23 @@ export default function ChatPage() {
               msg.buyer_id === buyerId &&
               msg.sender_id === user?.userId
             ) {
-              return { ...msg, is_read: true };
+              return { ...msg, is_read: true, is_delivered: true };
+            }
+            return msg;
+          })
+        );
+      }
+    };
+
+    const handleMessagesDelivered = ({ messageIds }) => {
+      if (messageIds && messageIds.length > 0) {
+        setMessages((prev) =>
+          prev.map((msg) => {
+            if (
+              messageIds.includes(msg.message_id) &&
+              msg.sender_id === user?.userId
+            ) {
+              return { ...msg, is_delivered: true };
             }
             return msg;
           })
@@ -187,8 +203,8 @@ export default function ChatPage() {
     const handleError = ({ message }) => {
       showToast(message, "error");
     };
-
     socket.on("chat:messages_read", handleMessagesRead);
+    socket.on("chat:messages_delivered", handleMessagesDelivered);
     socket.on("chat:messages", handleMessages);
     socket.on("chat:joined", handleJoined);
     socket.on("chat:feature_disabled", handleFeatureDisabled);
@@ -196,6 +212,7 @@ export default function ChatPage() {
 
     return () => {
       socket.off("chat:messages_read", handleMessagesRead);
+      socket.off("chat:messages_delivered", handleMessagesDelivered);
       socket.off("chat:messages", handleMessages);
       socket.off("chat:joined", handleJoined);
       socket.off("chat:feature_disabled", handleFeatureDisabled);
