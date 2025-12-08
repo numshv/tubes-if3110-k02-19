@@ -12,7 +12,7 @@ const ChatSocketHandler = require("./socket/chatHandler");
 const chatRoutes = require("./routes/chat");
 const pushRoutes = require("./routes/push");
 const adminRoutes = require("./routes/admin");
-const adminProtectedRoutes = require("./routes/adminProtected");
+const adminActionRoutes = require("./routes/adminAction");
 
 const app = express();
 const server = http.createServer(app);
@@ -51,7 +51,7 @@ app.get("/health", (req, res) => {
 app.use("/api/chat", chatRoutes);
 app.use("/api/push", pushRoutes);
 app.use("/api/admin", adminRoutes);
-app.use("/api/admin-protected", adminProtectedRoutes);
+app.use("/api/admin-action", adminActionRoutes);
 
 io.use(verifySocketSession);
 

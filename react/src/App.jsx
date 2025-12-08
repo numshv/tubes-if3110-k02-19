@@ -8,7 +8,7 @@ import FeatureDisabled from "./pages/FeatureDisabled";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
-import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
+import AdminRoute from "./components/admin/AdminRoute";
 
 function App() {
   return (
@@ -20,12 +20,11 @@ function App() {
               <Route path="/chat" element={<ChatPage />} />
               <Route path="/feature-disabled" element={<FeatureDisabled />} />
               <Route path="/admin/login" element={<AdminLogin />} />
-              <Route
-                path="/admin/dashboard"
+              <Route path="/admin/dashboard"
                 element={
-                  <ProtectedAdminRoute>
+                  <AdminRoute>
                     <AdminDashboard />
-                  </ProtectedAdminRoute>
+                  </AdminRoute>
                 }
               />
               <Route path="/" element={<Navigate to="/chat" replace />} />

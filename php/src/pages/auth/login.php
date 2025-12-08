@@ -66,9 +66,9 @@ $errors = getFormErrors('login');
         </div>
         
         <!-- Admin Login Link -->
-        <div style="margin-top: 20px; text-align: center;">
+        <div style="text-align: center;">
           <a href="admin/login" style="font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 14px; color: #606770; text-decoration: none;">
-            Masuk sebagai <span style="color: #00AA5B;">Admin</span>
+            Masuk sebagai <span style="color: #00AA5B; text-decoration: underline">Admin</span>
           </a>
         </div>
       </div>

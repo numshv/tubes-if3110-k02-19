@@ -67,6 +67,7 @@ export default function AdminLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
+    setErrors({});
 
     const isEmailValid = validateEmail();
     const isPasswordValid = validatePassword();
@@ -80,12 +81,23 @@ export default function AdminLogin() {
     try {
       const result = await login(email, password);
 
-      if (result.success) {
-      } else {
-        setErrorMessage(result.message);
+      if (!result.success) {
+        if (result.message.toLowerCase().includes("email")) {
+          setErrors((prev) => ({ ...prev, email: result.message }));
+        } else if (result.message.toLowerCase().includes("password")) {
+          setErrors((prev) => ({ ...prev, password: result.message }));
+        } else {
+          setErrors({
+            email: result.message,
+            password: result.message,
+          });
+        }
       }
     } catch (error) {
-      setErrorMessage("Terjadi kesalahan saat login");
+      setErrors({
+        email: "Terjadi kesalahan saat login",
+        password: "Terjadi kesalahan saat login",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -104,7 +116,7 @@ export default function AdminLogin() {
       </div>
 
       <div className="flex flex-col justify-center items-center w-1/2 h-screen">
-        <div className="flex flex-col justify-center items-center p-8 px-16 shadow-xl rounded-lg">
+        <div className="flex flex-col justify-center items-center p-8 px-16 shadow-xl rounded-lg bg-white">
           <div className="flex justify-center items-center mb-8">
             <h1 className="text-4xl font-bold tracking-wider text-[#42B549] m-0 font-jakarta">
               wbdpedia
@@ -119,12 +131,6 @@ export default function AdminLogin() {
               Masuk sebagai administrator
             </h3>
           </div>
-
-          {errorMessage && (
-            <div className="w-full mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-              {errorMessage}
-            </div>
-          )}
 
           <form onSubmit={handleSubmit} className="w-full">
             <div className="flex flex-col gap-3 w-full mb-4">
