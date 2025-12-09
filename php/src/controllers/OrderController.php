@@ -5,9 +5,10 @@ require_once __DIR__ . '/../includes/utils.php';
 
 class OrderController {
   private $orderModel;
-
+  private $db;
   public function __construct() {
       $this->orderModel = new Order();
+      $this->db = getDatabase();
   }
 
   public function showOrderHistory() {
@@ -182,6 +183,17 @@ class OrderController {
       $success = $this->orderModel->updateStoreBalance(($orderId));
       
       if ($success) {
+        $stmtOwner = $this->db->prepare("SELECT user_id FROM store WHERE store_id = ?");
+        $stmtOwner->execute([$order['store_id']]);
+        $seller = $stmtOwner->fetch();
+
+        if ($seller) {
+            sendPushToNode('notify/order-status', [
+                'userId'  => $seller['user_id'],
+                'orderId' => $orderId,
+                'status'  => 'received'
+            ]);
+        }
         echo json_encode(['status' => 'success', 'message' => 'Pesanan berhasil ditandai sebagai diterima']);
       } else {
         echo json_encode(['status' => 'error', 'message' => 'Gagal memperbarui status pesanan dan store balance']);
@@ -316,6 +328,15 @@ class OrderController {
             $success = $this->orderModel->approveOrder($orderId, $storeId);
             
             if ($success) {
+                $orderInfo = $this->orderModel->getOrderDetailByIdForStore($orderId, $storeId);
+                  
+                if ($orderInfo) {
+                    sendPushToNode('notify/order-status', [
+                        'userId'  => $orderInfo['buyer_id'],
+                        'orderId' => $orderId,
+                        'status'  => 'approved'
+                    ]);
+                }
                 echo json_encode(['status' => 'success', 'message' => 'Order berhasil disetujui.']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Gagal menyetujui order.']);
@@ -351,6 +372,15 @@ class OrderController {
             $success = $this->orderModel->rejectOrder($orderId, $storeId, $reason);
             
             if ($success) {
+                $orderInfo = $this->orderModel->getOrderDetailByIdForStore($orderId, $storeId);
+                  
+                if ($orderInfo) {
+                    sendPushToNode('notify/order-status', [
+                        'userId'  => $orderInfo['buyer_id'],
+                        'orderId' => $orderId,
+                        'status'  => 'rejected'
+                    ]);
+                }
                 echo json_encode(['status' => 'success', 'message' => 'Order berhasil ditolak dan saldo buyer dikembalikan.']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Gagal menolak order.']);
@@ -386,6 +416,13 @@ class OrderController {
             $success = $this->orderModel->setDeliveryTime($orderId, $storeId, $deliveryTime);
             
             if ($success) {
+                $orderInfo = $this->orderModel->getOrderDetailByIdForStore($orderId, $storeId);
+          
+                sendPushToNode('notify/order-status', [
+                    'userId' => $orderInfo['buyer_id'],
+                    'orderId' => $orderId,
+                    'status' => 'on_delivery'
+                ]);
                 echo json_encode(['status' => 'success', 'message' => 'Status order berhasil diubah ke On Delivery.']);
             } else {
                 echo json_encode(['status' => 'error', 'message' => 'Gagal mengubah status order.']);

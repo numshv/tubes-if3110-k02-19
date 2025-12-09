@@ -238,6 +238,48 @@ class PushNotificationService {
       throw error;
     }
   }
+
+  async sendPaymentNotification(userId, status, orderId) {
+    let title = "Status Pembayaran";
+    let body = "";
+
+    if (status === "success" || status === "settlement") {
+      title = "Pembayaran Berhasil!";
+      body = "Saldo anda berhasil ditambahkan!";
+    } else if (status === "expire") {
+      title = "Pembayaran Kadaluarsa";
+      body = "Batas waktu pembayaran telah habis.";
+    } else if (status === "deny" || status === "cancel") {
+      title = "Pembayaran Gagal";
+      body = "Pembayaran Anda gagal.";
+    }
+
+    const payload = {
+      type: "order",
+      title: title,
+      body: body,
+      data: {
+        url: `/`,
+      },
+      tag: `payment-${orderId}`,
+    };
+
+    return this.sendToUser(userId, payload, "order");
+  }
+
+  async sendNewOrderToSeller(storeOwnerId, buyerName, orderId) {
+    const payload = {
+      type: "order",
+      title: "Pesanan Baru Masuk!",
+      body: `${buyerName} baru saja membuat pesanan baru #${orderId}. Segera proses!`,
+      data: {
+        url: `/orders`,
+      },
+      tag: `new-order-${orderId}`,
+    };
+
+    return this.sendToUser(storeOwnerId, payload, "order");
+  }
 }
 
 module.exports = new PushNotificationService();

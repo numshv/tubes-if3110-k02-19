@@ -1,7 +1,7 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const endpoint = 'order-history';
+document.addEventListener("DOMContentLoaded", () => {
+  const endpoint = "order-history";
 
-  let currentStatus = 'all';
+  let currentStatus = "all";
   let isLoading = false;
 
   init();
@@ -13,87 +13,90 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setupEventListeners() {
-    const statusButtons = document.querySelectorAll('.status-badge-button');
-    statusButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        const status = button.getAttribute('data-status');
+    const statusButtons = document.querySelectorAll(".status-badge-button");
+    statusButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const status = button.getAttribute("data-status");
         selectStatusFilter(status);
         currentStatus = status;
         loadOrders();
       });
     });
 
-    const searchInput = document.getElementById('order-search-input');
+    const searchInput = document.getElementById("order-search-input");
     let searchTimeout;
-    searchInput.addEventListener('input', () => {
+    searchInput.addEventListener("input", () => {
       clearTimeout(searchTimeout);
       searchTimeout = setTimeout(() => {
         loadOrders();
       }, 500);
     });
 
-    const resetButton = document.getElementById('reset-filter');
+    const resetButton = document.getElementById("reset-filter");
     if (resetButton) {
-      resetButton.addEventListener('click', () => {
+      resetButton.addEventListener("click", () => {
         resetFilters();
       });
     }
   }
 
   function setupModalEventListeners() {
-    const modal = document.getElementById('order-detail-modal');
-    const overlay = document.getElementById('order-detail-modal-overlay');
-    const closeBtn = modal.querySelector('.modal-close-btn');
+    const modal = document.getElementById("order-detail-modal");
+    const overlay = document.getElementById("order-detail-modal-overlay");
+    const closeBtn = modal.querySelector(".modal-close-btn");
 
-    closeBtn.addEventListener('click', closeOrderDetailModal);
-    
-    overlay.addEventListener('click', closeOrderDetailModal);
-    
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('show')) {
+    closeBtn.addEventListener("click", closeOrderDetailModal);
+
+    overlay.addEventListener("click", closeOrderDetailModal);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("show")) {
         closeOrderDetailModal();
       }
     });
   }
 
   function selectStatusFilter(status) {
-    document.querySelectorAll('.status-badge-button').forEach(btn => {
-      btn.classList.remove('active');
+    document.querySelectorAll(".status-badge-button").forEach((btn) => {
+      btn.classList.remove("active");
     });
-    
-    document.querySelector(`[data-status="${status}"]`).classList.add('active');
+
+    document.querySelector(`[data-status="${status}"]`).classList.add("active");
   }
 
   function resetFilters() {
-    selectStatusFilter('all');
-    document.getElementById('order-search-input').value = '';
-    currentStatus = 'all';
+    selectStatusFilter("all");
+    document.getElementById("order-search-input").value = "";
+    currentStatus = "all";
     loadOrders();
   }
 
   function loadOrders() {
     if (isLoading) return;
-    
+
     isLoading = true;
     showLoadingState();
 
     const xhr = new XMLHttpRequest();
     const url = `/${endpoint}/filter?status=${currentStatus}`;
-    
-    xhr.open('GET', url, true);
-    xhr.setRequestHeader('Content-Type', 'application/json');
 
-    xhr.onreadystatechange = function() {
+    xhr.open("GET", url, true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+
+    xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) {
         isLoading = false;
-        
+
         if (xhr.status === 200) {
           try {
             const response = JSON.parse(xhr.responseText);
-            if (response.status === 'success') {
+            if (response.status === "success") {
               displayOrders(response.data.orders);
             } else {
-              showToast('Ada kesalahan memuat pesanan: ' + response.message, 'error');
+              showToast(
+                "Ada kesalahan memuat pesanan: " + response.message,
+                "error"
+              );
               showErrorState();
             }
           } catch (e) {
@@ -109,12 +112,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showLoadingState() {
-    const content = document.querySelector('.order-history-content');
+    const content = document.querySelector(".order-history-content");
     content.innerHTML = '<div class="loading-state">Memuat pesanan...</div>';
   }
 
   function showErrorState() {
-    const content = document.querySelector('.order-history-content');
+    const content = document.querySelector(".order-history-content");
     content.innerHTML = `
       <div class="order-none" style="display: flex;">
         <img src="../../public/assets/icons/no-order.svg" alt="pesanan-kosong">
@@ -128,15 +131,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function displayOrders(orders) {
-    const content = document.querySelector('.order-history-content');
-    
+    const content = document.querySelector(".order-history-content");
+
     if (!orders || orders.length === 0) {
       showEmptyState();
       return;
     }
 
-    let html = '';
-    orders.forEach(order => {
+    let html = "";
+    orders.forEach((order) => {
       html += createOrderCard(order);
     });
 
@@ -144,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showEmptyState() {
-    const content = document.querySelector('.order-history-content');
+    const content = document.querySelector(".order-history-content");
     content.innerHTML = `
       <div class="order-none" style="display: flex;">
         <img src="../../public/assets/icons/no-order.svg" alt="transaksi-kosong">
@@ -164,15 +167,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const formattedPrice = formatPrice(order.total_price);
 
     let actionButtons = `<button class="order-detail-button" onclick="showOrderDetail(${order.order_id})">Lihat Detail</button>`;
-    
-    if (order.status === 'on_delivery' && order.can_mark_received) {
+
+    if (order.status === "on_delivery" && order.can_mark_received) {
       actionButtons = `
         <button class="mark-received-button" onclick="markOrderReceived(${order.order_id})">Tandai Diterima</button>
         <button class="order-detail-button" onclick="showOrderDetail(${order.order_id})">Lihat Detail Transaksi</button>
       `;
     }
 
-    const totalText = order.status === 'rejected' ? 'Dana Dikembalikan' : 'Total Belanja';
+    const totalText =
+      order.status === "rejected" ? "Dana Dikembalikan" : "Total Belanja";
 
     return `
       <div class="order-card">
@@ -184,12 +188,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="store-name">
           <img src="../../public/assets/icons/store-green.svg" alt="store icon">
-          <p>${order.store_name || 'Nama Toko'}</p>
+          <p>${order.store_name || "Nama Toko"}</p>
         </div>
 
         <div class="card-body">
           <div class="product-section">
-            ${createProductItems(order.items)}
+            ${createProductItems(order.items, order.status, order.order_id)}
           </div>
           <div class="order-summary">
             <div class="total-section">
@@ -205,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  function createProductItems(items) {
+  function createProductItems(items, status, orderId) {
     if (!items || items.length === 0) {
       return `
         <div class="product-item">
@@ -218,9 +222,19 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }
 
-    let html = '';
-    items.forEach(item => {
+    let html = "";
+    const processedProductIds = new Set();
+
+    items.forEach((item) => {
+      if (processedProductIds.has(item.product_id)) return;
+      processedProductIds.add(item.product_id);
+
       const imageSrc = item.main_image_path;
+
+      let reviewBtn = "";
+      if (status === "received") {
+        reviewBtn = `<button class="btn-review-small" onclick="openReviewModal(${orderId}, ${item.product_id})" style="margin-top:5px; padding:4px 8px; font-size:12px; background:#fff; border:1px solid #00AA5B; color:#00AA5B; border-radius:4px; cursor:pointer;">Beri Ulasan</button>`;
+      }
 
       html += `
         <div class="product-item">
@@ -228,6 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="product-details">
             <div class="product-name">${item.product_name}</div>
             <div class="product-quantity">Qty: ${item.quantity}</div>
+            ${reviewBtn}
           </div>
         </div>
       `;
@@ -236,69 +251,143 @@ document.addEventListener('DOMContentLoaded', () => {
     return html;
   }
 
+  window.openReviewModal = function (orderId, productId) {
+    document.getElementById("review-order-id").value = orderId;
+    document.getElementById("review-product-id").value = productId;
+
+    const form = document.getElementById("review-form");
+    if (form) form.reset();
+
+    const submitBtn = document.getElementById("submit-review-btn");
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Kirim Ulasan";
+    }
+
+    const modal = document.getElementById("review-modal");
+    if (modal) modal.classList.add("show");
+  };
+
+  document
+    .getElementById("close-review-modal")
+    .addEventListener("click", function () {
+      document.getElementById("review-modal").classList.remove("show");
+    });
+
+  const reviewForm = document.getElementById("review-form");
+  if (reviewForm) {
+    reviewForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById("submit-review-btn");
+      const originalText = submitBtn.textContent;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Mengirim...";
+
+      const formData = new FormData(this);
+
+      fetch("/api/reviews/submit", {
+        method: "POST",
+        body: formData,
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.status === "success") {
+            showToast(data.message || "Ulasan berhasil dikirim!", "success");
+            document.getElementById("review-modal").classList.remove("show");
+            reviewForm.reset();
+            setTimeout(() => window.location.reload(), 1500);
+          } else {
+            showToast(data.message || "Gagal mengirim ulasan.", "error");
+          }
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          showToast("Terjadi kesalahan jaringan.", "error");
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        });
+    });
+  }
+
   function getStatusClass(status) {
     const statusMap = {
-      'waiting_approval': 'waiting',
-      'approved': 'approved',
-      'on_delivery': 'delivery',
-      'received': 'received',
-      'rejected': 'rejected'
+      waiting_approval: "waiting",
+      approved: "approved",
+      on_delivery: "delivery",
+      received: "received",
+      rejected: "rejected",
     };
-    return statusMap[status] || 'waiting';
+    return statusMap[status] || "waiting";
   }
 
   function getStatusText(status) {
     const statusMap = {
-      'waiting_approval': 'Waiting Approval',
-      'approved': 'Approved',
-      'on_delivery': 'On Delivery',
-      'received': 'Received',
-      'rejected': 'Rejected'
+      waiting_approval: "Waiting Approval",
+      approved: "Approved",
+      on_delivery: "On Delivery",
+      received: "Received",
+      rejected: "Rejected",
     };
-    return statusMap[status] || 'Unknown';
+    return statusMap[status] || "Unknown";
   }
 
   function formatDate(dateString) {
     const date = new Date(dateString);
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 
-                   'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agu",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Des",
+    ];
+
     return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
   }
 
   function formatPrice(price) {
-    return `Rp ${parseInt(price).toLocaleString('id-ID')}`;
+    return `Rp ${parseInt(price).toLocaleString("id-ID")}`;
   }
 
-  window.showOrderDetail = function(orderId) {
+  window.showOrderDetail = function (orderId) {
     showOrderDetailModal();
     showModalLoadingState();
-    
+
     const xhr = new XMLHttpRequest();
     const url = `/${endpoint}/detail?id=${orderId}`;
-    
-    xhr.open('GET', url, true);
-    xhr.setRequestHeader('Content-Type', 'application/json');
 
-    xhr.onreadystatechange = function() {
+    xhr.open("GET", url, true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+
+    xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) {
         if (xhr.status === 200) {
           try {
             const response = JSON.parse(xhr.responseText);
-            if (response.status === 'success') {
+            if (response.status === "success") {
               populateOrderDetailModal(response.data);
             } else {
-              showToast('Error: ' + response.message, 'error');
+              showToast("Error: " + response.message, "error");
               closeOrderDetailModal();
             }
           } catch (e) {
-            console.error('Error parsing response:', e);
-            showToast('Terjadi kesalahan saat memuat detail pesanan.', 'error');
+            console.error("Error parsing response:", e);
+            showToast("Terjadi kesalahan saat memuat detail pesanan.", "error");
             closeOrderDetailModal();
           }
         } else {
-          console.error('HTTP Error:', xhr.status);
-          showToast('Terjadi kesalahan jaringan.', 'error');
+          console.error("HTTP Error:", xhr.status);
+          showToast("Terjadi kesalahan jaringan.", "error");
           closeOrderDetailModal();
         }
       }
@@ -308,65 +397,79 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   function showOrderDetailModal() {
-    const modal = document.getElementById('order-detail-modal');
-    const overlay = document.getElementById('order-detail-modal-overlay');
-    
-    modal.classList.add('show');
-    overlay.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    const modal = document.getElementById("order-detail-modal");
+    const overlay = document.getElementById("order-detail-modal-overlay");
+
+    modal.classList.add("show");
+    overlay.classList.add("show");
+    document.body.style.overflow = "hidden";
   }
 
   function closeOrderDetailModal() {
-    const modal = document.getElementById('order-detail-modal');
-    const overlay = document.getElementById('order-detail-modal-overlay');
-    
-    modal.classList.remove('show');
-    overlay.classList.remove('show');
-    document.body.style.overflow = '';
+    const modal = document.getElementById("order-detail-modal");
+    const overlay = document.getElementById("order-detail-modal-overlay");
+
+    modal.classList.remove("show");
+    overlay.classList.remove("show");
+    document.body.style.overflow = "";
   }
 
   function showModalLoadingState() {
-    const content = document.querySelector('.order-detail-content');
-    content.innerHTML = '<div class="loading-state">Memuat detail pesanan...</div>';
+    const content = document.querySelector(".order-detail-content");
+    content.innerHTML =
+      '<div class="loading-state">Memuat detail pesanan...</div>';
   }
 
   function populateOrderDetailModal(orderData) {
     const statusClass = getStatusClass(orderData.status);
     const statusText = getStatusText(orderData.status);
 
-    const content = document.querySelector('.order-detail-content');
-    
-    let productsHTML = '';
+    const content = document.querySelector(".order-detail-content");
+
+    let productsHTML = "";
     if (orderData.items && orderData.items.length > 0) {
-      orderData.items.forEach(item => {
-        const imageSrc = item.main_image_path || 'public/assets/no-image.png';
+      orderData.items.forEach((item) => {
+        const imageSrc = item.main_image_path || "public/assets/no-image.png";
         const subtotal = item.quantity * item.price_at_order;
         productsHTML += `
           <div class="modal-product-item">
-            <img class="modal-product-image" src="${imageSrc}" alt="${item.product_name}" onerror="this.src='public/assets/no-image.png'">
+            <img class="modal-product-image" src="${imageSrc}" alt="${
+          item.product_name
+        }" onerror="this.src='public/assets/no-image.png'">
             <div class="modal-product-details">
               <div class="modal-product-name">${item.product_name}</div>
-              <div class="modal-product-quantity">${item.quantity} x ${formatPrice(item.price_at_order)}</div>
+              <div class="modal-product-quantity">${
+                item.quantity
+              } x ${formatPrice(item.price_at_order)}</div>
               <div class="modal-product-price">${formatPrice(subtotal)}</div>
             </div>
           </div>
         `;
       });
     } else {
-      productsHTML = '<p>Tidak ada produk</p>';
+      productsHTML = "<p>Tidak ada produk</p>";
     }
 
-    const deliveryTimeSection = orderData.status === 'on_delivery' && orderData.delivery_time_formatted ? `
+    const deliveryTimeSection =
+      orderData.status === "on_delivery" && orderData.delivery_time_formatted
+        ? `
       <div class="order-info-item" id="delivery-time-section">
         <span class="info-label">Estimasi Delivery</span>
         <span class="info-value" id="modal-delivery-time">${orderData.delivery_time_formatted}</span>
       </div>
-    ` : '';
+    `
+        : "";
 
-    let receivedTimeSection = '';
-    if (orderData.status === 'received' && orderData.received_at) {
+    let receivedTimeSection = "";
+    if (orderData.status === "received" && orderData.received_at) {
       const receivedDate = new Date(orderData.received_at);
-      const receivedTimeFormatted = formatDate(receivedDate.toISOString()) + ', ' + receivedDate.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const receivedTimeFormatted =
+        formatDate(receivedDate.toISOString()) +
+        ", " +
+        receivedDate.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
       receivedTimeSection = `
         <div class="order-info-item" id="received-time-section">
           <span class="info-label">Waktu Diterima</span>
@@ -375,15 +478,19 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }
 
-    const rejectionReasonSection = orderData.status === 'rejected' && orderData.reject_reason ? `
+    const rejectionReasonSection =
+      orderData.status === "rejected" && orderData.reject_reason
+        ? `
       <div class="rejection-reason-section" id="rejection-reason-section">
       <span class="info-label">Alasan Pembatalan</span>
       <p class="rejection-reason" id="modal-rejection-reason">${orderData.reject_reason}</p>
       </div>
-    ` : '';
+    `
+        : "";
 
-    const totalLabel = orderData.status === 'rejected' ? 'Dana Dikembalikan' : 'Total Belanja';
-    const totalColor = orderData.status === 'rejected' ? '#B8404C' : '#00AA5B';
+    const totalLabel =
+      orderData.status === "rejected" ? "Dana Dikembalikan" : "Total Belanja";
+    const totalColor = orderData.status === "rejected" ? "#B8404C" : "#00AA5B";
 
     content.innerHTML = `
       <div class="order-detail-header">
@@ -394,12 +501,16 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="order-info-grid">
           <div class="order-info-item">
             <span class="info-label">No. Pesanan</span>
-            <span class="info-value" id="modal-order-id">${orderData.order_id}</span>
+            <span class="info-value" id="modal-order-id">${
+              orderData.order_id
+            }</span>
           </div>
           
           <div class="order-info-item">
             <span class="info-label">Tanggal Pembelian</span>
-            <span class="info-value" id="modal-order-date">${orderData.created_at_formatted}</span>
+            <span class="info-value" id="modal-order-date">${
+              orderData.created_at_formatted
+            }</span>
           </div>
           
           ${deliveryTimeSection}
@@ -407,7 +518,9 @@ document.addEventListener('DOMContentLoaded', () => {
           
           <div class="order-info-item">
             <span class="info-label">Alamat Pengiriman</span>
-            <span class="info-value" id="modal-shipping-address">${orderData.shipping_address}</span>
+            <span class="info-value" id="modal-shipping-address">${
+              orderData.shipping_address
+            }</span>
           </div>
         </div>
         
@@ -417,8 +530,12 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="order-detail-body">
         <div class="detail-section-header">
           <h3>Detail Produk</h3>
-          <a href="/store/${orderData.store_id}" class="store-link" id="modal-store-link">
-            <span id="modal-store-name">${orderData.store_name || 'Nama Toko'}</span>
+          <a href="/store/${
+            orderData.store_id
+          }" class="store-link" id="modal-store-link">
+            <span id="modal-store-name">${
+              orderData.store_name || "Nama Toko"
+            }</span>
             <span class="store-link-arrow">></span>
           </a>
         </div>
@@ -431,7 +548,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="total-breakdown">
             <div class="total-row">
               <span class="total-label" id="modal-total-label">${totalLabel}</span>
-              <span class="total-amount" id="modal-total-amount" style="color: ${totalColor};">${formatPrice(orderData.total_price)}</span>
+              <span class="total-amount" id="modal-total-amount" style="color: ${totalColor};">${formatPrice(
+      orderData.total_price
+    )}</span>
             </div>
           </div>
         </div>
@@ -439,32 +558,34 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  window.markOrderReceived = function(orderId) {
-
+  window.markOrderReceived = function (orderId) {
     const xhr = new XMLHttpRequest();
     const url = `/${endpoint}/mark-received`;
-    
-    xhr.open('POST', url, true);
-    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
 
-    xhr.onreadystatechange = function() {
+    xhr.open("POST", url, true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+
+    xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) {
         if (xhr.status === 200) {
           try {
             const response = JSON.parse(xhr.responseText);
-            if (response.status === 'success') {
-              showToast('Pesanan berhasil ditandai sebagai diterima!', 'success');
+            if (response.status === "success") {
+              showToast(
+                "Pesanan berhasil ditandai sebagai diterima!",
+                "success"
+              );
               loadOrders();
             } else {
-              showToast('Error: ' + response.message, 'error');
+              showToast("Error: " + response.message, "error");
             }
           } catch (e) {
-            console.error('Error parsing response:', e);
-            showToast('Terjadi kesalahan saat memroses permintaan.', 'error');
+            console.error("Error parsing response:", e);
+            showToast("Terjadi kesalahan saat memroses permintaan.", "error");
           }
         } else {
-          console.error('HTTP Error:', xhr.status);
-          showToast('Terjadi kesalahan jaringan.', 'error');
+          console.error("HTTP Error:", xhr.status);
+          showToast("Terjadi kesalahan jaringan.", "error");
         }
       }
     };
@@ -473,6 +594,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.orderHistory = {
-    resetFilters: resetFilters
+    resetFilters: resetFilters,
   };
-})
+});

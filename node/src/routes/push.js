@@ -114,4 +114,26 @@ router.post("/preferences", verifySession, async (req, res) => {
   }
 });
 
+router.post("/notify/payment", async (req, res) => {
+  try {
+    const { userId, status, orderId } = req.body;
+    await pushService.sendPaymentNotification(userId, status, orderId);
+    res.json({ success: true });
+  } catch (error) {
+    console.error("Error sending payment notification:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/notify/new-order", async (req, res) => {
+  const { storeOwnerId, buyerName, orderId } = req.body;
+  await pushService.sendNewOrderToSeller(storeOwnerId, buyerName, orderId);
+  res.json({ success: true });
+});
+
+router.post("/notify/order-status", async (req, res) => {
+  const { userId, orderId, status } = req.body;
+  await pushService.sendOrderNotification(userId, orderId, status);
+  res.json({ success: true });
+});
 module.exports = router;

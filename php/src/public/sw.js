@@ -77,7 +77,7 @@ self.addEventListener("push", (event) => {
         data: data.data || {},
         tag: data.tag || "default",
         renotify: true,
-        requireInteraction: true,
+        requireInteraction: false,
         actions: getActionsForType(data.type),
       };
 
@@ -89,9 +89,9 @@ self.addEventListener("push", (event) => {
       );
       try {
         await self.registration.showNotification(data.title, options);
-        console.log("✅ Notification shown");
+        console.log("Notification shown");
       } catch (err) {
-        console.error("❌ Notification error:", err);
+        console.error("Notification error:", err);
       }
     })()
   );

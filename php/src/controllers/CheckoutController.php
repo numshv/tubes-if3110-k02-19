@@ -213,7 +213,21 @@ class CheckoutController {
 
             $this->cartModel->removeItemsByIds($userId, $cartItemIds);
             $this->db->commit();
-            
+
+            foreach ($groupedItems as $storeName => $storeData) {
+                $stmtOwner = $this->db->prepare("SELECT user_id FROM store WHERE store_id = ?");
+                $stmtOwner->execute([$storeData['store_id']]);
+                $owner = $stmtOwner->fetch();
+
+                if ($owner) {
+                    sendPushToNode('notify/new-order', [
+                        'storeOwnerId' => $owner['user_id'],
+                        'buyerName' => $_SESSION['user_name'],
+                        'orderId' => $orderId
+                    ]);
+                }
+            }
+
             unset($_SESSION['checkout_data']);
             echo json_encode([
                 'status' => 'success',

@@ -175,6 +175,41 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] !== 'BUYER')) {
       </div>
     </div>
 
+    <div class="modal" id="review-modal">
+      <div class="modal-content review-modal-content">
+          <button class="modal-close-btn" id="close-review-modal">&times;</button>
+          <h2 class="modal-title">Beri Ulasan Produk</h2>
+          
+          <form id="review-form" enctype="multipart/form-data">
+              <input type="hidden" name="order_id" id="review-order-id">
+              <input type="hidden" name="product_id" id="review-product-id">
+              
+              <div class="form-group">
+                  <label>Rating</label>
+                  <div class="star-rating">
+                      <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars">★</label>
+                      <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars">★</label>
+                      <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars">★</label>
+                      <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars">★</label>
+                      <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star">★</label>
+                  </div>
+              </div>
+
+              <div class="form-group">
+                  <label for="review-text">Ulasan Anda</label>
+                  <textarea id="review-text" name="review_text" rows="4" placeholder="Bagaimana kualitas produk ini? (Max 500 karakter)" maxlength="500"></textarea>
+              </div>
+
+              <div class="form-group">
+                  <label>Foto (Opsional, Max 3)</label>
+                  <input type="file" name="review_images[]" multiple accept="image/*" id="review-images">
+                  <small>Format: JPG, PNG, WEBP. Max 2MB per file.</small>
+              </div>
+
+              <button type="submit" class="button button-solid" id="submit-review-btn">Kirim Ulasan</button>
+          </form>
+      </div>
+  </div>
     <script src="../public/js/global.js"></script>
     <script src="../public/js/components/TopupModal.js"></script>
     <script src="../public/js/order-history.js"></script>

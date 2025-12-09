@@ -149,7 +149,7 @@ class PaymentController {
                 exit;
             }
 
-            if ($transaction['transaction_status'] == 'settlement') {
+            if ($transaction && ($transaction['transaction_status'] == 'settlement' || $transaction['transaction_status'] == 'capture')) {
                 echo json_encode(['status' => 'success', 'message' => 'Already settled']);
                 exit;
             }
@@ -188,6 +188,12 @@ class PaymentController {
                 $this->addBalanceToUser($userId, $amount);
             }
 
+            sendPushToNode('notify/payment', [
+                'userId' => $userId,
+                'status' => $newStatus,
+                'orderId' => $orderId
+            ]);
+            
             error_log("Webhook Success: Order $orderId status updated to $newStatus");
             echo json_encode(['status' => 'success']);
 
