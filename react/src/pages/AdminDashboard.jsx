@@ -211,12 +211,6 @@ export default function AdminDashboard() {
                       <span className="text-sm text-gray-600">user per halaman</span>
                     </div>
                   </div>
-
-                  {users.length === 0 && (
-                    <p className="text-center text-sm text-gray-500 mt-6">
-                      Tidak ada data pengguna
-                    </p>
-                  )}
                 </>
               )}
             </div>
