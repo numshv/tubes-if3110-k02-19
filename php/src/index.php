@@ -309,6 +309,18 @@ switch($path) {
     }
     break;
 
+  case 'admin/login':
+    if (isLoggedIn() && ($_SESSION['user_role'] ?? '') === 'ADMIN') {
+        header('Location: /app/admin/dashboard');
+        exit;
+    } else if (isLoggedIn() && ($_SESSION['user_role'] ?? '' != 'ADMIN')) {
+        redirectToError(403, 'Akses ditolak');
+        exit;
+    }
+
+    header('Location: /app/admin/login');
+    exit;
+
   default:
     if (preg_match('#^/product/(\d+)$#', $request_uri, $matches)) {
         $productId = $matches[1];

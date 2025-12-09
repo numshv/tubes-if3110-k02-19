@@ -233,4 +233,5 @@ INSERT INTO user_feature_access (user_id, feature_name, is_enabled, reason) VALU
   (NULL, 'auction_enabled', TRUE, NULL);
 
 INSERT INTO users (email, password, role, name, address, balance, created_at, updated_at)
-VALUES ('admin@nimonspedia.com', '$2y$10$8KzO1xKF1Fp8kKcF1234567890abcdefghijklmnopqrstuvwxyz', 'ADMIN', 'System Admin', 'Nimonspedia HQ', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+VALUES ('admin@nimonspedia.com', '$2a$10$MtF8Q945cf2OmvPRyQFz7.8oSTfasUCBOhJt60IOGuNlJtQCjFYey', 'ADMIN', 'System Admin', 'Nimonspedia HQ', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+-- Password: 'Admin-123'
