@@ -6,6 +6,8 @@
   --nimons-green: #03ac0e;
   --nimons-green-dark: #028a0f;
   --nimons-green-light: #e8f5e9;
+  --font-nunito: 'Nunito Sans', sans-serif;
+  --font-jakarta: 'Plus Jakarta Sans', sans-serif;
 }
 
 * {
