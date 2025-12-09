@@ -110,7 +110,6 @@ class PaymentController {
         header('Content-Type: application/json');
 
         try {
-            // 1. Ambil data JSON dari Midtrans
             $json = file_get_contents('php://input');
             $notification = json_decode($json);
 
@@ -120,31 +119,26 @@ class PaymentController {
                 exit;
             }
 
-            // 2. Verifikasi Signature Key (KEAMANAN)
-            // Validasi bahwa request benar-benar dari Midtrans, bukan hacker
             $serverKey = \Midtrans\Config::$serverKey; // Pastikan ini mengambil Server Key dari config
             $orderId = $notification->order_id;
             $statusCode = $notification->status_code;
             $grossAmount = $notification->gross_amount;
             $reqSignature = $notification->signature_key;
 
-            // Rumus Signature Midtrans: SHA512(order_id + status_code + gross_amount + ServerKey)
             $mySignature = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
 
             if ($mySignature !== $reqSignature) {
                 error_log("Invalid Signature Key for Order: $orderId");
-                http_response_code(403); // Forbidden
+                http_response_code(403);
                 echo json_encode(['status' => 'error', 'message' => 'Invalid Signature']);
                 exit;
             }
 
-            // 3. Ambil data transaksi
             $transactionStatus = $notification->transaction_status;
             $paymentType = $notification->payment_type;
             $fraudStatus = $notification->fraud_status ?? 'accept';
             $transactionTime = $notification->transaction_time;
 
-            // 4. Cek Order ID di Database
             $stmt = $this->db->prepare("SELECT * FROM payment_transactions WHERE order_id = :order_id");
             $stmt->execute(['order_id' => $orderId]);
             $transaction = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -155,7 +149,6 @@ class PaymentController {
                 exit;
             }
 
-            // Jika status sudah settlement, jangan diproses lagi (biar saldo ga nambah 2x)
             if ($transaction['transaction_status'] == 'settlement') {
                 echo json_encode(['status' => 'success', 'message' => 'Already settled']);
                 exit;
@@ -163,9 +156,8 @@ class PaymentController {
 
             $userId = $transaction['user_id'];
             $amount = $transaction['gross_amount'];
-            $newStatus = $transactionStatus; // Default
+            $newStatus = $transactionStatus;
 
-            // 5. Logika Update Status (Requirement No. 5)
             $isSuccess = false;
 
             if ($transactionStatus == 'capture') {
@@ -190,11 +182,8 @@ class PaymentController {
                 $newStatus = 'failed';
             }
 
-            // 6. Update Database
-            // Update Transaction Status
             $this->updateTransactionStatus($orderId, $newStatus, $paymentType, $transactionTime, $json);
 
-            // Jika Sukses, Tambah Saldo User (Requirement No. 4)
             if ($isSuccess) {
                 $this->addBalanceToUser($userId, $amount);
             }
