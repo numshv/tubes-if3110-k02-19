@@ -113,61 +113,90 @@ class PaymentController {
             $json = file_get_contents('php://input');
             $notification = json_decode($json);
 
-            error_log('Midtrans Notification: ' . $json);
+            if (!$notification) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Invalid JSON']);
+                exit;
+            }
 
-            $notif = new \Midtrans\Notification();
+            $serverKey = \Midtrans\Config::$serverKey; // Pastikan ini mengambil Server Key dari config
+            $orderId = $notification->order_id;
+            $statusCode = $notification->status_code;
+            $grossAmount = $notification->gross_amount;
+            $reqSignature = $notification->signature_key;
 
-            $orderId = $notif->order_id;
-            $transactionStatus = $notif->transaction_status;
-            $fraudStatus = $notif->fraud_status ?? 'accept';
-            $paymentType = $notif->payment_type;
-            $transactionTime = $notif->transaction_time;
+            $mySignature = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
+
+            if ($mySignature !== $reqSignature) {
+                error_log("Invalid Signature Key for Order: $orderId");
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Invalid Signature']);
+                exit;
+            }
+
+            $transactionStatus = $notification->transaction_status;
+            $paymentType = $notification->payment_type;
+            $fraudStatus = $notification->fraud_status ?? 'accept';
+            $transactionTime = $notification->transaction_time;
 
             $stmt = $this->db->prepare("SELECT * FROM payment_transactions WHERE order_id = :order_id");
             $stmt->execute(['order_id' => $orderId]);
             $transaction = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$transaction) {
-                error_log("Transaction not found: $orderId");
                 http_response_code(404);
                 echo json_encode(['status' => 'error', 'message' => 'Transaction not found']);
                 exit;
             }
 
+            if ($transaction['transaction_status'] == 'settlement') {
+                echo json_encode(['status' => 'success', 'message' => 'Already settled']);
+                exit;
+            }
+
             $userId = $transaction['user_id'];
             $amount = $transaction['gross_amount'];
+            $newStatus = $transactionStatus;
+
+            $isSuccess = false;
 
             if ($transactionStatus == 'capture') {
                 if ($paymentType == 'credit_card') {
-                    if ($fraudStatus == 'accept') {
-                        $this->updateTransactionStatus($orderId, 'settlement', $paymentType, $transactionTime, $json);
-                        $this->addBalanceToUser($userId, $amount);
-                        error_log("Payment success (capture): $orderId, amount: $amount");
+                    if ($fraudStatus == 'challenge') {
+                        $newStatus = 'challenge';
+                    } else {
+                        $newStatus = 'settlement';
+                        $isSuccess = true;
                     }
                 }
             } else if ($transactionStatus == 'settlement') {
-                // Payment success
-                $this->updateTransactionStatus($orderId, 'settlement', $paymentType, $transactionTime, $json);
-                $this->addBalanceToUser($userId, $amount);
-                error_log("Payment success (settlement): $orderId, amount: $amount");
+                $newStatus = 'settlement';
+                $isSuccess = true;
             } else if ($transactionStatus == 'pending') {
-                // Payment pending
-                $this->updateTransactionStatus($orderId, 'pending', $paymentType, $transactionTime, $json);
-                error_log("Payment pending: $orderId");
-            } else if ($transactionStatus == 'deny' || $transactionStatus == 'expire' || $transactionStatus == 'cancel') {
-                // Payment failed
-                $this->updateTransactionStatus($orderId, $transactionStatus, $paymentType, $transactionTime, $json);
-                error_log("Payment failed: $orderId, status: $transactionStatus");
+                $newStatus = 'pending';
+            } else if ($transactionStatus == 'deny') {
+                $newStatus = 'failed';
+            } else if ($transactionStatus == 'expire') {
+                $newStatus = 'expired';
+            } else if ($transactionStatus == 'cancel') {
+                $newStatus = 'failed';
             }
 
+            $this->updateTransactionStatus($orderId, $newStatus, $paymentType, $transactionTime, $json);
+
+            if ($isSuccess) {
+                $this->addBalanceToUser($userId, $amount);
+            }
+
+            error_log("Webhook Success: Order $orderId status updated to $newStatus");
             echo json_encode(['status' => 'success']);
 
         } catch (Exception $e) {
-            error_log('Midtrans notification error: ' . $e->getMessage());
+            error_log('Webhook Error: ' . $e->getMessage());
             http_response_code(500);
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
         }
-    }    
+    } 
 
     public function checkPaymentStatus() {
         header('Content-Type: application/json');
