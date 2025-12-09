@@ -7,13 +7,11 @@ const API_BASE_URL = import.meta.env.VITE_NODE_API_URL || "http://localhost:3000
 export function AdminAuthProvider({ children }) {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(null);
 
   useEffect(() => {
     // check storage
     const storedToken = localStorage.getItem("adminToken");
     if (storedToken) {
-      setToken(storedToken);
       verifyToken(storedToken);
     } else {
       setLoading(false);
@@ -36,18 +34,15 @@ export function AdminAuthProvider({ children }) {
           setAdmin(data.data.user);
         } else {
           localStorage.removeItem("adminToken"); // hapus
-          setToken(null);
           setAdmin(null);
         }
       } else {
         localStorage.removeItem("adminToken");
-        setToken(null);
         setAdmin(null);
       }
     } catch (error) {
       console.error("Token verification error:", error);
       localStorage.removeItem("adminToken");
-      setToken(null);
       setAdmin(null);
     } finally {
       setLoading(false);
@@ -71,7 +66,6 @@ export function AdminAuthProvider({ children }) {
         const { token: newToken, user } = data.data;
         
         localStorage.setItem("adminToken", newToken);
-        setToken(newToken);
         setAdmin(user);
 
         return { success: true, message: data.message };
@@ -86,11 +80,12 @@ export function AdminAuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      if (token) {
+      const currentToken = localStorage.getItem("adminToken");
+      if (currentToken) {
         await fetch(`${API_BASE_URL}/api/admin/logout`, {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${currentToken}`,
             "Content-Type": "application/json",
           },
         });
@@ -99,20 +94,19 @@ export function AdminAuthProvider({ children }) {
       console.error("Logout error:", error);
     } finally {
       localStorage.removeItem("adminToken");
-      setToken(null);
       setAdmin(null);
     }
   };
 
   const getAuthHeader = () => {
-    return token ? `Bearer ${token}` : null;
+    const currentToken = localStorage.getItem("adminToken");
+    return currentToken ? `Bearer ${currentToken}` : null;
   };
 
   const value = {
     admin,
-    token,
     loading,
-    isAuthenticated: !!admin && !!token,
+    isAuthenticated: !!admin,
     isAdmin: admin?.role === "ADMIN",
     login,
     logout,

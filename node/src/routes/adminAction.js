@@ -6,17 +6,13 @@ const router = express.Router();
 
 /**
  * GET /api/admin-action/users
- * Query params: limit, search, role, page
  */
 router.get("/users", verifyJWT, verifyAdminRole, async (req, res) => {
   try {
-    const { limit = 10, search = "", role = "", page = 1 } = req.query;
+    const { limit = 5, search = "", role = "", cursor = null, direction = "next" } = req.query;
     const parsedLimit = parseInt(limit);
-    const parsedPage = parseInt(page);
-    const offset = (parsedPage - 1) * parsedLimit;
 
-    let userQuery = `SELECT user_id, name, email, role FROM users`;
-    let countQuery = `SELECT COUNT(*) FROM users`;
+    let userQuery = `SELECT user_id, name, email, role, balance, created_at FROM users`;
 
     const params = [];
     const conditions = [];
@@ -32,25 +28,34 @@ router.get("/users", verifyJWT, verifyAdminRole, async (req, res) => {
       params.push(role.toUpperCase());
     }
 
-    // Always exclude ADMIN role
     conditions.push(`role != 'ADMIN'`);
+
+    if (cursor) {
+      if (direction === "prev") {
+        conditions.push(`user_id > $${params.length + 1}`);
+      } else {
+        conditions.push(`user_id < $${params.length + 1}`);
+      }
+      params.push(parseInt(cursor));
+    }
 
     const whereClause = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
     
     userQuery += whereClause;
-    countQuery += whereClause;
 
-    // Get total count
-    const countResult = await pool.query(countQuery, params);
-    const totalUsers = parseInt(countResult.rows[0].count);
-    const totalPages = Math.ceil(totalUsers / parsedLimit);
-
-    // Get users for current page
-    userQuery += ` ORDER BY user_id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
-    params.push(parsedLimit, offset);
+    if (direction === "prev") {
+      userQuery += ` ORDER BY user_id ASC LIMIT $${params.length + 1}`;
+    } else {
+      userQuery += ` ORDER BY user_id DESC LIMIT $${params.length + 1}`;
+    }
+    params.push(parsedLimit);
 
     const userResult = await pool.query(userQuery, params);
-    const users = userResult.rows;
+    let users = userResult.rows;
+
+    if (direction === "prev") {
+      users = users.reverse();
+    }
 
     if (users.length > 0) {
       const userIds = users.map(u => u.user_id);
@@ -78,13 +83,17 @@ router.get("/users", verifyJWT, verifyAdminRole, async (req, res) => {
       });
     }
 
+    const nextCursor = users.length > 0 ? users[users.length - 1].user_id : null;
+    const prevCursor = users.length > 0 ? users[0].user_id : null;
+    const hasMore = users.length === parsedLimit;
+
     return res.status(200).json({
       success: true,
       data: {
         users,
-        currentPage: parsedPage,
-        totalPages,
-        totalUsers,
+        nextCursor,
+        prevCursor,
+        hasMore,
       },
     });
   } catch (error) {

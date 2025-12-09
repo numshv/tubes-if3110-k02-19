@@ -51,12 +51,13 @@ export function useAdminApi() {
 
   const adminActions = {
     // user 
-    getUsers: (cursor = null, limit = 10, search = "", role = "", page = 1) => {
+    getUsers: (cursor = null, limit = 5, search = "", role = "", direction = "next") => {
       const params = new URLSearchParams();
       params.append("limit", limit);
-      params.append("page", page);
+      if (cursor) params.append("cursor", cursor);
       if (search) params.append("search", search);
       if (role) params.append("role", role);
+      if (direction) params.append("direction", direction);
       return get(`/api/admin-action/users?${params.toString()}`);
     },
     

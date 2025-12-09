@@ -90,7 +90,7 @@ export default function FeatureFlagsModal({ user, onClose, onSave }) {
           {Object.entries(flags).map(([flagName, config]) => {
             const currentStatus = getCurrentStatus(flagName);
             return (
-              <div key={flagName} className="border border-gray-200 rounded-lg p-4">
+              <div key={flagName} className={`border rounded-lg p-4 ${!config.is_enabled ? "bg-red-50 border-red-300" : "bg-white border-gray-200"}`}>
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <label className="text-sm font-medium text-gray-900">

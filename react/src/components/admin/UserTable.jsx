@@ -1,6 +1,5 @@
 import { useState } from "react";
 import FeatureFlagsModal from "./FeatureFlagsModal";
-import FeatureFlagBadge from "./FeatureFlagBadge";
 
 export default function UserTable({ users, onManageFlags }) {
   const [selectedUser, setSelectedUser] = useState(null);
@@ -16,16 +15,10 @@ export default function UserTable({ users, onManageFlags }) {
 
   const getRoleBadgeColor = (role) => {
     const colors = {
-      ADMIN: "bg-purple-100 text-purple-800",
       SELLER: "bg-blue-100 text-blue-800",
       BUYER: "bg-green-100 text-green-800",
     };
     return colors[role] || "bg-gray-100 text-gray-800";
-  };
-
-  const getFeatureFlagStatus = (user, featureName) => {
-    const flag = user.feature_flags?.find(f => f.feature_name === featureName);
-    return flag ? flag.is_enabled : true; // Default to enabled if not found
   };
 
   if (users.length === 0) {
@@ -45,7 +38,6 @@ export default function UserTable({ users, onManageFlags }) {
           />
         </svg>
         <h3 className="mt-2 text-sm font-medium text-gray-900">Tidak ada user ditemukan</h3>
-        <p className="mt-1 text-sm text-gray-500">Coba ubah kata kunci pencarian.</p>
       </div>
     );
   }
@@ -70,7 +62,10 @@ export default function UserTable({ users, onManageFlags }) {
                   Role
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Feature Flags
+                  Balance
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Tanggal Daftar
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Aksi
@@ -98,21 +93,15 @@ export default function UserTable({ users, onManageFlags }) {
                       {user.role}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex flex-wrap gap-1">
-                      <FeatureFlagBadge
-                        featureName="auction_enabled"
-                        isEnabled={getFeatureFlagStatus(user, "auction_enabled")}
-                      />
-                      <FeatureFlagBadge
-                        featureName="chat_enabled"
-                        isEnabled={getFeatureFlagStatus(user, "chat_enabled")}
-                      />
-                      <FeatureFlagBadge
-                        featureName="checkout_enabled"
-                        isEnabled={getFeatureFlagStatus(user, "checkout_enabled")}
-                      />
-                    </div>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    Rp {user.balance?.toLocaleString('id-ID') || '0'}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {new Date(user.created_at).toLocaleDateString('id-ID', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric'
+                    })}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <button
@@ -144,21 +133,20 @@ export default function UserTable({ users, onManageFlags }) {
                   {user.role}
                 </span>
               </div>
-              <div className="mb-3">
-                <p className="text-gray-500 text-xs mb-1">Feature Flags</p>
-                <div className="flex flex-wrap gap-1">
-                  <FeatureFlagBadge
-                    featureName="auction_enabled"
-                    isEnabled={getFeatureFlagStatus(user, "auction_enabled")}
-                  />
-                  <FeatureFlagBadge
-                    featureName="chat_enabled"
-                    isEnabled={getFeatureFlagStatus(user, "chat_enabled")}
-                  />
-                  <FeatureFlagBadge
-                    featureName="checkout_enabled"
-                    isEnabled={getFeatureFlagStatus(user, "checkout_enabled")}
-                  />
+              <div className="mb-3 grid grid-cols-2 gap-2 text-sm">
+                <div>
+                  <p className="text-gray-500 text-xs">Balance</p>
+                  <p className="text-gray-900 font-medium">Rp {user.balance?.toLocaleString('id-ID') || '0'}</p>
+                </div>
+                <div>
+                  <p className="text-gray-500 text-xs">Tanggal Daftar</p>
+                  <p className="text-gray-900">
+                    {new Date(user.created_at).toLocaleDateString('id-ID', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric'
+                    })}
+                  </p>
                 </div>
               </div>
               <button

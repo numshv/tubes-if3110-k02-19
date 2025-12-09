@@ -13,24 +13,28 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRole, setSelectedRole] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [prevCursor, setPrevCursor] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [cursorHistory, setCursorHistory] = useState([null]);
   const [globalFlags, setGlobalFlags] = useState([]);
   
   const api = useAdminApi();
   const { showToast } = useToast();
   const isMounted = useRef(true);
 
-  const fetchUsers = async (page = 1, search = "", role = "") => {
+  const fetchUsers = async (cursor = null, search = "", role = "", direction = "next", limit = pageSize) => {
     try {
       setLoading(true);
 
-      const response = await api.getUsers(null, 10, search, role, page);
+      const response = await api.getUsers(cursor, limit, search, role, direction);
       
       if (response.success && isMounted.current) {
         setUsers(response.data.users);
-        setTotalPages(response.data.totalPages);
-        setCurrentPage(response.data.currentPage);
+        setNextCursor(response.data.nextCursor);
+        setPrevCursor(response.data.prevCursor);
+        setHasMore(response.data.hasMore);
       }
     } catch (error) {
       console.error("Error fetching users:", error);
@@ -69,19 +73,37 @@ export default function AdminDashboard() {
 
   const handleSearch = (query) => {
     setSearchQuery(query);
-    setCurrentPage(1);
-    fetchUsers(1, query, selectedRole);
+    setCursorHistory([null]);
+    fetchUsers(null, query, selectedRole, "next");
   };
 
   const handleRoleChange = (role) => {
     setSelectedRole(role);
-    setCurrentPage(1);
-    fetchUsers(1, searchQuery, role);
+    setCursorHistory([null]);
+    fetchUsers(null, searchQuery, role, "next");
   };
 
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-    fetchUsers(page, searchQuery, selectedRole);
+  const handleNext = () => {
+    if (hasMore && nextCursor) {
+      setCursorHistory(prev => [...prev, nextCursor]);
+      fetchUsers(nextCursor, searchQuery, selectedRole, "next");
+    }
+  };
+
+  const handlePrev = () => {
+    if (cursorHistory.length > 1) {
+      const newHistory = [...cursorHistory];
+      newHistory.pop();
+      const prevCursorFromHistory = newHistory[newHistory.length - 1];
+      setCursorHistory(newHistory);
+      fetchUsers(prevCursorFromHistory, searchQuery, selectedRole, "next");
+    }
+  };
+
+  const handlePageSizeChange = (newSize) => {
+    setPageSize(newSize);
+    setCursorHistory([null]);
+    fetchUsers(null, searchQuery, selectedRole, "next", newSize);
   };
 
   const handleManageUserFlags = async (userId, flags) => {
@@ -89,7 +111,8 @@ export default function AdminDashboard() {
       const response = await api.updateUserFeatureFlags(userId, flags);
       if (response.success) {
         showToast("Feature flags berhasil diperbarui", "success");
-        fetchUsers(currentPage, searchQuery, selectedRole);
+        const currentCursor = cursorHistory[cursorHistory.length - 1];
+        fetchUsers(currentCursor, searchQuery, selectedRole, "next");
       }
     } catch (error) {
       console.error("Error updating user flags:", error);
@@ -137,7 +160,9 @@ export default function AdminDashboard() {
               </div>
 
               {loading ? (
-                <LoadingSpinner />
+                <div className="flex w-full items-center justify-center">
+                  <LoadingSpinner />
+                </div>
               ) : (
                 <>
                   <UserTable
@@ -145,57 +170,47 @@ export default function AdminDashboard() {
                     onManageFlags={handleManageUserFlags}
                   />
 
-                  {totalPages > 1 && (
-                    <div className="mt-6 flex justify-center items-center gap-2">
-                      <button
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        disabled={currentPage === 1}
-                        className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      >
-                        Sebelumnya
-                      </button>
-                      
-                      <div className="flex items-center gap-1">
-                        {[...Array(totalPages)].map((_, index) => {
-                          const page = index + 1;
-                          if (
-                            page === 1 ||
-                            page === totalPages ||
-                            (page >= currentPage - 1 && page <= currentPage + 1)
-                          ) {
-                            return (
-                              <button
-                                key={page}
-                                onClick={() => handlePageChange(page)}
-                                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                                  currentPage === page
-                                    ? "bg-nimons-green text-white"
-                                    : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-                                }`}
-                              >
-                                {page}
-                              </button>
-                            );
-                          } else if (page === currentPage - 2 || page === currentPage + 2) {
-                            return (
-                              <span key={page} className="px-2 text-gray-500">
-                                ...
-                              </span>
-                            );
-                          }
-                          return null;
-                        })}
-                      </div>
+                  <div className="mt-6 space-y-4">
+                    {(cursorHistory.length > 1 || hasMore) && (
+                      <div className="flex justify-center items-center gap-4">
+                        <button
+                          onClick={handlePrev}
+                          disabled={cursorHistory.length <= 1}
+                          className="px-6 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          ← Previous
+                        </button>
 
-                      <button
-                        onClick={() => handlePageChange(currentPage + 1)}
-                        disabled={currentPage === totalPages}
-                        className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      >
-                        Selanjutnya
-                      </button>
+                        <button
+                          onClick={handleNext}
+                          disabled={!hasMore}
+                          className="px-6 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          Next →
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="flex justify-center items-center gap-3">
+                      <span className="text-sm text-gray-600">Tampilkan:</span>
+                      <div className="flex gap-2">
+                        {[5, 10, 15, 20].map((size) => (
+                          <button
+                            key={size}
+                            onClick={() => handlePageSizeChange(size)}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                              pageSize === size
+                                ? "bg-nimons-green text-white"
+                                : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="text-sm text-gray-600">user per halaman</span>
                     </div>
-                  )}
+                  </div>
 
                   {users.length === 0 && (
                     <p className="text-center text-sm text-gray-500 mt-6">
