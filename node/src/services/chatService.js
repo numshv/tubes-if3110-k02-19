@@ -6,7 +6,7 @@ const { escape } = require("html-escaper");
 class ChatService {
   constructor(io, socketHandler = null) {
     this.io = io;
-    this.socketHandler = socketHandler; // Reference to ChatSocketHandler for checking online status
+    this.socketHandler = socketHandler;
     this.typingUsers = new Map();
   }
 
@@ -267,7 +267,7 @@ class ChatService {
           messageType,
           sanitizedContent,
           productId,
-          isRecipientOnline, // Set is_delivered based on recipient online status
+          isRecipientOnline,
         ]
       );
 
@@ -423,7 +423,7 @@ class ChatService {
       let partnerInfo;
       if (role === "BUYER") {
         const storeInfo = await pool.query(
-          `SELECT store_id, store_name, store_logo_path FROM store WHERE store_id = $1`,
+          `SELECT store_id, user_id, store_name, store_logo_path FROM store WHERE store_id = $1`,
           [storeId]
         );
         partnerInfo = storeInfo.rows[0];

@@ -22,6 +22,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     checkInitialHeight(button);
+    const productId = document.querySelector('input[name="product_id"]').value; // Ambil dari hidden input add-to-cart
+    loadReviews(productId);
   });
 
   function checkInitialHeight(button) {
@@ -102,7 +104,86 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Function to start chat with a store
+let reviewPage = 1;
+const renderedReviewIds = new Set();
+function loadReviews(productId) {
+  fetch(`/api/reviews/list?product_id=${productId}&page=${reviewPage}`)
+    .then((res) => res.json())
+    .then((data) => {
+      if (data.status === "success") {
+        renderReviewStats(data.data.stats);
+        renderReviews(data.data.reviews);
+
+        const loadMoreBtn = document.getElementById("load-more-reviews");
+        if (data.data.has_more) {
+          loadMoreBtn.style.display = "block";
+          loadMoreBtn.onclick = () => {
+            reviewPage++;
+            loadReviews(productId);
+          };
+        } else {
+          loadMoreBtn.style.display = "none";
+        }
+      }
+    });
+}
+
+function renderReviewStats(stats) {
+  if (!stats) return;
+  const container = document.getElementById("review-stats-container");
+  container.innerHTML = `
+        <div class="rating-big">
+            <span class="score">${parseFloat(stats.average_rating).toFixed(
+              1
+            )}</span>
+            <span class="out-of">/ 5.0</span>
+            <div class="total-count">(${stats.total_reviews} ulasan)</div>
+        </div>
+        `;
+}
+
+function renderReviews(reviews) {
+  const list = document.getElementById("reviews-list");
+  if ((!reviews || reviews.length === 0) && reviewPage === 1) {
+    list.innerHTML = `
+            <div class="empty-reviews-state" style="text-align: center; padding: 30px; background: #f9f9f9; border-radius: 8px; margin-top: 10px;">
+                <p style="font-weight: 600; color: #40444E;">Belum ada ulasan untuk produk ini.</p>
+                <span style="font-size: 13px; color: #999;">Jadilah yang pertama memberikan ulasan!</span>
+            </div>
+        `;
+    return;
+  }
+  reviews.forEach((review) => {
+    if (renderedReviewIds.has(review.review_id)) {
+      return;
+    }
+
+    renderedReviewIds.add(review.review_id);
+    const stars = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+
+    let imagesHtml = "";
+    if (review.images && review.images.length > 0) {
+      imagesHtml = '<div class="review-images">';
+      review.images.forEach((img) => {
+        imagesHtml += `<img src="${img}" class="review-img-thumb" onclick="window.open(this.src)">`;
+      });
+      imagesHtml += "</div>";
+    }
+
+    const item = document.createElement("div");
+    item.className = "review-item";
+    item.innerHTML = `
+            <div class="review-header">
+                <span class="reviewer-name">${review.user_name}</span>
+                <span class="review-date">${review.created_at_formatted}</span>
+            </div>
+            <div class="review-stars">${stars}</div>
+            <p class="review-text">${review.review_text}</p>
+            ${imagesHtml}
+        `;
+    list.appendChild(item);
+  });
+}
 function startChatWithStore(storeId) {
   if (!storeId) {
     showToast("Store ID tidak valid", "error");
@@ -123,7 +204,6 @@ function startChatWithStore(storeId) {
     .then((data) => {
       hideLoading();
       if (data.success) {
-        // Redirect to chat page
         window.location.href =
           data.redirect_url || `/app/chat?store=${storeId}`;
       } else {

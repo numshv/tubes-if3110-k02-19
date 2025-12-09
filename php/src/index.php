@@ -18,6 +18,7 @@ require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/ChatController.php';
 require_once __DIR__ . '/controllers/SessionController.php';
 require_once __DIR__ . '/controllers/PaymentController.php';
+require_once __DIR__ . '/controllers/ReviewController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -35,8 +36,10 @@ $CheckoutController = new CheckoutController();
 $chatController = new ChatController();
 $sessionController = new SessionController();
 $paymentController = new PaymentController();
+$reviewController = new ReviewController();
 
-if (isset($_SESSION['checkout_data']) && !in_array($path, ['checkout', 'checkout/process'])) {
+if (isset($_SESSION['checkout_data']) && !in_array($path, ['checkout', 'checkout/process']) && 
+    strpos($path, 'api/') !== 0) {
     unset($_SESSION['checkout_data']);
 }
 
@@ -320,7 +323,17 @@ switch($path) {
 
     header('Location: /app/admin/login');
     exit;
-
+  case 'api/reviews/list':
+    $reviewController->getReviews();
+    break;
+        
+  case 'api/reviews/submit':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $reviewController->submit();
+    } else {
+        http_response_code(405);
+    }
+    break;
   default:
     if (preg_match('#^/product/(\d+)$#', $request_uri, $matches)) {
         $productId = $matches[1];

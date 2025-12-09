@@ -29,6 +29,20 @@ class ChatSocketHandler {
         console.log(`User disconnected: ${socket.user.userId}`);
         this.removeUserSocket(socket.user.userId, socket.id);
       });
+      socket.broadcast.emit("user:online", { userId: socket.user.userId });
+
+      socket.on("disconnect", () => {
+        this.removeUserSocket(socket.user.userId, socket.id);
+
+        if (!this.isUserOnline(socket.user.userId)) {
+          socket.broadcast.emit("user:offline", { userId: socket.user.userId });
+        }
+      });
+
+      socket.on("user:check_status", ({ userId }) => {
+        const isOnline = this.isUserOnline(userId);
+        socket.emit("user:status", { userId, isOnline });
+      });
     });
   }
 

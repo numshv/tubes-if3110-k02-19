@@ -21,10 +21,13 @@ export default function ChatRoom({
   const { showToast } = useToast();
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
+
   const [typingUsers, setTypingUsers] = useState([]);
   const [showProductPicker, setShowProductPicker] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
+  const [partnerOnline, setPartnerOnline] = useState(false); // State untuk status online
+
   const typingTimeoutRef = useRef(null);
   const lastMessageCountRef = useRef(0);
 
@@ -65,7 +68,14 @@ export default function ChatRoom({
   useEffect(() => {
     if (!socket || !room) return;
 
-    socket.on("chat:typing", ({ userId, name }) => {
+    const targetUserId = room.partner?.user_id;
+
+    if (targetUserId) {
+      socket.emit("user:check_status", { userId: targetUserId });
+    }
+
+    // Handler Events
+    const handleTyping = ({ userId, name }) => {
       if (userId !== currentUserId) {
         setTypingUsers((prev) => {
           if (!prev.find((u) => u.userId === userId)) {
@@ -74,15 +84,37 @@ export default function ChatRoom({
           return prev;
         });
       }
-    });
+    };
 
-    socket.on("chat:stop_typing", ({ userId }) => {
+    const handleStopTyping = ({ userId }) => {
       setTypingUsers((prev) => prev.filter((u) => u.userId !== userId));
-    });
+    };
 
+    const handleUserStatus = ({ userId, isOnline }) => {
+      if (userId === targetUserId) setPartnerOnline(isOnline);
+    };
+
+    const handleUserOnline = ({ userId }) => {
+      if (userId === targetUserId) setPartnerOnline(true);
+    };
+
+    const handleUserOffline = ({ userId }) => {
+      if (userId === targetUserId) setPartnerOnline(false);
+    };
+
+    socket.on("chat:typing", handleTyping);
+    socket.on("chat:stop_typing", handleStopTyping);
+    socket.on("user:status", handleUserStatus);
+    socket.on("user:online", handleUserOnline);
+    socket.on("user:offline", handleUserOffline);
+
+    // Cleanup
     return () => {
-      socket.off("chat:typing");
-      socket.off("chat:stop_typing");
+      socket.off("chat:typing", handleTyping);
+      socket.off("chat:stop_typing", handleStopTyping);
+      socket.off("user:status", handleUserStatus);
+      socket.off("user:online", handleUserOnline);
+      socket.off("user:offline", handleUserOffline);
     };
   }, [socket, room, currentUserId]);
 
@@ -110,21 +142,6 @@ export default function ChatRoom({
     async (content, messageType = "text", productId = null) => {
       if (!socket || !room) return;
 
-      const tempId = `temp-${Date.now()}`;
-      const optimisticMessage = {
-        message_id: tempId,
-        store_id: room.store_id,
-        buyer_id: room.buyer_id,
-        sender_id: currentUserId,
-        message_type: messageType,
-        content,
-        product_id: productId,
-        is_read: false,
-        created_at: new Date().toISOString(),
-        sender_name: "Anda",
-        isOptimistic: true,
-      };
-
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
       }
@@ -141,7 +158,7 @@ export default function ChatRoom({
         productId,
       });
     },
-    [socket, room, currentUserId]
+    [socket, room]
   );
 
   const handleImageUpload = useCallback(
@@ -226,16 +243,22 @@ export default function ChatRoom({
       </div>
     );
   }
+
+  const partnerName = room.partner?.store_name || room.partner?.name || "Chat";
+  const partnerImage = room.partner?.store_logo_path;
+  const partnerInitial = (partnerName[0] || "?").toUpperCase();
+
   return (
-    <div className="flex-1 flex flex-col bg-white relative">
-      <div className="p-4 border-b flex items-center gap-3">
+    <div className="flex-1 flex flex-col bg-white relative h-full">
+      {/* --- HEADER --- */}
+      <div className="p-3 border-b flex items-center gap-3 bg-white shadow-sm z-10">
         {onBack && (
           <button
             onClick={onBack}
-            className="p-2 hover:bg-gray-100 rounded-full"
+            className="p-2 hover:bg-gray-100 rounded-full md:hidden"
           >
             <svg
-              className="w-6 h-6"
+              className="w-6 h-6 text-gray-600"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -249,47 +272,69 @@ export default function ChatRoom({
             </svg>
           </button>
         )}
-        <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-          {room.partner?.store_logo_path ? (
-            <img
-              src={room.partner.store_logo_path}
-              alt=""
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <span className="text-lg text-gray-500">
-              {(
-                room.partner?.store_name?.[0] ||
-                room.partner?.name?.[0] ||
-                "?"
-              ).toUpperCase()}
-            </span>
-          )}
-        </div>{" "}
-        <div className="flex-1">
-          <h2 className="font-semibold text-gray-900">
-            {userRole === "BUYER" && room.partner?.store_id ? (
-              <a
-                href={`/store/${room.partner.store_id}`}
-                className="hover:text-nimons-green hover:underline"
-              >
-                {room.partner?.store_name || room.partner?.name || "Chat"}
-              </a>
+
+        <div className="relative">
+          <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border border-gray-100">
+            {partnerImage ? (
+              <img
+                src={partnerImage}
+                alt={partnerName}
+                className="w-full h-full object-cover"
+              />
             ) : (
-              room.partner?.store_name || room.partner?.name || "Chat"
+              <span className="text-lg font-bold text-gray-500">
+                {partnerInitial}
+              </span>
             )}
-          </h2>
-          {typingUsers.length > 0 && (
-            <p className="text-sm text-nimons-green">
-              {typingUsers.map((u) => u.name).join(", ")} sedang mengetik...
-            </p>
-          )}
+          </div>
+          <span
+            className={`absolute bottom-0 right-0 block h-3 w-3 rounded-full ring-2 ring-white ${
+              partnerOnline ? "bg-green-500" : "bg-gray-400"
+            }`}
+            title={partnerOnline ? "Online" : "Offline"}
+          ></span>
         </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline gap-2">
+            <h2 className="font-semibold text-gray-900 truncate">
+              {userRole === "BUYER" && room.partner?.store_id ? (
+                <a
+                  href={`/store/${room.partner.store_id}`}
+                  className="hover:text-nimons-green hover:underline"
+                >
+                  {partnerName}
+                </a>
+              ) : (
+                partnerName
+              )}
+            </h2>
+          </div>
+
+          <div className="text-xs min-h-[1.25em]">
+            {typingUsers.length > 0 ? (
+              <span className="text-nimons-green font-medium animate-pulse">
+                {typingUsers.length === 1
+                  ? "sedang mengetik..."
+                  : `${typingUsers.length} orang mengetik...`}
+              </span>
+            ) : (
+              <span
+                className={`${
+                  partnerOnline ? "text-green-600" : "text-gray-500"
+                }`}
+              >
+                {partnerOnline ? "Online" : "Offline"}
+              </span>
+            )}
+          </div>
+        </div>
+
         {userRole === "BUYER" && room.partner?.store_id && (
           <a
             href={`/store/${room.partner.store_id}`}
-            className="p-2 text-gray-500 hover:text-nimons-green hover:bg-gray-100 rounded-full transition-colors"
-            title="Lihat Toko"
+            className="p-2 text-gray-500 hover:text-nimons-green hover:bg-gray-50 rounded-full transition-colors"
+            title="Kunjungi Toko"
           >
             <svg
               className="w-5 h-5"
@@ -311,35 +356,40 @@ export default function ChatRoom({
       <div
         ref={messagesContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto p-4 space-y-4"
+        className="flex-1 overflow-y-auto p-4 space-y-6 bg-gray-50 scroll-smooth"
       >
         {loadingMessages && hasMoreMessages && (
           <div className="flex justify-center py-2">
             <LoadingSpinner size="sm" />
           </div>
         )}
+
         {Object.entries(groupedMessages).map(([date, dateMessages]) => (
           <div key={date}>
-            <div className="flex items-center justify-center my-4">
-              <div className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
+            <div className="flex items-center justify-center mb-4 sticky top-0 z-0">
+              <div className="bg-gray-200/80 backdrop-blur-sm text-gray-600 text-xs px-3 py-1 rounded-full shadow-sm">
                 {date}
               </div>
             </div>
 
-            {dateMessages.map((message) => (
-              <MessageBubble
-                key={message.message_id}
-                message={message}
-                isOwn={message.sender_id === currentUserId}
-              />
-            ))}
+            <div className="space-y-1">
+              {dateMessages.map((message) => (
+                <MessageBubble
+                  key={message.message_id}
+                  message={message}
+                  isOwn={message.sender_id === currentUserId}
+                />
+              ))}
+            </div>
           </div>
-        ))}{" "}
+        ))}
+
         {typingUsers.length > 0 && (
-          <div className="flex justify-start">
+          <div className="flex justify-start animate-fade-in-up">
             <TypingIndicator />
           </div>
         )}
+
         <div ref={messagesEndRef} />
       </div>
 
@@ -349,7 +399,7 @@ export default function ChatRoom({
             scrollToBottom();
             setShouldAutoScroll(true);
           }}
-          className="absolute bottom-24 right-6 p-3 bg-nimons-green text-white rounded-full shadow-lg hover:bg-nimons-green-dark transition-all transform hover:scale-105 z-10"
+          className="absolute bottom-24 right-6 p-3 bg-nimons-green text-white rounded-full shadow-lg hover:bg-nimons-green-dark transition-all transform hover:scale-105 z-10 flex items-center justify-center"
           title="Scroll ke bawah"
         >
           <svg

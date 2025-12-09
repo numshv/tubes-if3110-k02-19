@@ -495,3 +495,85 @@ body {
   margin-bottom: 5px;
   margin-top: 0;
 }
+
+.empty-reviews-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  text-align: center;
+  border: 1px dashed #ddd;
+  margin-top: 20px;
+}
+
+.empty-reviews-state p {
+  font-weight: 600;
+  margin: 0 0 5px 0;
+  font-size: 15px;
+  color: #40444e;
+}
+
+.review-item {
+  border-bottom: 1px solid #eee;
+  padding: 15px 0;
+}
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.reviewer-name {
+  font-weight: bold;
+  font-size: 14px;
+}
+.review-date {
+  font-size: 12px;
+  color: #999;
+}
+.review-stars {
+  color: #ffc107;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+.review-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.5;
+}
+.review-images {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.review-img-thumb {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid #eee;
+}
+
+.rating-big {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+.rating-big .score {
+  font-size: 32px;
+  font-weight: 800;
+  color: #40444e;
+}
+.rating-big .out-of {
+  font-size: 14px;
+  color: #999;
+}
+.rating-big .total-count {
+  font-size: 14px;
+  color: #666;
+  margin-left: 5px;
+}
