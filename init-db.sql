@@ -147,6 +147,7 @@ CREATE TABLE chat_messages (
   message_type Message_Type NOT NULL DEFAULT 'text',
   content TEXT NOT NULL,
   product_id INTEGER DEFAULT NULL,
+  is_delivered BOOLEAN NOT NULL DEFAULT FALSE,
   is_read BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (store_id, buyer_id) REFERENCES chat_room(store_id, buyer_id) ON DELETE CASCADE,

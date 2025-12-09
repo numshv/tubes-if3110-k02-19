@@ -73,9 +73,7 @@ export default function MessageBubble({ message, isOwn }) {
             {message.sender_name}
           </p>
         )}
-
-        {renderContent()}
-
+        {renderContent()}{" "}
         <div
           className={`flex items-center gap-1 mt-1 text-xs ${
             isOwn ? "text-green-100 justify-end" : "text-gray-500 justify-start"
@@ -85,6 +83,7 @@ export default function MessageBubble({ message, isOwn }) {
           {isOwn && (
             <span>
               {message.isOptimistic ? (
+                // Clock icon - sending
                 <svg
                   className="w-4 h-4"
                   fill="none"
@@ -100,6 +99,14 @@ export default function MessageBubble({ message, isOwn }) {
                 </svg>
               ) : message.is_read ? (
                 <svg
+                  className="w-4 h-4 text-blue-400"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z" />
+                </svg>
+              ) : message.is_delivered ? (
+                <svg
                   className="w-4 h-4"
                   fill="currentColor"
                   viewBox="0 0 24 24"
@@ -107,6 +114,7 @@ export default function MessageBubble({ message, isOwn }) {
                   <path d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z" />
                 </svg>
               ) : (
+                // Single checkmark (gray) - sent
                 <svg
                   className="w-4 h-4"
                   fill="none"

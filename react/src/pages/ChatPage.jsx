@@ -26,9 +26,10 @@ export default function ChatPage() {
   const [messageCursor, setMessageCursor] = useState(null);
   const [isMobileView, setIsMobileView] = useState(window.innerWidth < 768);
   const [showSidebar, setShowSidebar] = useState(true);
-
   const storeIdParam = searchParams.get("store");
   const buyerIdParam = searchParams.get("buyer");
+
+  const hasProcessedUrlParams = useRef(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -69,9 +70,89 @@ export default function ChatPage() {
       checkFeatureStatus();
     }
   }, [isAuthenticated, navigate]);
+  const handleMessagesRead = useCallback(
+    ({ readerId, storeId, buyerId }) => {
+      setMessages((prev) =>
+        prev.map((msg) => {
+          if (
+            msg.store_id === storeId &&
+            msg.buyer_id === buyerId &&
+            msg.sender_id === user?.userId &&
+            !msg.is_read
+          ) {
+            return { ...msg, is_read: true, is_delivered: true };
+          }
+          return msg;
+        })
+      );
+    },
+    [user?.userId]
+  );
+
+  const handleMessagesDelivered = useCallback(
+    ({ messageIds, storeId, buyerId }) => {
+      setMessages((prev) =>
+        prev.map((msg) => {
+          if (
+            messageIds.includes(msg.message_id) &&
+            msg.store_id === storeId &&
+            msg.buyer_id === buyerId &&
+            !msg.is_delivered
+          ) {
+            return { ...msg, is_delivered: true };
+          }
+          return msg;
+        })
+      );
+    },
+    []
+  );
+
+  const handleMessages = useCallback((data) => {
+    if (data.messages && data.messages.length > 0) {
+      setMessages((prev) => {
+        const existingIds = new Set(prev.map((m) => m.message_id));
+        const newMessages = data.messages.filter(
+          (m) => !existingIds.has(m.message_id)
+        );
+        return [...newMessages, ...prev];
+      });
+      setHasMoreMessages(data.hasMore);
+      setMessageCursor(data.nextCursor);
+    }
+    setLoadingMessages(false);
+  }, []);
+
+  const handleJoined = useCallback(
+    ({ roomInfo }) => {
+      setSelectedRoom(roomInfo);
+      if (isMobileView) {
+        setShowSidebar(false);
+      }
+    },
+    [isMobileView]
+  );
+
+  const handleFeatureDisabled = useCallback(
+    ({ message, isGlobal }) => {
+      setFeatureEnabled(false);
+      setFeatureDisabledReason(message);
+      showToast(message, "warning");
+    },
+    [showToast]
+  );
+
+  const handleError = useCallback(
+    ({ message }) => {
+      showToast(message, "error");
+    },
+    [showToast]
+  );
 
   useEffect(() => {
     if (!socket) return;
+
+    console.log("[ChatPage] Registering socket event listeners");
 
     socket.emit("chat:get_rooms", { page: 1, limit: 50 });
 
@@ -122,108 +203,89 @@ export default function ChatPage() {
       });
     };
 
+    // Register all listeners
     socket.on("chat:rooms", handleRooms);
     socket.on("chat:new_message", handleNewMessage);
     socket.on("chat:room_updated", handleRoomUpdated);
-
-    return () => {
-      socket.off("chat:rooms", handleRooms);
-      socket.off("chat:new_message", handleNewMessage);
-      socket.off("chat:room_updated", handleRoomUpdated);
-    };
-  }, [socket, user?.userId, selectedRoom]);
-
-  useEffect(() => {
-    if (!socket) return;
-    const handleMessagesRead = ({ readerId, storeId, buyerId }) => {
-      if (readerId !== user?.userId) {
-        setMessages((prev) =>
-          prev.map((msg) => {
-            if (
-              msg.store_id === storeId &&
-              msg.buyer_id === buyerId &&
-              msg.sender_id === user?.userId
-            ) {
-              return { ...msg, is_read: true };
-            }
-            return msg;
-          })
-        );
-      }
-    };
-
-    const handleMessages = (data) => {
-      if (data.messages) {
-        setMessages((prev) => {
-          if (data.isLoadMore) {
-            const existingIds = new Set(prev.map((m) => m.message_id));
-            const newMessages = data.messages.filter(
-              (m) => !existingIds.has(m.message_id)
-            );
-            return [...newMessages, ...prev];
-          } else {
-            return data.messages;
-          }
-        });
-        setHasMoreMessages(data.hasMore);
-        setMessageCursor(data.nextCursor);
-      }
-      setLoadingMessages(false);
-    };
-
-    const handleJoined = ({ roomInfo }) => {
-      setSelectedRoom(roomInfo);
-      if (isMobileView) {
-        setShowSidebar(false);
-      }
-    };
-
-    const handleFeatureDisabled = ({ message, isGlobal }) => {
-      setFeatureEnabled(false);
-      setFeatureDisabledReason(message);
-      showToast(message, "warning");
-    };
-
-    const handleError = ({ message }) => {
-      showToast(message, "error");
-    };
-
     socket.on("chat:messages_read", handleMessagesRead);
+    socket.on("chat:messages_delivered", handleMessagesDelivered);
     socket.on("chat:messages", handleMessages);
     socket.on("chat:joined", handleJoined);
     socket.on("chat:feature_disabled", handleFeatureDisabled);
     socket.on("chat:error", handleError);
 
     return () => {
+      console.log("[ChatPage] Cleaning up socket event listeners");
+      socket.off("chat:rooms", handleRooms);
+      socket.off("chat:new_message", handleNewMessage);
+      socket.off("chat:room_updated", handleRoomUpdated);
       socket.off("chat:messages_read", handleMessagesRead);
+      socket.off("chat:messages_delivered", handleMessagesDelivered);
       socket.off("chat:messages", handleMessages);
       socket.off("chat:joined", handleJoined);
       socket.off("chat:feature_disabled", handleFeatureDisabled);
       socket.off("chat:error", handleError);
     };
-  }, [socket, user?.userId, isMobileView, showToast]);
+  }, [
+    socket,
+    user?.userId,
+    selectedRoom,
+    handleMessagesRead,
+    handleMessagesDelivered,
+    handleMessages,
+    handleJoined,
+    handleFeatureDisabled,
+    handleError,
+  ]);
+  // Handle URL parameters for direct chat links (only once)
   useEffect(() => {
-    if (storeIdParam && buyerIdParam && socket && connected && !loadingRooms) {
+    if (
+      storeIdParam &&
+      buyerIdParam &&
+      socket &&
+      connected &&
+      !loadingRooms &&
+      !hasProcessedUrlParams.current
+    ) {
       const storeId = parseInt(storeIdParam);
       const buyerId = parseInt(buyerIdParam);
 
       if (storeId && buyerId) {
-        if (
-          selectedRoom?.store_id !== storeId ||
-          selectedRoom?.buyer_id !== buyerId
-        ) {
-          console.log("Opening chat from URL params:", { storeId, buyerId });
-          handleSelectRoom(storeId, buyerId);
-        }
+        console.log("[ChatPage] Opening chat from URL params:", {
+          storeId,
+          buyerId,
+        });
+        hasProcessedUrlParams.current = true;
+        handleSelectRoom(storeId, buyerId);
       }
     }
-  }, [storeIdParam, buyerIdParam, socket, connected, loadingRooms, rooms]);
+  }, [storeIdParam, buyerIdParam, socket, connected, loadingRooms]);
 
   const handleSelectRoom = useCallback(
     (storeId, buyerId) => {
-      if (!socket) return;
+      if (!socket) {
+        console.warn("[ChatPage] Cannot select room: socket not available");
+        return;
+      }
 
+      // Prevent multiple joins to the same room
+      if (
+        selectedRoom?.store_id === storeId &&
+        selectedRoom?.buyer_id === buyerId
+      ) {
+        console.log("[ChatPage] Already in this room, skipping");
+        return;
+      }
+
+      console.log(
+        `[ChatPage] Selecting room: store=${storeId}, buyer=${buyerId}`
+      );
+
+      // Leave current room if any
       if (selectedRoom) {
+        console.log(
+          `[ChatPage] Leaving current room: store=${selectedRoom.store_id}, buyer=${selectedRoom.buyer_id}`
+        );
         socket.emit("chat:leave", {
           storeId: selectedRoom.store_id,
           buyerId: selectedRoom.buyer_id,
@@ -236,7 +298,6 @@ export default function ChatPage() {
       setLoadingMessages(true);
 
       socket.emit("chat:join", { storeId, buyerId });
-
       socket.emit("chat:get_messages", { storeId, buyerId, limit: 50 });
 
       setSearchParams({ store: storeId, buyer: buyerId });

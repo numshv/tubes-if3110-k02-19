@@ -98,11 +98,9 @@ class UserController {
 			echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
 		}
 	}
-
-	// buyer
 	public function updateUserProfile() {
-		if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-			redirectToError(401, 'Anda harus login sebagai Buyer.');
+		if (!isLoggedIn()) {
+			redirectToError(401, 'Anda harus login.');
 			exit;
 		}
 
@@ -110,7 +108,6 @@ class UserController {
 
 		$userId = $_SESSION['user_id'];
 
-		// validasi input
 		$name = trim($_POST['name']);
 		$address = trim($_POST['address']);
 
@@ -143,20 +140,13 @@ class UserController {
 			echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
 		}
 	}
-
 	public function updatePassword() {
-		if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-			redirectToError(401, 'Anda harus login sebagai Buyer.');
+		if (!isLoggedIn()) {
+			redirectToError(401, 'Anda harus login.');
 			exit;
 		}
 
 		header('Content-Type: application/json');
-
-		if (!isLoggedIn()) {
-			http_response_code(401); 
-			echo json_encode(['status' => 'error', 'message' => 'Anda harus login.']);
-			exit;
-		}
 
 		$userId = $_SESSION['user_id'];
 
@@ -190,10 +180,9 @@ class UserController {
 			echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
 		}
 	}
-
 	public function showProfile() {
-		if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
-			redirectToError(401,  'Login sebagai Buyer diperlukan.');
+		if (!isLoggedIn()) {
+			redirectToError(401,  'Login diperlukan.');
 			return;
 		}
 

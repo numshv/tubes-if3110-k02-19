@@ -4,8 +4,9 @@ const { checkSocketFeatureAccess } = require("../middleware/auth");
 const { escape } = require("html-escaper");
 
 class ChatService {
-  constructor(io) {
+  constructor(io, socketHandler = null) {
     this.io = io;
+    this.socketHandler = socketHandler; // Reference to ChatSocketHandler for checking online status
     this.typingUsers = new Map();
   }
 
@@ -228,14 +229,35 @@ class ChatService {
           isFeatureDisabled: true,
         };
       }
-
       const sanitizedContent =
         messageType === "text" ? this.sanitizeContent(content) : content;
 
+      // Determine recipient user ID based on sender type
+      let recipientId;
+      if (senderType === "BUYER") {
+        // If sender is buyer, recipient is the store owner (seller)
+        const storeOwnerResult = await pool.query(
+          `SELECT user_id FROM store WHERE store_id = $1`,
+          [storeId]
+        );
+        recipientId = storeOwnerResult.rows[0]?.user_id;
+      } else {
+        // If sender is seller, recipient is the buyer
+        recipientId = buyerId;
+      } // Check if recipient is ONLINE (logged in, has active socket connection)
+      const isRecipientOnline =
+        recipientId && this.socketHandler
+          ? this.socketHandler.isUserOnline(recipientId)
+          : false;
+
+      console.log(
+        `[Send Message] Sender: ${senderId}, Recipient: ${recipientId}, Online: ${isRecipientOnline}`
+      );
+
       const result = await pool.query(
         `INSERT INTO chat_messages 
-         (store_id, buyer_id, sender_id, sender_type, message_type, content, product_id, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP)
+         (store_id, buyer_id, sender_id, sender_type, message_type, content, product_id, is_delivered, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CURRENT_TIMESTAMP)
          RETURNING *`,
         [
           storeId,
@@ -245,6 +267,7 @@ class ChatService {
           messageType,
           sanitizedContent,
           productId,
+          isRecipientOnline, // Set is_delivered based on recipient online status
         ]
       );
 
@@ -329,17 +352,21 @@ class ChatService {
   // Mark messages as read
   async markAsRead(storeId, buyerId, readerId) {
     try {
-      await pool.query(
+      const result = await pool.query(
         `UPDATE chat_messages 
-         SET is_read = TRUE 
-         WHERE store_id = $1 AND buyer_id = $2 AND sender_id != $3 AND is_read = FALSE`,
+         SET is_read = TRUE, is_delivered = TRUE
+         WHERE store_id = $1 
+           AND buyer_id = $2 
+           AND is_read = FALSE 
+           AND sender_id != $3
+         RETURNING message_id`,
         [storeId, buyerId, readerId]
       );
 
-      return { success: true };
+      return result.rows.map((row) => row.message_id);
     } catch (error) {
       console.error("Error marking messages as read:", error);
-      throw error;
+      return [];
     }
   }
 
@@ -487,6 +514,62 @@ class ChatService {
     } catch (error) {
       console.error("Error getting total unread count:", error);
       return 0;
+    }
+  }
+  /**
+   * Check if user is in a specific room (online)
+   */
+  isUserInRoom(roomKey, userId) {
+    if (!this.io || !this.io.sockets || !this.io.sockets.adapter) {
+      console.log(`[isUserInRoom] No io/sockets/adapter available`);
+      return false;
+    }
+
+    const room = this.io.sockets.adapter.rooms.get(roomKey);
+    if (!room) {
+      console.log(`[isUserInRoom] Room ${roomKey} not found`);
+      return false;
+    }
+
+    console.log(`[isUserInRoom] Checking room ${roomKey} for user ${userId}`);
+    console.log(`[isUserInRoom] Room has ${room.size} socket(s)`);
+
+    for (const socketId of room) {
+      const socket = this.io.sockets.sockets.get(socketId);
+      console.log(
+        `[isUserInRoom] Socket ${socketId}: userId=${socket?.userId}, user.userId=${socket?.user?.userId}`
+      );
+
+      if (
+        socket &&
+        (socket.userId === userId || socket.user?.userId === userId)
+      ) {
+        console.log(`[isUserInRoom] User ${userId} found in room ${roomKey}`);
+        return true;
+      }
+    }
+
+    console.log(`[isUserInRoom] User ${userId} NOT found in room ${roomKey}`);
+    return false;
+  }
+
+  async markAsDelivered(storeId, buyerId, userId) {
+    try {
+      const result = await pool.query(
+        `UPDATE chat_messages 
+         SET is_delivered = TRUE
+         WHERE store_id = $1 
+           AND buyer_id = $2 
+           AND is_delivered = FALSE
+           AND sender_id != $3
+         RETURNING message_id`,
+        [storeId, buyerId, userId]
+      );
+
+      return result.rows.map((row) => row.message_id);
+    } catch (error) {
+      console.error("Error marking messages as delivered:", error);
+      return [];
     }
   }
 }
