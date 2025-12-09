@@ -54,10 +54,6 @@ function isLoggedIn() {
   return isset($_SESSION['user_id']);
 }
 
-/**
- * Sync PHP session to database for Node.js verification
- * This must be called before making API calls to Node.js endpoints
- */
 function syncSessionToDatabase() {
     if (!isLoggedIn()) {
         return false;
@@ -69,7 +65,6 @@ function syncSessionToDatabase() {
         $userId = $_SESSION['user_id'];
         $expiresAt = date('Y-m-d H:i:s', time() + (24 * 60 * 60)); // 24 hours
         
-        // Get user info
         $stmt = $pdo->prepare(
             "SELECT u.user_id, u.email, u.name, u.role, s.store_id 
              FROM users u 
@@ -83,7 +78,6 @@ function syncSessionToDatabase() {
             return false;
         }
         
-        // Upsert session
         $stmt = $pdo->prepare(
             "INSERT INTO sessions (session_id, user_id, user_role, user_name, user_email, store_id, created_at, expires_at)
              VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)
@@ -216,11 +210,10 @@ function renderTopUpModal($modalId = 'topup-modal') {
     $amountInputId = htmlspecialchars($modalId) . '-amount-input';
     $clearBtnId = htmlspecialchars($modalId) . '-clear-btn';
     $submitBtnId = htmlspecialchars($modalId) . '-submit-btn';
-?>
-    <div class="modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
+?>    <div class="modal-overlay" id="<?php echo htmlspecialchars($modalId); ?>-overlay"></div>
 
     <div class="modal topup-modal" id="<?php echo htmlspecialchars($modalId); ?>">
-        <form id="<?php echo htmlspecialchars($modalId); ?>-form" action="/balance/topup" method="POST">
+        <form id="<?php echo htmlspecialchars($modalId); ?>-form">
             <div class="modal-content">
                 <!-- <div class="modal-loading-overlay" id="<?php echo htmlspecialchars($modalId); ?>-loading">
                      <div class="spinner"></div>

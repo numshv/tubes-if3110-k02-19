@@ -29,7 +29,6 @@ services:
         condition: service_healthy
     networks:
       - wbdpedia-network
-
   php:
     build:
       context: .
@@ -37,7 +36,12 @@ services:
     container_name: wbdpedia-php-k19
     volumes:
       - ./php/src/:/var/www/html/
+      - /var/www/html/vendor
       - ./php/php.ini:/usr/local/etc/php/php.ini
+    environment:
+      - MIDTRANS_SERVER_KEY=${MIDTRANS_SERVER_KEY}
+      - MIDTRANS_CLIENT_KEY=${MIDTRANS_CLIENT_KEY}
+      - MIDTRANS_IS_PRODUCTION=${MIDTRANS_IS_PRODUCTION}
     depends_on:
       - db
     networks:

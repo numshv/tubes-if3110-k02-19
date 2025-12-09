@@ -284,11 +284,10 @@ class AuthController {
       'message' => $message,
       'type' => $type
     ];
-  }
-  private function createDefaultPushPreferences($userId) {
+  }  private function createDefaultPushPreferences($userId) {
     try {
       $stmt = $this->db->prepare("
-        INSERT INTO push_preferences (user_id, chat_enabled, lelang_enabled, pesanan_enabled)
+        INSERT INTO push_preferences (user_id, chat_enabled, auction_enabled, order_enabled)
         VALUES (:user_id, TRUE, TRUE, TRUE)
         ON CONFLICT (user_id) DO NOTHING
       ");
@@ -321,11 +320,10 @@ class AuthController {
       error_log("Failed to delete push_subscription for user $userId: " . $e->getMessage());
     }
   }
-
   private function shouldAutoSubscribePush($userId) {
     try {
       $stmt = $this->db->prepare("
-        SELECT chat_enabled, lelang_enabled, pesanan_enabled
+        SELECT chat_enabled, auction_enabled, order_enabled
         FROM push_preferences
         WHERE user_id = :user_id
       ");
@@ -336,7 +334,7 @@ class AuthController {
         return false;
       }
       
-      return $prefs['chat_enabled'] || $prefs['lelang_enabled'] || $prefs['pesanan_enabled'];
+      return $prefs['chat_enabled'] || $prefs['auction_enabled'] || $prefs['order_enabled'];
     } catch (Exception $e) {
       error_log("Failed to check push preferences for user $userId: " . $e->getMessage());
       return false;
