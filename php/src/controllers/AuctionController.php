@@ -57,10 +57,40 @@ class AuctionController {
             if ($this->auctionModel->hasActiveAuction($storeId)) {
                 throw new Exception("Anda hanya boleh memiliki 1 lelang aktif/terjadwal dalam satu waktu.");
             }
+            $this->db->beginTransaction();
 
-            // validasi waktu
-            $startTime = new DateTime($startTimeStr);
-            $now = new DateTime();
+            $localTz = new DateTimeZone('Asia/Jakarta'); 
+            $utcTz = new DateTimeZone('UTC');
+
+            // 1. Waktu Saat Ini di Server (UTC)
+            $now = new DateTime('now', $utcTz); 
+            
+            // 2. Interpretasi Waktu Input sebagai WIB
+            $startTimeLocal = new DateTime($startTimeStr, $localTz); 
+            
+            // 3. Konversi Waktu Input Lokal ke UTC untuk perbandingan
+            $startTimeUTC = $startTimeLocal->setTimezone($utcTz);
+
+            // LOGGING
+            $comparisonResult = ($startTimeUTC->getTimestamp() <= $now->getTimestamp());
+            $status = $comparisonResult ? 'active' : 'scheduled';
+            
+            error_log("--- AUCTION TIME DEBUG START ---");
+            error_log("1. PHP Default TZ: " . date_default_timezone_get());
+            error_log("2. Input Start Time (String): " . $startTimeStr);
+            error_log("3. \$now Timestamp (UTC): " . $now->getTimestamp());
+            error_log("4. \$startTime Timestamp (Interpreted): " . $startTimeUTC->getTimestamp());
+            error_log("5. Perbandingan (Start <= Now): " . ($comparisonResult ? 'TRUE' : 'FALSE'));
+            error_log("6. Final Status: " . $status);
+            error_log("--- AUCTION TIME DEBUG END ---");
+            
+            // END OF LOGIGNG
+
+            if ($startTimeUTC->getTimestamp() <= $now->getTimestamp()) {
+                $status = 'active';
+            } else {
+                $status = 'scheduled';
+            }
 
             // buat auction
             $auctionData = [
@@ -68,12 +98,13 @@ class AuctionController {
                 'quantity' => $quantity,
                 'starting_price' => $startingPrice,
                 'min_increment' => $minIncrement,
-                'start_time' => $startTime->format('Y-m-d H:i:s')
+                'start_time' => $startTimeUTC->format('Y-m-d H:i:s'), 
+                'status' => $status, 
             ];
 
-            $auctionId = $this->auctionModel->createAuction($auctionData);
-
-            $this->productModel->deductStock($productId, $quantity);
+            $auctionId = $this->auctionModel->createAuction($auctionData, $this->db);
+            $this->productModel->deductStock($productId, $quantity, $this->db);
+            $this->db->commit(); 
 
             echo json_encode([
                 'status' => 'success', 
@@ -82,6 +113,7 @@ class AuctionController {
             ]);
 
         } catch (Exception $e) {
+            $this->db->rollBack();
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
         }
@@ -183,20 +215,22 @@ class AuctionController {
                 throw new Exception("ID lelang tidak valid.");
             }
 
-            $cancelledAuction = $this->auctionModel->cancelAuction($auctionId, $storeId); 
+            $cancelledAuction = $this->auctionModel->cancelAuction($auctionId, $storeId, $this->db); 
 
             if ($cancelledAuction) {
                 // Restore Stock
                 $productId = $cancelledAuction['product_id'];
                 $quantity = $cancelledAuction['quantity'];
                 
-                $this->productModel->restoreStock($productId, $quantity); 
+                $this->productModel->restoreStock($productId, $quantity, $this->db); 
+                $this->db->commit(); 
                 
                 echo json_encode([
                     'status' => 'success',
                     'message' => 'Lelang berhasil dibatalkan. Stok dikembalikan.'
                 ]);
             } else {
+                $this->db->rollBack();
                 throw new Exception("Pembatalan gagal karena kondisi tidak terpenuhi.");
             }
 
@@ -208,9 +242,47 @@ class AuctionController {
         }
     }
 
+    /**
+     * Memanggil Node.js API internal (Asumsi: menggunakan curl)
+     */
+    private function callNodeApi($url, $data) {
+        $ch = curl_init($url);
+        
+        if ($ch === false) {
+             error_log('CURL initialization failed.');
+             return ['success' => false, 'message' => 'CURL initialization failed.'];
+        }
+
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            // Tambahkan header otorisasi internal jika diperlukan
+        ]);
+        
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+        
+        if ($response === false) {
+            error_log("Node API call failed (CURL Error): URL: $url, Error: $curlError");
+            return ['success' => false, 'message' => "Node.js API call failed (CURL: $curlError)"];
+        }
+
+        if ($httpCode >= 200 && $httpCode < 300) {
+            return json_decode($response, true);
+        } else {
+            error_log("Node API call failed. URL: $url, HTTP Code: $httpCode, Response: $response");
+            return ['success' => false, 'message' => "Node.js API error (Code: $httpCode)"];
+        }
+    }
+
     public function stop() {
         header('Content-Type: application/json');
 
+        // 1. Verifikasi Akses & Role
         if (!isLoggedIn() || $_SESSION['user_role'] !== 'SELLER') {
             http_response_code(403);
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
@@ -224,9 +296,7 @@ class AuctionController {
         }
 
         try {
-            // Parse JSON body
             $input = json_decode(file_get_contents('php://input'), true);
-            
             $auctionId = $input['auction_id'] ?? null;
 
             if (!$auctionId) {
@@ -235,18 +305,47 @@ class AuctionController {
 
             $storeId = $_SESSION['store_id'];
 
-            // Panggil method dari model
-            $auctionData = $this->auctionModel->stopAuction($auctionId, $storeId);
+            // 2. Cek Kepemilikan & Kondisi di sisi PHP (tanpa transaction)
+            // Kita hanya memastikan lelangnya milik seller dan masih 'active'
+            $auction = $this->auctionModel->getAuctionStatusForStop($auctionId, $storeId); 
+            
+            if (!$auction) {
+                http_response_code(404);
+                throw new Exception("Lelang tidak ditemukan, tidak aktif, atau bukan milik Anda.");
+            }
+            if ((int)$auction['bid_count'] === 0) {
+                http_response_code(400);
+                throw new Exception("Lelang harus memiliki setidaknya satu bid untuk dihentikan. Gunakan 'Batalkan Lelang'.");
+            }
+            if ($auction['status'] !== 'active') {
+                http_response_code(400);
+                throw new Exception("Lelang tidak aktif.");
+            }
 
-            echo json_encode([
-                'status' => 'success',
-                'message' => 'Lelang berhasil dihentikan.',
-                'data' => $auctionData
-            ]);
+            // 3. PANGGIL NODE.JS API untuk Finalisasi (Order Creation & Notifikasi)
+            $nodeApiUrl = NODE_API_URL . "/api/auction/finalize_stop";
+            
+            $finalizationData = [
+                'auction_id' => $auctionId,
+                'store_id' => $storeId, // Kirim Store ID untuk validasi di Node.js
+                'action_type' => 'stop_seller'
+            ];
+
+            $response = $this->callNodeApi($nodeApiUrl, $finalizationData);
+
+            if ($response && $response['success']) {
+                echo json_encode(['status' => 'success', 'message' => 'Lelang berhasil dihentikan. Order pemenang dibuat.']);
+                exit;
+            } else {
+                http_response_code(500);
+                echo json_encode(['status' => 'error', 'message' => $response['message'] ?? 'Gagal menghentikan lelang melalui Node.js.']);
+                exit;
+            }
 
         } catch (Exception $e) {
-            error_log('Error stopping auction: ' . $e->getMessage());
-            http_response_code(400);
+            // Jika kode respons belum diatur 400/404, default ke 500
+            if (http_response_code() === 200) http_response_code(400); 
+            error_log('Stop Auction error: ' . $e->getMessage());
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
         }
     }

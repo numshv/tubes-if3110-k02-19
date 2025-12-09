@@ -1,11 +1,18 @@
+BLM DIBIKIN/DICEK:
+- logika kalau udah selesai dan ada yang menang
+
+EDGE CASES NEED TO BE HANDLED:
 - kalau ada perubahan lelang langsung self updated di product management seller
 - kalau ada perubahan lelang langsung self updated di auction detail
 - kalau ada perubahan lelang langsung self updated di auction list
-- gimana handle race condition dengan org yg actually beli? apakah berarti dikurangin stok langsung di awal tapi kalau dibatalin ntar dibalikin?
 - handle kalau seorang buyer lagi jadi current highest bidder dia gk bisa ngebid lagi until ada yg outbid that guy
 - navbar di react
 - topup handling
-
+- fleksibel timezone. for now langsung ditambel pake asumsi jakarta
+- kalau blm login ya gk bisa ke page auction related
+- end time somehow fucked up
+- styling statuscard di auction balikin
+- hapus ajalah si progress barnya anying
 
 YANG UDAH DICEK SEMUAAAAA/SEBAGIAN:
 - handling cancel auction

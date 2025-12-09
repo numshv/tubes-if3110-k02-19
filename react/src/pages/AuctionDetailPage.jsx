@@ -6,6 +6,7 @@ import { useSocket } from '../context/SocketContext';
 import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ConfirmationModal from '../components/common/ConfirmationModal';
+import TopUpModal from '../components/common/TopUpModal';
 
 function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isLoadingAction }) {
   const isSeller = user?.role === 'SELLER' && parseInt(user?.storeId) === parseInt(auction.store_id);
@@ -199,7 +200,7 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
   );
 }
 
-function BidForm({ auction, user, socket, userBalance = 0 }) {
+function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpClick}) {
   const [bidAmount, setBidAmount] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { showToast } = useToast();
@@ -212,7 +213,7 @@ function BidForm({ auction, user, socket, userBalance = 0 }) {
   const isBidTooLow = bidAmount && parseInt(bidAmount) < minBid;
 
   const handleBid = async () => {
-    if (!socket) {
+    if (!socket || !connected) {
       showToast("Koneksi WebSocket tidak tersedia", "error");
       return;
     }
@@ -220,6 +221,7 @@ function BidForm({ auction, user, socket, userBalance = 0 }) {
     setIsSubmitting(true);
 
     try {
+      console.log("FRONTEND: Emitting auction:place_bid event now.");
       socket.emit('auction:place_bid', {
         auction_id: auction.auction_id,
         bid_amount: parseInt(bidAmount),
@@ -253,7 +255,7 @@ function BidForm({ auction, user, socket, userBalance = 0 }) {
             type="number"
             value={bidAmount}
             onChange={(e) => setBidAmount(e.target.value)}
-            className="w-full pl-12 pr-3 py-2 text-xl border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full pl-12 pr-3 py-2 text-xl border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500" 
             placeholder="0"
           />
         </div>
@@ -280,7 +282,7 @@ function BidForm({ auction, user, socket, userBalance = 0 }) {
 
       <button
         onClick={handleBid}
-        disabled={!bidAmount || isBidTooLow || isInsufficientBalance || isSubmitting}
+        disabled={!bidAmount || isBidTooLow || isInsufficientBalance || isSubmitting} 
         className="w-full py-3 bg-[#00AA5B] text-white rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-green-700 transition-colors"
       >
         {isSubmitting ? 'Memproses...' : 'Bid'}
@@ -288,7 +290,14 @@ function BidForm({ auction, user, socket, userBalance = 0 }) {
 
       {isInsufficientBalance && (
         <p className="text-center text-sm mt-2">
-          Balance tidak cukup? <a href="/profile" className="text-green-600 hover:underline">Top-up balance anda</a>
+          Balance tidak cukup? 
+          <a 
+            href="#" 
+            onClick={(e) => { e.preventDefault(); onTopUpClick(); }} 
+            className="text-green-600 hover:underline ml-1"
+          >
+            Top-up balance anda
+          </a>
         </p>
       )}
     </div>
@@ -299,14 +308,13 @@ function BidForm({ auction, user, socket, userBalance = 0 }) {
 export default function AuctionDetailPage() {
   const { auctionId } = useParams();
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, checkSession } = useAuth();
   const { socket, connected } = useSocket();
   const { showToast } = useToast();
 
   const [auction, setAuction] = useState(null);
   const [bidHistory, setBidHistory] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [timeRemaining, setTimeRemaining] = useState({ hours: '00', minutes: '00', seconds: '00' });
   const [actionLoading, setActionLoading] = useState(false);
   const [showAllBids, setShowAllBids] = useState(false);
 
@@ -320,6 +328,11 @@ export default function AuctionDetailPage() {
   
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showStopModal, setShowStopModal] = useState(false);
+  const [showTopUpModal, setShowTopUpModal] = useState(false);
+
+  const [timeRemaining, setTimeRemaining] = useState(15); 
+  const timerRef = useRef(null); 
+  const [isTimerRunning, setIsTimerRunning] = useState(false);
 
   // 1. Fetch Data Awal
   useEffect(() => {
@@ -348,96 +361,120 @@ export default function AuctionDetailPage() {
     fetchAuctionDetail();
   }, [auctionId, navigate, showToast]);
 
-  // 2. Real-time Timer
   useEffect(() => {
-    if (!auction) return;
-
-    const timer = setInterval(() => {
-      const now = new Date().getTime();
-      const targetTime = auction.status === 'scheduled' 
-        ? new Date(auction.start_time).getTime()
-        : new Date(auction.end_time).getTime();
-      
-      const distance = targetTime - now;
-
-      if (distance < 0) {
-        setTimeRemaining({ hours: '00', minutes: '00', seconds: '00' });
-      } else {
-        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    if (!auction || auction.status !== 'active' || !connected) {
+        if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+            setIsTimerRunning(false);
+        }
+        // Jika Lelang Aktif tapi Belum ada Bid (Sesuai QnA: timer freeze di 15)
+        if (auction?.status === 'active' && auction.bid_count === 0) {
+            setTimeRemaining(15);
+        }
+        return;
+    }
+    
+    if (isTimerRunning) {
+        // Jika timer sudah berjalan, biarkan saja
+        if (timerRef.current) return;
         
-        setTimeRemaining({
-          hours: String(hours).padStart(2, '0'),
-          minutes: String(minutes).padStart(2, '0'),
-          seconds: String(seconds).padStart(2, '0')
-        });
-      }
-    }, 1000);
+        // Setup interval (hanya sekali)
+        timerRef.current = setInterval(() => {
+            setTimeRemaining(prev => {
+                if (prev <= 1) {
+                    clearInterval(timerRef.current);
+                    timerRef.current = null;
+                    setIsTimerRunning(false);
+                    // Trigger reload data atau handle auction end (Otomatis di Node.js)
+                    // Jika timer habis, asumsikan Node.js akan mengirim event 'auction:ended'
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+        
+        return () => {
+            if (timerRef.current) {
+                clearInterval(timerRef.current);
+            }
+        };
+    } else if (auction?.status === 'active' && auction.bid_count > 0 && timeRemaining === 0) {
+        // Jika status aktif, ada bid, tapi timer 0 (kasus join saat lelang akan berakhir)
+        // Node.js harus segera mengirim event ended, tapi kita jaga-jaga
+        setTimeRemaining(0); 
+    }
 
-    return () => clearInterval(timer);
-  }, [auction]);
+  }, [auction, connected, isTimerRunning]);
+
+  // Helper untuk memformat tampilan waktu (Hours, Minutes, Seconds)
+  const formatTimeDisplay = (totalSeconds) => {
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      
+      return {
+        hours: String(hours).padStart(2, '0'),
+        minutes: String(minutes).padStart(2, '0'),
+        seconds: String(seconds).padStart(2, '0'),
+      };
+  };
+  const timeDisplay = formatTimeDisplay(timeRemaining);
 
   // 3. WebSocket Integration
   useEffect(() => {
-    if (!socket || !auctionId) return;
+      if (!socket || !auctionId || !auction) return; // Pastikan data auction sudah ada
 
-    socket.emit('auction:join', { auctionId });
+      const roomKey = `auction:${auctionId}`;
+      socket.emit('auction:join', { auctionId });
 
-    socket.on('auction:update', (updatedAuctionData) => {
-      setAuction(prev => ({ ...prev, ...updatedAuctionData }));
-      showToast("Penawaran baru masuk!", "info");
-    });
+      const handleAuctionUpdate = (updatedAuctionData) => {
+          setAuction(prev => ({ ...prev, ...updatedAuctionData }));
+          showToast("Penawaran baru masuk!", "info");
+          
+          // <<< Logika Reset Timer 15 Detik saat ada bid baru >>>
+          setTimeRemaining(15);
+          setIsTimerRunning(true);
+          // <<< End Logika Reset Timer >>>
+      };
+      
+      // Listener untuk event saat Node.js secara eksplisit mengakhiri lelang
+      const handleAuctionEnded = (finalAuctionData) => {
+          setAuction(prev => ({ ...prev, ...finalAuctionData, status: 'ended' }));
+          showToast("Lelang telah berakhir!", "success");
+          setIsTimerRunning(false);
+      };
 
-    socket.on('auction:bid_history', (newBid) => {
-      setBidHistory(prev => [newBid, ...prev]);
-    });
+      // Listener untuk sinkronisasi balance setelah bid berhasil
+      const handleBalanceUpdateSuccess = () => {
+          checkSession(); // Panggil fungsi dari useAuth untuk refresh saldo user
+      };
+      
+      // Tambahkan listener baru
+      socket.on('auction:update', handleAuctionUpdate);
+      socket.on('auction:ended', handleAuctionEnded); // Event saat timer 15 detik berakhir
+      socket.on('auction:balance_update_success', handleBalanceUpdateSuccess);
+      socket.on('auction:bid_history', (newBid) => {
+        setBidHistory(prev => [newBid, ...prev]);
+      });
 
-    socket.on('auction:error', (err) => {
-      showToast(err.message, "error");
-    });
-
-    return () => {
-      socket.emit('auction:leave', { auctionId });
-      socket.off('auction:update');
-      socket.off('auction:bid_history');
-      socket.off('auction:error');
-    };
-  }, [socket, auctionId, showToast]);
-
-  const handleStop = async () => {
-    showToast(`Lelang berhasil ${'dihentikan'}`,"success");
-    setAuction(prev => ({ ...prev, status: 'ended'}));
-  };
-
-  const handleSellerAction = async (actionType) => {
-    if (!window.confirm(`Apakah Anda yakin ingin ${actionType === 'cancel' ? 'membatalkan' : 'menghentikan'} lelang ini?`)) return;
-
-    setActionLoading(true);
-    try {
-      const response = await fetch(`/auction/${actionType}`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({ auction_id: auctionId })
+      socket.on('auction:error', (data) => {
+        const errorMessage = typeof data === 'string' ? data : (data?.message || 'Terjadi kesalahan');
+        showToast(errorMessage, "error");
       });
       
-      const result = await response.json();
-      
-      if (response.ok) {
-        showToast(`Lelang berhasil ${actionType === 'cancel' ? 'dibatalkan' : 'dihentikan'}`, "success");
-        setAuction(prev => ({ ...prev, status: actionType === 'cancel' ? 'cancelled' : 'ended' }));
-      } else {
-        throw new Error(result.message || "Gagal memproses aksi");
-      }
-    } catch (err) {
-      showToast(err.message, "error");
-    } finally {
-      setActionLoading(false);
-    }
-  };
+      // ... (listener lama: auction:bid_history, auction:error)
+
+      return () => {
+          socket.emit('auction:leave', { auctionId });
+          socket.off('auction:update', handleAuctionUpdate);
+          socket.off('auction:ended', handleAuctionEnded);
+          socket.off('auction:balance_update_success', handleBalanceUpdateSuccess);
+          socket.off('auction:bid_history');
+          socket.off('auction:error');
+          // ... (cleanup listener lama)
+      };
+  }, [socket, auctionId, showToast, auction, checkSession]); // Tambahkan auction & checkSession ke dependency array
 
   useEffect(() => {
     if (auction && descriptionRef.current) {
@@ -530,7 +567,6 @@ export default function AuctionDetailPage() {
       setActionLoading(false);
     }
   };
-
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
@@ -550,7 +586,10 @@ export default function AuctionDetailPage() {
           <div className="flex items-center gap-4">
             {user && (
               <>
-                <button className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold">
+                <button 
+                  onClick={() => setShowTopUpModal(true)} 
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold"
+                >
                   Rp {userBalance.toLocaleString('id-ID')}
                 </button>
                 <div className="flex items-center gap-2">
@@ -579,23 +618,23 @@ export default function AuctionDetailPage() {
             {auction.status !== 'ended' && auction.status !== 'cancelled' && (
               <div className="flex items-center gap-2 text-gray-700">
                 <span className="text-sm font-semibold">
-                  {auction.status === 'scheduled' ? 'Starts on' : 'Ends on'}
+                  {auction.status === 'scheduled' ? 'Mulai dalam' : 'Sisa Waktu'}
                 </span>
                 <div className="flex items-center gap-1">
                   <div className="px-2 py-1 bg-[#00AA5B] rounded text-[#E4EBF5] text-sm font-bold">
-                    {timeRemaining.hours}
+                    {timeDisplay.hours}
                   </div>
                   <span className="text-xl font-semibold">:</span>
                   <div className="px-2 py-1 bg-[#00AA5B] rounded text-[#E4EBF5] text-sm font-bold">
-                    {timeRemaining.minutes}
+                    {timeDisplay.minutes}
                   </div>
                   <span className="text-xl font-semibold">:</span>
                   <div className="px-2 py-1 bg-[#00AA5B] rounded text-[#E4EBF5] text-sm font-bold">
-                    {timeRemaining.seconds}
+                    {timeDisplay.seconds}
                   </div>
                 </div>
               </div>
-            )}
+            )}        
           </div>
         </div>
 
@@ -659,7 +698,15 @@ export default function AuctionDetailPage() {
           <div className="lg:col-span-2">
             
             {bidHistory.length === 0 ? (
-              <div></div>
+              <>
+                <h2 className="text-2xl font-bold mb-4">Bid History</h2>
+                {isBuyer ? (
+                  <div>Become the first one to bid!</div>
+                ) : (
+                  <div>No one bid on it yet</div>
+                )}
+                
+              </>
             ) : (
               <>
                 <h2 className="text-2xl font-bold mb-4">Bid History</h2>
@@ -681,11 +728,7 @@ export default function AuctionDetailPage() {
                           }`}
                         >
                           <td className="py-3 px-4">
-                            {bid.bidder_id === user?.userId ? (
-                              <span className="font-semibold text-green-700">Current user</span>
-                            ) : (
-                              bid.user_name || 'Anonymous'
-                            )}
+                            {bid.user_name || 'Anonymous'}
                           </td>
                           <td className="text-right py-3 px-4 font-semibold">
                             Rp {parseInt(bid.bid_amount).toLocaleString('id-ID')}
@@ -715,11 +758,14 @@ export default function AuctionDetailPage() {
 
           <div className="lg:col-span-1">
             {isBuyer && auction.status === 'active' && (
+              
               <BidForm 
                 auction={auction} 
                 user={user} 
                 socket={socket}
+                connected={connected}
                 userBalance={userBalance}
+                onTopUpClick={() => setShowTopUpModal(true)}
               />
             )}
           </div>
@@ -748,6 +794,12 @@ export default function AuctionDetailPage() {
         cancelText="Tidak"
         variant="warning"
         isLoading={actionLoading}
+      />
+
+      <TopUpModal 
+        show={showTopUpModal} 
+        onClose={() => setShowTopUpModal(false)}
+        onSuccess={checkSession} 
       />
     </div>
   );

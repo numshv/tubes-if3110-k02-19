@@ -420,7 +420,11 @@ document.addEventListener("DOMContentLoaded", () => {
       // Set default times
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      document.getElementById('auction-start-time').value = now.toISOString().slice(0, 16);
+      const minTime = now.toISOString().slice(0, 16);
+
+      const startTimeInput = document.getElementById('auction-start-time');
+      startTimeInput.min = minTime;
+      startTimeInput.value = minTime;
       
       // Show modal
       auctionOverlay.classList.add('show');

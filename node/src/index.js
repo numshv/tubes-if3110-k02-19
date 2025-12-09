@@ -8,9 +8,11 @@ require("dotenv").config();
 const pool = require("./config/database");
 const { verifySocketSession } = require("./middleware/auth");
 const ChatSocketHandler = require("./socket/chatHandler");
+const AuctionSocketHandler = require("./socket/auctionSocketHandler");
 
 const chatRoutes = require("./routes/chat");
 const pushRoutes = require("./routes/push");
+const auctionRoutes = require("./routes/auction");
 
 const app = express();
 const server = http.createServer(app);
@@ -48,11 +50,15 @@ app.get("/health", (req, res) => {
 
 app.use("/api/chat", chatRoutes);
 app.use("/api/push", pushRoutes);
+app.use("/api/auction", auctionRoutes);
 
 io.use(verifySocketSession);
 
 const chatHandler = new ChatSocketHandler(io);
 chatHandler.initialize();
+
+const auctionHandler = new AuctionSocketHandler(io);
+auctionHandler.initialize();
 
 app.use((err, req, res, next) => {
   console.error("Error:", err);

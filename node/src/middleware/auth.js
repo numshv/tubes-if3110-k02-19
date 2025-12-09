@@ -41,6 +41,7 @@ const verifySocketSession = async (socket, next) => {
   try {
     // Parse cookies from handshake
     const cookies = socket.handshake.headers.cookie;
+    console.log("SOCKET AUTH: Receiving cookies:", cookies ? "Yes" : "No"); // <--- LOG 1
     if (!cookies) {
       return next(new Error("No cookies provided"));
     }
@@ -52,6 +53,7 @@ const verifySocketSession = async (socket, next) => {
     }
 
     const sessionId = sessionMatch[1];
+    console.log("SOCKET AUTH: Session ID found:", sessionId); // <--- LOG 2
 
     // Verify session in database
     const result = await pool.query(
@@ -61,8 +63,11 @@ const verifySocketSession = async (socket, next) => {
     );
 
     if (result.rows.length === 0) {
+      console.log("SOCKET AUTH: Session ID Invalid or Expired!");
       return next(new Error("Invalid or expired session"));
     }
+
+    console.log("SOCKET AUTH: Session Valid for User:", result.rows[0].user_id); // <--- LOG 4 (Sukses)
 
     // Attach user info to socket
     const session = result.rows[0];
