@@ -17,6 +17,7 @@ require_once __DIR__ . '/controllers/SellerController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/ChatController.php';
 require_once __DIR__ . '/controllers/SessionController.php';
+require_once __DIR__ . '/controllers/PaymentController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
@@ -33,6 +34,7 @@ $cartController = new CartController();
 $CheckoutController = new CheckoutController();
 $chatController = new ChatController();
 $sessionController = new SessionController();
+$paymentController = new PaymentController();
 
 if (isset($_SESSION['checkout_data']) && !in_array($path, ['checkout', 'checkout/process'])) {
     unset($_SESSION['checkout_data']);
@@ -80,11 +82,29 @@ switch($path) {
   case 'api/chat/unread-count':
     header('Content-Type: application/json');
     $chatController->getUnreadCount();
-    break;
-    
-  case 'api/chat/feature-status':
+    break;  case 'api/chat/feature-status':
     header('Content-Type: application/json');
     $chatController->checkFeatureStatus();
+    break;
+    
+  case 'api/payment/client-key':
+    header('Content-Type: application/json');
+    $paymentController->getClientKey();
+    break;
+    
+  case 'api/payment/create-topup':
+    header('Content-Type: application/json');
+    $paymentController->createTopUpTransaction();
+    break;
+    
+  case 'api/payment/notification':
+    header('Content-Type: application/json');
+    $paymentController->handleNotification();
+    break;
+    
+  case 'api/payment/status':
+    header('Content-Type: application/json');
+    $paymentController->checkPaymentStatus();
     break;
     
   case 'chat':

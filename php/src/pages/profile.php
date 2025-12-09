@@ -128,11 +128,10 @@
           </div>
         </div>
       </div>
-    </div>    <?php renderConfirmationModal('confirmation-modal', 'Apakah Anda yakin ingin menyimpan perubahan?', 'Konfirmasi'); ?>
-
-    <script src="../../public/js/global.js"></script>
+    </div>    <?php renderConfirmationModal('confirmation-modal', 'Apakah Anda yakin ingin menyimpan perubahan?', 'Konfirmasi'); ?>    <script src="../../public/js/global.js"></script>
     <script src="../../public/js/components/ConfirmationModal.js"></script>
     <script src="../../public/js/profile.js"></script>
+    <script src="../../public/js/topup.js"></script>
     <script src="../../public/js/components/TopupModal.js"></script>
   </body>
 </html>
