@@ -341,4 +341,245 @@ router.post("/global-flags", verifyJWT, verifyAdminRole, async (req, res) => {
   }
 });
 
+/**
+ * GET /api/admin-action/reviews
+ */
+router.get("/reviews", verifyJWT, verifyAdminRole, async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const parsedPage = parseInt(page);
+    const parsedLimit = parseInt(limit);
+    const offset = (parsedPage - 1) * parsedLimit;
+
+    const countResult = await pool.query("SELECT COUNT(*) FROM reviews");
+    const totalReviews = parseInt(countResult.rows[0].count);
+    const totalPages = Math.ceil(totalReviews / parsedLimit);
+
+    const reviewQuery = `
+      SELECT 
+        r.review_id,
+        r.product_id,
+        r.user_id,
+        r.order_id,
+        r.rating,
+        r.review_text,
+        r.images,
+        r.is_hidden,
+        r.seller_reply,
+        r.seller_reply_at,
+        r.admin_reply,
+        r.admin_reply_at,
+        r.created_at,
+        u.name as user_name,
+        u.email as user_email,
+        p.product_name,
+        p.main_image_path as product_image,
+        s.store_name
+      FROM reviews r
+      JOIN users u ON r.user_id = u.user_id
+      JOIN product p ON r.product_id = p.product_id
+      JOIN store s ON p.store_id = s.store_id
+      ORDER BY r.review_id DESC
+      LIMIT $1 OFFSET $2
+    `;
+
+    const result = await pool.query(reviewQuery, [parsedLimit, offset]);
+    const reviews = result.rows;
+
+    reviews.forEach(review => {
+      review.images = review.images ? JSON.parse(review.images) : [];
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        reviews,
+        page: parsedPage,
+        limit: parsedLimit,
+        totalPages,
+        totalReviews,
+      },
+    });
+  } catch (error) {
+    console.error("Reviews fetch error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Terjadi kesalahan saat mengambil data review",
+    });
+  }
+});
+
+/**
+ * POST /api/admin-action/reviews/:reviewId/hide
+ */
+router.post("/reviews/:reviewId/hide", verifyJWT, verifyAdminRole, async (req, res) => {
+  try {
+    const { reviewId } = req.params;
+    const { isHidden } = req.body;
+
+    if (typeof isHidden !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "Status hidden harus berupa boolean",
+      });
+    }
+
+    const checkResult = await pool.query(
+      "SELECT review_id FROM reviews WHERE review_id = $1",
+      [reviewId]
+    );
+
+    if (checkResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Review tidak ditemukan",
+      });
+    }
+
+    // Update review hidden status
+    await pool.query(
+      `UPDATE reviews 
+       SET is_hidden = $1
+       WHERE review_id = $2`,
+      [isHidden, reviewId]
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: isHidden 
+        ? "Review berhasil disembunyikan" 
+        : "Review berhasil ditampilkan kembali",
+    });
+  } catch (error) {
+    console.error("Hide review error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Terjadi kesalahan saat memperbarui status review",
+    });
+  }
+});
+
+/**
+ * POST /api/admin-action/reviews/:reviewId/respond
+ */
+router.post("/reviews/:reviewId/respond", verifyJWT, verifyAdminRole, async (req, res) => {
+  try {
+    const { reviewId } = req.params;
+    const { responseText } = req.body;
+
+    if (!responseText || responseText.trim().length < 10) {
+      return res.status(400).json({
+        success: false,
+        message: "Balasan harus minimal 10 karakter",
+      });
+    }
+
+    if (responseText.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: "Balasan maksimal 500 karakter",
+      });
+    }
+
+    // Check if review exists
+    const reviewResult = await pool.query(
+      "SELECT review_id, admin_reply FROM reviews WHERE review_id = $1",
+      [reviewId]
+    );
+
+    if (reviewResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Review tidak ditemukan",
+      });
+    }
+
+    const review = reviewResult.rows[0];
+
+    if (review.admin_reply) {
+      return res.status(400).json({
+        success: false,
+        message: "Admin sudah memberikan balasan",
+      });
+    }
+
+    await pool.query(
+      `UPDATE reviews 
+       SET admin_reply = $1, admin_reply_at = NOW()
+       WHERE review_id = $2`,
+      [responseText.trim(), reviewId]
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Balasan berhasil dikirim",
+    });
+  } catch (error) {
+    console.error("Respond review error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Terjadi kesalahan saat mengirim balasan",
+    });
+  }
+});
+
+/**
+ * GET /api/admin-action/reviews/:reviewId
+ */
+router.get("/reviews/:reviewId", verifyJWT, verifyAdminRole, async (req, res) => {
+  try {
+    const { reviewId } = req.params;
+
+    const result = await pool.query(
+      `SELECT 
+        r.review_id,
+        r.product_id,
+        r.user_id,
+        r.order_id,
+        r.rating,
+        r.review_text,
+        r.images,
+        r.is_hidden,
+        r.seller_reply,
+        r.seller_reply_at,
+        r.admin_reply,
+        r.admin_reply_at,
+        r.created_at,
+        u.name as user_name,
+        u.email as user_email,
+        p.product_name,
+        p.main_image_path as product_image,
+        s.store_name,
+        s.store_id
+      FROM reviews r
+      JOIN users u ON r.user_id = u.user_id
+      JOIN product p ON r.product_id = p.product_id
+      JOIN store s ON p.store_id = s.store_id
+      WHERE r.review_id = $1`,
+      [reviewId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Review tidak ditemukan",
+      });
+    }
+
+    const review = result.rows[0];
+    review.images = review.images ? JSON.parse(review.images) : [];
+
+    return res.status(200).json({
+      success: true,
+      data: review,
+    });
+  } catch (error) {
+    console.error("Review detail fetch error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Terjadi kesalahan saat mengambil detail review",
+    });
+  }
+});
+
 module.exports = router;
