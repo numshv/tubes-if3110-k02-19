@@ -130,6 +130,7 @@ class AuctionService {
           current_price: bidAmount,
           bid_count: (await this.getBidCount(auctionId)).count,
           highest_bidder_name: user.name,
+          highest_bidder_id: userId,
           end_time: newEndTime.toISOString(),
         },
         oldHighestBidderId,

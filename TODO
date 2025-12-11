@@ -5,7 +5,6 @@ BLM DIBIKIN/DICEK:
 
 EDGE CASES NEED TO BE HANDLED:
 - kalau ada perubahan lelang langsung self updated di product management seller
-- handle kalau seorang buyer lagi jadi current highest bidder dia gk bisa ngebid lagi until ada yg outbid that guy maunya langsung disabled buttonnya
 - navbar di react
 - fleksibel timezone. for now langsung ditambel pake asumsi jakarta
 - kalau blm login ya gk bisa ke page auction related  

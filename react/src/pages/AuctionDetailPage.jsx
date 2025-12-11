@@ -179,7 +179,7 @@ function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpCli
       {isHighestBidder && (
         <div className="mb-3 p-3 bg-green-50 border border-green-200 rounded-lg">
           <p className="text-green-700 text-sm font-semibold">
-            ✓ Anda adalah pemegang bid tertinggi saat ini
+            Anda adalah pemegang bid tertinggi saat ini
           </p>
         </div>
       )}

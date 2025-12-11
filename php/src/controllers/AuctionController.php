@@ -193,6 +193,9 @@ class AuctionController {
                         s.store_id,
                         u.name as winner_name,
                         (SELECT COUNT(*) FROM auction_bids WHERE auction_id = a.auction_id) as bid_count,
+                        (SELECT ab2.bidder_id FROM auction_bids ab2  
+                         WHERE ab2.auction_id = a.auction_id         
+                         ORDER BY ab2.bid_amount DESC LIMIT 1) as highest_bidder_id, 
                         (SELECT u2.name FROM auction_bids ab2 
                          JOIN users u2 ON ab2.bidder_id = u2.user_id 
                          WHERE ab2.auction_id = a.auction_id 
