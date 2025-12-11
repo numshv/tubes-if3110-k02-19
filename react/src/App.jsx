@@ -9,6 +9,8 @@ import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminRoute from "./components/admin/AdminRoute";
+import AuctionListPage from "./pages/AuctionListPage";
+import AuctionDetailPage from "./pages/AuctionDetailPage";
 
 function App() {
   return (
@@ -18,6 +20,8 @@ function App() {
           <SocketProvider>
             <Routes>
               <Route path="/chat" element={<ChatPage />} />
+              <Route path="/auction" element={<AuctionListPage />} />
+              <Route path="/auction/:auctionId" element={<AuctionDetailPage />} />
               <Route path="/feature-disabled" element={<FeatureDisabled />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard"

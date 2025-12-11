@@ -8,11 +8,13 @@ class ProductController {
     private $db;
     private $productModel;
     private $cartModel;
+    private $auctionModel;
 
     public function __construct() {
         $this->db = getDatabase(); 
         $this->productModel = new Product();
         $this->cartModel = new Cart();
+        $this->auctionModel = new Auction();
     }
 
     public function index() {
@@ -89,6 +91,17 @@ class ProductController {
             $products = $this->productModel->getProductsByStoreId($storeId);
             
             $categories = $this->getAllCategories();
+
+            $auctionModel = new Auction(); 
+            $activeAuction = $auctionModel->getActiveAuctionDetails($storeId);
+            
+            $auctionActiveProductId = $activeAuction ? (int)$activeAuction['product_id'] : null;
+            
+            $activeAuctionId = $activeAuction ? (int)$activeAuction['auction_id'] : null;
+
+            $activeAuction = $this->auctionModel->getActiveAuctionDetails($storeId);
+            $auctionActiveProductId = $activeAuction ? (int)$activeAuction['product_id'] : null;
+            $hasActiveAuction = $auctionActiveProductId !== null;
             
             require __DIR__ . '/../pages/seller/products.php';
         } catch (Exception $e) {
