@@ -287,7 +287,7 @@ export default function AuctionDetailPage() {
     }
   }, [authLoading, isAuthenticated, navigate]);
 
-  // 1. Fetch Data Awal
+  // Fetch Data Awal
   useEffect(() => {
     const fetchAuctionDetail = async () => {
       try {
@@ -314,7 +314,7 @@ export default function AuctionDetailPage() {
     fetchAuctionDetail();
   }, [auctionId, navigate, showToast]);
 
-  // ✅ 2. Countdown Timer Logic (berdasarkan end_time dari server)
+  // Countdown Timer Logic 
   useEffect(() => {
     if (!auction) return;
 
@@ -322,22 +322,22 @@ export default function AuctionDetailPage() {
     const calculateTimeRemaining = () => {
       const { status, end_time, start_time, bid_count } = auction;
       
-      // Case 1: Scheduled - countdown ke start_time
+      // Case 1: Scheduled, countdown ke start_time
       if (status === 'scheduled') {
         const startTime = new Date(start_time).getTime();
         const now = Date.now();
         const diff = startTime - now;
         
         if (diff <= 0) return 0;
-        return Math.round(diff / 1000); // dalam detik
+        return Math.round(diff / 1000);
       }
       
-      // Case 2: Active tanpa bid - freeze di 15 detik
+      // Case 2: Active tanpa bid, freeze di 15 detik
       if (status === 'active' && bid_count === 0) {
         return 15;
       }
       
-      // Case 3: Active dengan bid - countdown dari end_time
+      // Case 3: Active dengan bid, countdown dari end_time
       if (status === 'active' && bid_count > 0 && end_time) {
         const endTime = new Date(end_time).getTime();
         const now = Date.now();
@@ -353,7 +353,7 @@ export default function AuctionDetailPage() {
         console.log('======================');
         
         if (diff <= 0) return 0;
-        return Math.round(diff / 1000); // dalam detik
+        return Math.round(diff / 1000); 
       }
       
       // Case 4: Ended/Cancelled
@@ -363,7 +363,7 @@ export default function AuctionDetailPage() {
     // Initial calculation
     setTimeRemaining(calculateTimeRemaining());
 
-    // Setup interval untuk update setiap detik (HANYA untuk active dengan bid atau scheduled)
+    // Setup interval untuk update setiap detik 
     if (
       (auction.status === 'active' && auction.bid_count > 0 && auction.end_time) ||
       auction.status === 'scheduled'
@@ -372,7 +372,7 @@ export default function AuctionDetailPage() {
         const remaining = calculateTimeRemaining();
         setTimeRemaining(remaining);
         
-        // Jika countdown habis, stop interval
+        // if countdown habis, stop interval
         if (remaining <= 0) {
           clearInterval(interval);
         }
@@ -390,7 +390,7 @@ export default function AuctionDetailPage() {
               end_time: data.data.end_time,
               start_time: data.data.start_time
             }));
-            console.log('✅ Drift correction: synced with server');
+            console.log('Drift correction: synced with server');
           }
         } catch (err) {
           console.error('Drift sync error:', err);
@@ -422,7 +422,7 @@ export default function AuctionDetailPage() {
   
   const timeDisplay = formatTimeDisplay(timeRemaining);
 
-  // 3. WebSocket Integration
+  // WebSocket integration
   useEffect(() => {
     if (!socket || !auctionId) return;
 
@@ -478,7 +478,7 @@ export default function AuctionDetailPage() {
     };
   }, [socket, auctionId, showToast, checkSession]);
 
-  // Description overflow check
+  // Description overflow
   useEffect(() => {
     if (auction && descriptionRef.current) {
         const limitHeight = 100; 
@@ -506,7 +506,6 @@ export default function AuctionDetailPage() {
 
   const displayedBids = showAllBids ? bidHistory : bidHistory.slice(0, 10);
 
-  // Handler functions (sama seperti sebelumnya)
   const handleCancelClick = () => setShowCancelModal(true);
   const handleStopClick = () => setShowStopModal(true);
 

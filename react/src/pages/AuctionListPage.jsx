@@ -20,7 +20,7 @@ export default function AuctionListPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // 1. Hanya Buyer
+  // Hanya buyer yg bisa akses page
   useEffect(() => {
     if (!authLoading) {
       if (!isAuthenticated) {
@@ -35,7 +35,7 @@ export default function AuctionListPage() {
     }
   }, [authLoading, isAuthenticated, user, navigate]);
 
-  // 2. Fetch dari PHP endpoint
+  // Fetch auctiondari PHP endpoint
   const fetchAuctions = useCallback(async () => {
     if (authLoading) return;
     
@@ -47,7 +47,6 @@ export default function AuctionListPage() {
           search: searchQuery
       }).toString();
 
-      // PHP endpoint
       const response = await fetch(`/auction/list?${query}`, {
           headers: { 'Accept': 'application/json' }
       });
@@ -78,7 +77,7 @@ export default function AuctionListPage() {
     }
   }, [activeTab, searchQuery, authLoading]);
 
-  // 3. Fetch data saat tab/search berubah
+  //  Fetch data saat tab/search berubah
   useEffect(() => {
     const timeoutId = setTimeout(() => {
         fetchAuctions();
@@ -87,7 +86,7 @@ export default function AuctionListPage() {
     return () => clearTimeout(timeoutId);
   }, [fetchAuctions]);
 
-  // 4. Setup Socket Listener untuk status update
+  // Setup socket listener untuk status update
   useEffect(() => {
       const handleStatusUpdate = (data) => {
           console.log('Auction status update received:', data);
@@ -128,7 +127,6 @@ export default function AuctionListPage() {
                             (activeTab === 'upcoming' && data.status === 'scheduled');
           
           if (shouldShow) {
-              // Transform the data to match our auction structure
               const newAuction = {
                   auction_id: data.auction_id,
                   title: data.product_name,
@@ -147,7 +145,7 @@ export default function AuctionListPage() {
     };
 
       const handleAuctionEnded = (data) => {
-          // Remove the ended auction from the list immediately
+          // Remove the ended auction from the list
           setAuctions(prev => {
               const filtered = prev.filter(auction => auction.auction_id !== data.auction_id);
               console.log('Auctions after filter:', filtered.length);

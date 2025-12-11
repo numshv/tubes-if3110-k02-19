@@ -30,8 +30,6 @@ class AuctionSocketHandler {
       await this.handlePlaceBid(socket, data);
     });
 
-    // Seller action: Stop Auction Now (Immediate end, PHP action also exists)
-    // Walaupun aksi utama di PHP, kita bisa buat socket untuk sinkronisasi segera
   }
 
   // Handle joining an auction room
@@ -53,10 +51,6 @@ class AuctionSocketHandler {
 
       const roomKey = `auction:${auctionId}`;
       socket.join(roomKey);
-
-      // TODO: Sinkronisasi status timer awal
-      // Jika lelang aktif dan ada bid, pastikan klien tahu sisa waktu 15 detik
-      // Tapi untuk simplicity, biarkan FE yang handle countdown setelah join.
 
       console.log(`User ${socket.user.userId} joined auction room ${roomKey}`);
       socket.emit("auction:joined", { auctionId: parseInt(auctionId) });
@@ -99,11 +93,10 @@ class AuctionSocketHandler {
         socket.emit("auction:error", { message: result.message });
         return;
       }
-      console.log('✅ Bid success! Broadcasting...');
-      // Success: Broadcast pembaruan ke room lelang
+      console.log('Bid success! Broadcasting...');
       const roomKey = `auction:${auction_id}`;
 
-      // 1. Broadcast pembaruan harga (update current price, bidder name, bid count)
+      // Broadcast pembaruan harga (update current price, bidder name, bid count)
       this.io.to(roomKey).emit("auction:update", result.auctionUpdate);
 
       this.io.emit("auction:update_global", {
@@ -113,14 +106,13 @@ class AuctionSocketHandler {
           end_time: result.auctionUpdate.end_time  // ✅ INI YANG PENTING
       });
 
-      // 2. Broadcast bid baru ke bid history
+      // Broadcast bid baru ke bid history
       this.io.to(roomKey).emit("auction:bid_history", {
         ...result.bid,
         user_name: socket.user.name, // Tambahkan nama untuk tampilan
       });
 
-      // 3. Emit update balance ke user yang bid (untuk update UI Balance)
-      // Note: checkSession di FE juga akan me-refresh balance. Tapi ini lebih cepat.
+      // emit update balance ke user yang bid 
       socket.emit("auction:balance_update_success"); // Pemicu checkSession di FE
 
       console.log(`Bid placed by ${userId} on auction ${auction_id}`);

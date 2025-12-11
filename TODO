@@ -2,6 +2,7 @@ BLM DIBIKIN/DICEK:
 - logika kalau udah selesai dan ada yang menang (harusnya udh aman but not entirely sure yet)
 - konsistensi balance dan stok produk throughout auction (harusnya udh aman but not entirely sure yet)
 - end time somehow udh gk fucked up but not entirely sure yet
+- see more auction
 
 EDGE CASES NEED TO BE HANDLED:
 - kalau ada perubahan lelang langsung self updated di product management seller

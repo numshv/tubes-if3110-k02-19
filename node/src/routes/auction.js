@@ -4,28 +4,23 @@ const { verifySession } = require("../middleware/auth");
 const auctionService = require("../services/auctionService");
 
 // POST /api/auction/finalize_stop
-// Dipanggil oleh PHP Controller untuk menghentikan lelang (Seller Stop) atau otomatis (Timer habis)
+// Dipanggil oleh PHP Controller to stop auction
 router.post("/finalize_stop", async (req, res) => {
     try {
-        // Note: Verifikasi ini HANYA digunakan oleh PHP internal. 
-        // Anda mungkin perlu otorisasi tambahan jika Node.js API ini terekspos ke publik.
         const { auction_id, store_id, action_type } = req.body; 
 
         if (!auction_id || !store_id) {
             return res.status(400).json({ success: false, message: "Data tidak lengkap." });
         }
         
-        // 1. Dapatkan Bid Tertinggi
+        // get bid tertinggi
         const winnerBid = await auctionService.getHighestBid(auction_id, store_id); 
         
         if (!winnerBid) {
-            // Jika tidak ada bid, ini seharusnya tidak terjadi jika validasi PHP benar, 
-            // tapi kita akan menangani ini (Mungkin perlu Batalkan, bukan Stop)
             return res.status(400).json({ success: false, message: "Tidak ada bid tertinggi untuk finalisasi." });
         }
         
-        // 2. Finalisasi Lelang (Update status, buat order, broadcast)
-        // finalizeAuction akan memastikan lelang di-update ke 'ended' dan Order dibuat.
+        // Finalisasi auction
         const result = await auctionService.finalizeAuction(
             auction_id, 
             winnerBid.bidder_id, 
@@ -36,7 +31,7 @@ router.post("/finalize_stop", async (req, res) => {
         if (result.success) {
             auctionService.auctionTimeouts.delete(auction_id);
             
-            // Broadcast manual di sini
+            // Broadcast
             const io = auctionService.io;
             io.to(`auction:${auction_id}`).emit("auction:ended", result.auction);
             io.emit("auction:ended_global", { 
@@ -55,7 +50,7 @@ router.post("/finalize_stop", async (req, res) => {
 });
 
 // GET /api/auction/list
-// Dipanggil oleh React AuctionListPage.jsx
+// Dipanggil oleh AuctionListPage.jsx
 router.get("/list", verifySession, async (req, res) => {
     try {
         const { status, search, page = 1, limit = 20 } = req.query;
@@ -127,7 +122,7 @@ router.post("/notify_cancelled", async (req, res) => {
             status: 'cancelled'
         });
         
-        // Broadcast to list page (global)
+        // Broadcast to list page
         io.emit("auction:ended_global", {
             auction_id:  parseInt(auction_id),
             status: 'cancelled'

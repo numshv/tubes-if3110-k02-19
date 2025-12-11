@@ -62,30 +62,28 @@ class AuctionController {
             $localTz = new DateTimeZone('Asia/Jakarta'); 
             $utcTz = new DateTimeZone('UTC');
 
-            // 1. Waktu Saat Ini di Server (UTC)
+            // waktu Saat Ini di Server (UTC)
             $now = new DateTime('now', $utcTz); 
             
-            // 2. Interpretasi Waktu Input sebagai WIB
+            // interpretasi Waktu Input sebagai WIB
             $startTimeLocal = new DateTime($startTimeStr, $localTz); 
             
-            // 3. Konversi Waktu Input Lokal ke UTC untuk perbandingan
+            // Konversi Waktu Input Lokal ke UTC untuk perbandingan
             $startTimeUTC = $startTimeLocal->setTimezone($utcTz);
 
             // LOGGING
             $comparisonResult = ($startTimeUTC->getTimestamp() <= $now->getTimestamp());
             $status = $comparisonResult ? 'active' : 'scheduled';
             
-            error_log("--- AUCTION TIME DEBUG START ---");
+            error_log("--- AUCTION TIME DEBUG ---");
             error_log("1. PHP Default TZ: " . date_default_timezone_get());
             error_log("2. Input Start Time (String): " . $startTimeStr);
             error_log("3. \$now Timestamp (UTC): " . $now->getTimestamp());
             error_log("4. \$startTime Timestamp (Interpreted): " . $startTimeUTC->getTimestamp());
             error_log("5. Perbandingan (Start <= Now): " . ($comparisonResult ? 'TRUE' : 'FALSE'));
             error_log("6. Final Status: " . $status);
-            error_log("--- AUCTION TIME DEBUG END ---");
+            error_log("--------------------------------");
             
-            // END OF LOGIGNG
-
             if ($startTimeUTC->getTimestamp() <= $now->getTimestamp()) {
                 $status = 'active';
             } else {
@@ -126,14 +124,10 @@ class AuctionController {
      * Notify Node.js about new auction creation
      */
     private function notifyNewAuction($auctionId) {
-        // Use async call so it doesn't block the response
         $nodeApiUrl = NODE_API_URL . "/api/auction/notify_new";
-        
         $data = [
             'auction_id' => $auctionId
         ];
-        
-        // Call Node.js API asynchronously (fire and forget)
         $this->callNodeApiAsync($nodeApiUrl, $data);
     }
 
@@ -142,8 +136,6 @@ class AuctionController {
      */
     private function callNodeApiAsync($url, $data) {
         $jsonData = json_encode($data);
-        
-        // Use curl with very short timeout for fire-and-forget behavior
         $ch = curl_init($url);
         
         if ($ch === false) {
@@ -159,17 +151,14 @@ class AuctionController {
             'Content-Length: ' . strlen($jsonData)
         ]);
         curl_setopt($ch, CURLOPT_TIMEOUT_MS, 500); // 500ms timeout
-        curl_setopt($ch, CURLOPT_NOSIGNAL, 1); // Required for timeout < 1000ms
+        curl_setopt($ch, CURLOPT_NOSIGNAL, 1); 
         
         // Execute and don't wait for response
         curl_exec($ch);
         
-        // Log if there's an error, but don't block the main flow
         if (curl_errno($ch)) {
             error_log('Async Node API call failed: ' . curl_error($ch));
         }
-        
-        curl_close($ch);
     }
 
     public function getDetail($auctionId) {
@@ -324,8 +313,6 @@ class AuctionController {
         $data = [
             'auction_id' => $auctionId
         ];
-        
-        // Call Node.js API asynchronously
         $this->callNodeApiAsync($nodeApiUrl, $data);
     }
 
@@ -345,13 +332,11 @@ class AuctionController {
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
-            // Tambahkan header otorisasi internal jika diperlukan
         ]);
         
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlError = curl_error($ch);
-        curl_close($ch);
         
         if ($response === false) {
             error_log("Node API call failed (CURL Error): URL: $url, Error: $curlError");
@@ -369,7 +354,7 @@ class AuctionController {
     public function stop() {
         header('Content-Type: application/json');
 
-        // 1. Verifikasi Akses & Role
+        // verifikasi akses & role
         if (!isLoggedIn() || $_SESSION['user_role'] !== 'SELLER') {
             http_response_code(403);
             echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
@@ -392,8 +377,8 @@ class AuctionController {
 
             $storeId = $_SESSION['store_id'];
 
-            // 2. Cek Kepemilikan & Kondisi di sisi PHP (tanpa transaction)
-            // Kita hanya memastikan lelangnya milik seller dan masih 'active'
+            // cek Kepemilikan & Kondisi di sisi PHP
+            // hanya memastikan lelangnya milik seller dan masih 'active'
             $auction = $this->auctionModel->getAuctionStatusForStop($auctionId, $storeId); 
             
             if (!$auction) {
@@ -409,12 +394,11 @@ class AuctionController {
                 throw new Exception("Lelang tidak aktif.");
             }
 
-            // 3. PANGGIL NODE.JS API untuk Finalisasi (Order Creation & Notifikasi)
             $nodeApiUrl = NODE_API_URL . "/api/auction/finalize_stop";
             
             $finalizationData = [
                 'auction_id' => $auctionId,
-                'store_id' => $storeId, // Kirim Store ID untuk validasi di Node.js
+                'store_id' => $storeId, 
                 'action_type' => 'stop_seller'
             ];
 
@@ -430,7 +414,6 @@ class AuctionController {
             }
 
         } catch (Exception $e) {
-            // Jika kode respons belum diatur 400/404, default ke 500
             if (http_response_code() === 200) http_response_code(400); 
             error_log('Stop Auction error: ' . $e->getMessage());
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);

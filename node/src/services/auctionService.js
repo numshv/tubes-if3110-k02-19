@@ -16,8 +16,7 @@ class AuctionService {
     try {
       await client.query("BEGIN");
 
-      // 1. Verifikasi Status Lelang dan Ambil Detail
-      // Query auction dengan FOR UPDATE (lock auction row)
+      // Verifikasi Status Lelang dan Ambil Detail
       const auctionQuery = `
         SELECT a.status, a.current_price, a.min_increment, a.winner_id, a.product_id
         FROM auctions a
@@ -33,7 +32,6 @@ class AuctionService {
         throw new Error(`Lelang tidak aktif (Status: ${auction.status})`);
       }
 
-      // Query terpisah untuk mendapatkan highest bidder (tanpa FOR UPDATE)
       const highestBidderQuery = `
         SELECT ab.bidder_id, u.balance as current_bidder_balance
         FROM auction_bids ab
@@ -55,7 +53,7 @@ class AuctionService {
         throw new Error(`Minimum bid adalah Rp ${minBid.toLocaleString("id-ID")}`);
       }
 
-      // 2. Ambil Saldo Buyer Baru
+      // Ambil Saldo Buyer Baru
       const userBalanceRes = await client.query(
         `SELECT balance, name FROM users WHERE user_id = $1 FOR UPDATE`,
         [userId]
@@ -66,27 +64,26 @@ class AuctionService {
         throw new Error("Saldo tidak cukup");
       }
 
-      // 3. Proses Transaksi
       const oldHighestBidderId = currentHighestBidderId;
       const oldHighestBid = auction.current_price;
 
-      // a. Refund saldo ke bidder lama (jika ada dan bukan starting price)
+      // Refund saldo ke bidder lama
       if (oldHighestBidderId !== 0 && oldHighestBidderId !== userId) {
         await client.query(
           `UPDATE users SET balance = balance + $1 WHERE user_id = $2`,
           [oldHighestBid, oldHighestBidderId]
         );
-        // Kirim Notifikasi Outbid (Asynchronous)
+        // Kirim Notifikasi Outbid
         this.sendOutbidNotification(oldHighestBidderId, auctionId, bidAmount);
       }
 
-      // b. Kurangi saldo bidder baru
+      // Kurangi saldo bidder baru
       await client.query(
         `UPDATE users SET balance = balance - $1 WHERE user_id = $2`,
         [bidAmount, userId]
       );
 
-      // c. Catat bid baru
+      // Catat bid baru
       const bidRes = await client.query(
         `INSERT INTO auction_bids (auction_id, bidder_id, bid_amount, bid_time)
          VALUES ($1, $2, $3, NOW())
@@ -111,16 +108,8 @@ class AuctionService {
 
       await client.query("COMMIT");
 
-      // 4. Setelah Commit: Reset dan Mulai Timer 15 detik
+      // Setelah Commit reset dan Mulai Timer 15 detik
       this.resetAuctionTimer(auctionId, bidRes.rows[0]);
-
-      console.log('=== PLACE BID DEBUG ===');
-        console.log('Auction ID:', auctionId);
-        console.log('Bid Amount:', bidAmount);
-        console.log('User ID:', userId);
-        // console.log('Current Price:', currentPrice);
-        // console.log('Min Bid:', minBid);
-        // console.log('User Balance:', userBalance);
 
       result = {
         success: true,
@@ -146,7 +135,7 @@ class AuctionService {
     return result;
   }
 
-  // Mendapatkan jumlah bid (untuk update di frontend)
+  // Mendapatkan jumlah bid 
   async getBidCount(auctionId) {
     const res = await pool.query(
       `SELECT COUNT(*) FROM auction_bids WHERE auction_id = $1`,
@@ -162,7 +151,7 @@ class AuctionService {
       clearTimeout(this.auctionTimeouts.get(auctionId));
     }
 
-    // Set new timer (15 seconds)
+    // Set new timer (15 detik)
     const timer = setTimeout(async () => {
       await this.endAuction(auctionId, latestBid);
     }, 15000); 
@@ -179,7 +168,7 @@ class AuctionService {
     });
   }
 
-  // Logika Mengakhiri Lelang (Otomatis setelah 15 detik)
+  // logic end auction
   async endAuction(auctionId, latestBid) {
     console.log(`Auction ${auctionId} ending automatically.`);
     
@@ -205,15 +194,6 @@ class AuctionService {
         
         console.log(`Auction ${auctionId} finalized successfully`);
         
-        // // Broadcast winner
-        // this.io.to(`auction:${auctionId}`).emit("auction:ended", finalizationResult.auction);
-        
-        // // Broadcast ke list page juga
-        // this.io.emit("auction:ended_global", {
-        //     auction_id: auctionId,
-        //     status: 'ended'
-        // });
-        
         this.sendWinNotification(winnerId, auctionId);
         
     } catch (error) {
@@ -231,7 +211,7 @@ class AuctionService {
         
         console.log(`[finalizeAuction] Starting for auction ${auctionId}`);
         
-        // 1. Ambil detail lelang & pemenang
+        // get detail lelang & pemenang
         const auctionRes = await client.query(
             `SELECT a.product_id, a.quantity, a.status, p.store_id
             FROM auctions a
@@ -247,7 +227,7 @@ class AuctionService {
 
         console.log(`[finalizeAuction] Auction status: ${auction.status}`);
 
-        // 2. Tandai Lelang sebagai 'ended' dan tetapkan pemenang
+        // mark sebagai 'ended' dan tetapkan pemenang
         const end_time = new Date();
         await client.query(
             `UPDATE auctions SET status = 'ended', winner_id = $1, end_time = $2 WHERE auction_id = $3`,
@@ -256,7 +236,7 @@ class AuctionService {
         
         console.log(`[finalizeAuction] Auction marked as ended`);
 
-        // 3. Ambil informasi buyer dan store
+        // ambil informasi buyer dan store
         const orderDataRes = await client.query(
             `SELECT u.address, u.name as buyer_name, s.store_name
              FROM users u
@@ -272,7 +252,7 @@ class AuctionService {
 
         console.log(`[finalizeAuction] Buyer info retrieved: ${buyerInfo.buyer_name}`);
         
-        // 4. Buat Order Baru (Status 'approved')
+        // buat Order Baru (Status 'approved')
         const orderRes = await client.query(
             `INSERT INTO orders (buyer_id, store_id, total_price, shipping_address, status, confirmed_at, created_at)
              VALUES ($1, $2, $3, $4, 'approved', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
@@ -283,7 +263,7 @@ class AuctionService {
         
         console.log(`[finalizeAuction] Order created: ${orderId}`);
         
-        // 5. Buat Order Item
+        // Buat Order Item
         await client.query(
             `INSERT INTO order_items (order_id, product_id, quantity, price_at_order, subtotal)
              VALUES ($1, $2, $3, $4, $4)`,
