@@ -12,7 +12,7 @@ const socket = io('http://localhost:3000', {
 
 export default function AuctionListPage() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, isAuthenticated} = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'active');
   const [searchQuery, setSearchQuery] = useState('');
@@ -21,10 +21,19 @@ export default function AuctionListPage() {
   const [error, setError] = useState(null);
 
   // 1. Hanya Buyer
-  if (!authLoading && user?.role !== 'BUYER') {
-      if (user?.role === 'SELLER') return <Navigate to="/dashboard" replace />;
-      return <Navigate to="/login" replace />;
-  }
+  useEffect(() => {
+    if (!authLoading) {
+      if (!isAuthenticated) {
+        navigate('/notfound', { replace: true });
+        return;
+      }
+      if (user?.role !== 'BUYER') {
+        if (user?.role === 'SELLER') {
+          navigate('/notfound', { replace: true });
+        }
+      }
+    }
+  }, [authLoading, isAuthenticated, user, navigate]);
 
   // 2. Fetch dari PHP endpoint
   const fetchAuctions = useCallback(async () => {

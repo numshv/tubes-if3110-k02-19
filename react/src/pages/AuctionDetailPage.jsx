@@ -250,7 +250,7 @@ function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpCli
 export default function AuctionDetailPage() {
   const { auctionId } = useParams();
   const navigate = useNavigate();
-  const { user, checkSession } = useAuth();
+  const { user, checkSession, isAuthenticated, loading: authLoading } = useAuth();
   const { socket, connected } = useSocket();
   const { showToast } = useToast();
 
@@ -280,6 +280,12 @@ export default function AuctionDetailPage() {
   const isFullWidthLayout = isFinished || isSeller;
   const gridLayoutClass = isFullWidthLayout ? "lg:grid-cols-1" : "lg:grid-cols-3";
   const bidHistorySpanClass = isFullWidthLayout ? "lg:col-span-3" : "lg:col-span-2";
+
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      navigate('/notfound', { replace: true });
+    }
+  }, [authLoading, isAuthenticated, navigate]);
 
   // 1. Fetch Data Awal
   useEffect(() => {
