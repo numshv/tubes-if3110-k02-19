@@ -196,7 +196,7 @@ export default function AuctionListPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex justify-center mb-8">
-            <div className="inline-flex items-center p-1 bg-[#E4EBF5] rounded-[5px] gap-1 w-80">
+            <div className="grid grid-cols-2 p-1 bg-[#E4EBF5] rounded-[5px] gap-1">
                 <button
                     onClick={() => handleTabChange('active')}
                     className={`px-6 py-1.5 rounded-[5px] text-sm font-bold font-sans transition-all duration-200 flex-1 text-center ${activeTab === 'active' ? 'bg-white text-green-600 shadow-sm' : 'bg-transparent text-gray-500 hover:text-green-600'}`}

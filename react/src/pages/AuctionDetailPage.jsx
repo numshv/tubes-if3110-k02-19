@@ -8,7 +8,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import ConfirmationModal from '../components/common/ConfirmationModal';
 import TopUpModal from '../components/common/TopUpModal';
 
-function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isLoadingAction }) {
+function AuctionStatusCard({ auction, user, onCancel, onStop, isLoadingAction }) {
   const isSeller = user?.role === 'SELLER' && parseInt(user?.storeId) === parseInt(auction.store_id);
   const hasBids = auction.bid_count > 0;
 
@@ -66,20 +66,20 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
         <div className='flex justify-between items-center'>
           <h3 className="text-black text-lg font-bold">Starting Bid</h3>
           <p className="text-[#42B549] text-xl font-bold">
-            Rp {parseInt(auction.starting_price).toLocaleString('id-ID')}
+            Rp {parseInt(auction.starting_price + auction.min_increment).toLocaleString('id-ID')}
           </p>
-          {isSeller && (
-            <div>
+        </div>
+        {isSeller && (
+            <div className='w-full flex justify-end mt-4'>
               <button 
                 onClick={onCancel}
                 disabled={isLoadingAction || hasBids}
-                className="w-full py-2 px-2 bg-red-100 text-red-600 border border-red-200 rounded-lg text-[14px] font-semibold hover:bg-red-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-1/3 py-2 px-2 bg-red-100 text-red-600 border border-red-200 rounded-lg text-[14px] font-semibold hover:bg-red-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoadingAction ? 'Memproses...' : 'Batalkan Lelang'}
               </button>
             </div>
-          )}
-        </div>
+        )}
       </div>
     );
   }
@@ -106,28 +106,28 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
           <p className="text-[#42B549] text-xl font-bold">
             Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
           </p>
-          {isSeller && (
-            <div>
-              {!hasBids ? (
-                <button 
-                  onClick={onCancel}
-                  disabled={isLoadingAction}
-                  className="w-full py-2 px-2 bg-red-100 text-red-600 border border-red-200 rounded-lg font-semibold hover:bg-red-200 transition-colors disabled:opacity-50"
-                >
-                  {isLoadingAction ? 'Memproses...' : 'Batalkan Lelang'}
-                </button>
-              ) : (
-                <button 
-                  onClick={onStop}
-                  disabled={isLoadingAction}
-                  className="w-full py-2 px-2 bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-lg font-semibold hover:bg-yellow-200 transition-colors disabled:opacity-50"
-                >
-                  {isLoadingAction ? 'Memproses...' : 'Hentikan Lelang Sekarang'}
-                </button>
-              )}
-            </div>
+        </div>
+        {isSeller && (
+        <div className='w-full flex justify-end mt-4'>
+          {!hasBids ? (
+            <button 
+              onClick={onCancel}
+              disabled={isLoadingAction}
+              className="w-1/3 py-2 px-2 bg-red-100 text-red-600 border border-red-200 rounded-lg font-semibold hover:bg-red-200 transition-colors disabled:opacity-50"
+            >
+              {isLoadingAction ? 'Memproses...' : 'Batalkan Lelang'}
+            </button>
+          ) : (
+            <button 
+              onClick={onStop}
+              disabled={isLoadingAction}
+              className="w-1/3 py-2 px-2 bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-lg font-semibold hover:bg-yellow-200 transition-colors disabled:opacity-50"
+            >
+              {isLoadingAction ? 'Memproses...' : 'Hentikan Lelang Sekarang'}
+            </button>
           )}
         </div>
+      )}
     </div>
   );
 }
@@ -140,7 +140,8 @@ function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpCli
   const currentPrice = parseInt(auction.current_price);
   const minIncrement = parseInt(auction.min_increment);
   const minBid = currentPrice + minIncrement;
-  
+  const isHighestBidder = auction.bid_count > 0 && 
+                          auction.highest_bidder_id === user.userId;
   const isInsufficientBalance = bidAmount && parseInt(bidAmount) > userBalance;
   const isBidTooLow = bidAmount && parseInt(bidAmount) < minBid;
 
@@ -174,6 +175,14 @@ function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpCli
   return (
     <div className="bg-white border border-gray-300 rounded-lg p-4">
       <h3 className="text-lg font-bold mb-3">Bid your Price</h3>
+
+      {isHighestBidder && (
+        <div className="mb-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+          <p className="text-green-700 text-sm font-semibold">
+            ✓ Anda adalah pemegang bid tertinggi saat ini
+          </p>
+        </div>
+      )}
       
       <div className="mb-2">
         <div className="flex justify-between text-sm mb-1">
@@ -189,9 +198,10 @@ function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpCli
             onChange={(e) => setBidAmount(e.target.value)}
             className="w-full pl-12 pr-3 py-2 text-xl border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500" 
             placeholder="0"
+            disabled={isHighestBidder}
           />
         </div>
-        {isBidTooLow && (
+        {isBidTooLow && !isHighestBidder && (
           <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
             <span className="w-4 h-4 flex items-center justify-center rounded-full border border-red-500">!</span>
             You need to bid higher
@@ -204,7 +214,7 @@ function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpCli
           <span className="text-gray-600">Your balance</span>
           <span className="font-semibold">Rp {userBalance.toLocaleString('id-ID')}</span>
         </div>
-        {isInsufficientBalance && (
+        {isInsufficientBalance && !isHighestBidder && (
           <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
             <span className="w-4 h-4 flex items-center justify-center rounded-full border border-red-500">!</span>
             Balance tidak cukup
@@ -214,13 +224,13 @@ function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpCli
 
       <button
         onClick={handleBid}
-        disabled={!bidAmount || isBidTooLow || isInsufficientBalance || isSubmitting} 
+        disabled={!bidAmount || isBidTooLow || isInsufficientBalance || isSubmitting || isHighestBidder} 
         className="w-full py-3 bg-[#00AA5B] text-white rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-green-700 transition-colors"
       >
         {isSubmitting ? 'Memproses...' : 'Bid'}
       </button>
 
-      {isInsufficientBalance && (
+      {isInsufficientBalance && !isHighestBidder && (
         <p className="text-center text-sm mt-2">
           Balance tidak cukup? 
           <a 
