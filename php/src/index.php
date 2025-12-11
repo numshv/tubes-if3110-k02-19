@@ -187,6 +187,16 @@ switch($path) {
   case 'cart':
     $cartController->index();
     break; 
+  
+  case 'api/cart/count':
+    header('Content-Type: application/json');
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $cartController->getCartItemCountApi();
+    } else {
+        http_response_code(405);
+        echo json_encode(['error' => 'Method not allowed']);
+    }
+    break;
     
   case 'checkout':
     $CheckoutController->index();

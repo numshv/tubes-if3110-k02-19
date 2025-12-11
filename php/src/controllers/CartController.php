@@ -156,6 +156,24 @@ class CartController {
         }); 
     }
 
+    public function getCartItemCountApi() {
+        if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
+            $this->jsonResponse(200, 'success', 'Not logged in or not buyer', ['count' => 0]);
+            return;
+        }
+
+        try {
+            $userId = $_SESSION['user_id'];
+            
+            $count = $this->cartModel->getCartItemCount($userId); 
+            
+            $this->jsonResponse(200, 'success', 'Cart count fetched successfully', ['count' => $count]);
+        } catch (Exception $e) {
+            error_log('Error fetching cart count via API: ' . $e->getMessage());
+            $this->jsonResponse(500, 'error', 'Terjadi kesalahan server.', ['count' => 0]);
+        }
+    }
+
     private function handleAjaxRequest(callable $action) {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->jsonResponse(405, 'error', 'Method not allowed.');

@@ -6,7 +6,6 @@ BLM DIBIKIN/DICEK:
 
 EDGE CASES NEED TO BE HANDLED:
 - kalau ada perubahan lelang langsung self updated di product management seller
-- navbar di react
 - bersihin comment dan logging
 - abis topup fe gk otomatis keupdate
 - notif lelang berhasil dihentikan muncul 2 kali
@@ -14,5 +13,5 @@ EDGE CASES NEED TO BE HANDLED:
 
 
 MINOR, STYLING STUFF:
-- icon di navbar react lmao
+- icon di navbar react lmao pengen ganti pake lucide but bentar ya malas
 - styling di auction detail

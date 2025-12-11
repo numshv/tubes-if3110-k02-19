@@ -1,14 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext'; // Asumsi lokasi AuthContext
-import { useToast } from '../../context/ToastContext'; // Asumsi lokasi ToastContext
+import { useAuth } from '../../context/AuthContext'; 
+import { useToast } from '../../context/ToastContext'; 
 
-// Asumsi Anda menggunakan context/hook untuk chat dan cart
-// Jika belum ada, kita akan menggunakan fetch langsung (seperti fetchCartCount)
-
-// --- Hooks untuk data dinamis ---
-
-// Hook kustom untuk mengambil jumlah item keranjang
 const useCartCount = () => {
   const [count, setCount] = useState(0);
   const { isAuthenticated } = useAuth();
@@ -26,19 +20,17 @@ const useCartCount = () => {
       }
     } catch (error) {
       console.error('Failed to fetch cart count:', error);
-      setCount(0); // Set ke 0 jika gagal
+      setCount(0);
     }
   }, [isAuthenticated]);
 
   useEffect(() => {
     fetchCartCount();
-    // Anda bisa menambahkan interval polling atau event listener jika perlu real-time update
   }, [fetchCartCount]);
 
   return count;
 };
 
-// Hook kustom untuk mengambil jumlah chat belum dibaca
 const useUnreadChatCount = () => {
   const [count, setCount] = useState(0);
   const { isAuthenticated } = useAuth();
@@ -46,7 +38,6 @@ const useUnreadChatCount = () => {
   const fetchChatCount = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
-      // Menggunakan endpoint yang sudah ada di index.php
       const response = await fetch('/api/chat/unread-count', {
         headers: { 'Accept': 'application/json' }
       });
@@ -56,25 +47,22 @@ const useUnreadChatCount = () => {
       }
     } catch (error) {
       console.error('Failed to fetch chat count:', error);
-      setCount(0); // Set ke 0 jika gagal
+      setCount(0); 
     }
   }, [isAuthenticated]);
 
   useEffect(() => {
     fetchChatCount();
-    // Biasanya chat count di-update melalui WebSocket, tapi kita pakai polling sederhana/fetch jika perlu sinkronisasi awal
   }, [fetchChatCount]);
 
   return count;
 };
-// ------------------------------------
 
 export default function BuyerNavbar({ onTopUpClick }) {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
   
-  // Data dinamis
   const cartCount = useCartCount();
   const unreadChatCount = useUnreadChatCount();
   
@@ -95,7 +83,6 @@ export default function BuyerNavbar({ onTopUpClick }) {
 
   const handleLogout = (e) => {
     e.preventDefault();
-    // Menggunakan path absolut untuk logout PHP
     window.location.href = '/logout'; 
   };
 
@@ -103,20 +90,16 @@ export default function BuyerNavbar({ onTopUpClick }) {
     <nav className="bg-white shadow-sm border-b px-4 py-3 sticky top-0 z-20">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         
-        {/* Logo/Title - Mengarah ke root webserver (PHP Home Page) */}
         <a href="/" className="text-xl font-bold text-green-600">
           wbdpedia
         </a>
         
-        {/* Buyer Actions */}
         <div className="flex items-center gap-4">
 
-          {/* Auction Link (React SPA) - MENGGUNAKAN PATH /app/auction */}
           <Link to="/auction" className="text-gray-600 hover:text-green-600 transition-colors" title="Lelang">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M12 2v3"/><path d="M15 4h.01"/><path d="M9 4h.01"/><path d="M8 11v6"/><path d="M16 11v6"/><path d="M3 7v10c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V7H3z"/><path d="M12 17c-2.76 0-5-4-5-4s2.24-4 5-4 5 4 5 4-2.24 4-5 4z"/><circle cx="12" cy="13" r="1.5"/></svg>
           </Link>
 
-          {/* Chat Link (React SPA) - MENGGUNAKAN PATH /app/chat */}
           <Link to="/chat" className="relative text-gray-600 hover:text-green-600 transition-colors" title="Chat">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -128,7 +111,6 @@ export default function BuyerNavbar({ onTopUpClick }) {
             )}
           </Link>
 
-          {/* Cart Link (Non-React/PHP) - MENGGUNAKAN PATH ABSOLUT /cart */}
           <a href="/cart" className="relative text-gray-600 hover:text-green-600 transition-colors" title="Keranjang">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
               <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
@@ -140,7 +122,6 @@ export default function BuyerNavbar({ onTopUpClick }) {
             )}
           </a>
 
-          {/* Balance/Top Up Button */}
           <button 
             onClick={onTopUpClick} 
             className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold flex items-center gap-2 transition-colors hover:bg-green-700"
@@ -150,9 +131,7 @@ export default function BuyerNavbar({ onTopUpClick }) {
             <span className="hidden sm:inline">{formattedBalance}</span>
           </button>
           
-          {/* User Dropdown (Simulasi) */}
           <div className="relative group">
-            {/* ... (Dropdown Toggle tetap sama) ... */}
             <div className="flex items-center gap-2 cursor-pointer p-1 rounded-lg hover:bg-gray-100 transition-colors">
               <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -161,10 +140,8 @@ export default function BuyerNavbar({ onTopUpClick }) {
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500 transition-transform group-hover:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
             </div>
             
-            {/* Dropdown Menu */}
             <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-30">
               <ul className="py-1">
-                {/* Rute PHP/Non-React: Menggunakan <a> dengan href absolut */}
                 <li>
                   <a href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
                 </li>
@@ -172,7 +149,6 @@ export default function BuyerNavbar({ onTopUpClick }) {
                   <a href="/order-history" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Order History</a>
                 </li>
                 <li>
-                  {/* Logout: Menggunakan handleLogout yang mengarahkan ke window.location.href */}
                   <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Logout</button>
                 </li>
               </ul>

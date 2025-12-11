@@ -8,6 +8,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import ConfirmationModal from '../components/common/ConfirmationModal';
 import TopUpModal from '../components/common/TopUpModal';
 import BuyerNavbar from '../components/common/BuyerNavbar'; 
+import SellerSidebar from '../components/common/SellerSidebar'; 
 
 function AuctionStatusCard({ auction, user, onCancel, onStop, isLoadingAction }) {
   const isSeller = user?.role === 'SELLER' && parseInt(user?.storeId) === parseInt(auction.store_id);
@@ -566,9 +567,14 @@ export default function AuctionDetailPage() {
     }
   };
   return (
-    <div className="min-h-screen bg-white">
-      {/* Header */}
-      <BuyerNavbar onTopUpClick={() => setShowTopUpModal(true)} />
+    <div className={`min-h-screen bg-white ${isSeller ? 'flex' : ''}`}>
+      {isSeller && <SellerSidebar />}
+      <div className={`flex-1 ${isSeller ? 'pt-0' : ''}`}>
+        {!isSeller ? (
+            <BuyerNavbar onTopUpClick={() => setShowTopUpModal(true)} />
+        ) : (
+            <></>
+        )}
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-6">
@@ -737,6 +743,7 @@ export default function AuctionDetailPage() {
           )}
         </div>
       </main>
+      </div>
 
       <ConfirmationModal
         show={showCancelModal}
