@@ -39,7 +39,10 @@ router.post("/finalize_stop", async (req, res) => {
             // Broadcast manual di sini
             const io = auctionService.io;
             io.to(`auction:${auction_id}`).emit("auction:ended", result.auction);
-            io.emit("auction:ended_global", { auction_id, status: 'ended' });
+            io.emit("auction:ended_global", { 
+                auction_id: parseInt(auction_id), 
+                status: 'ended' 
+            });
             res.json({ success: true, message: "Lelang berhasil diselesaikan." });
         } else {
             throw new Error(result.error);
