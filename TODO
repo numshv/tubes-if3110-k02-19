@@ -8,6 +8,6 @@ EDGE CASES NEED TO BE HANDLED:
 - navbar di react
 - fleksibel timezone. for now langsung ditambel pake asumsi jakarta
 - kalau blm login ya gk bisa ke page auction related  
-- kalau done tabel auctionnya isi w-full
 - bersihin comment dan logging
 - abis topup fe gk otomatis keupdate
+- notif lelang berhasil dihentikan muncul 2 kali

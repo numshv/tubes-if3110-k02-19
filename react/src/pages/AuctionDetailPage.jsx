@@ -271,8 +271,15 @@ export default function AuctionDetailPage() {
   const [showStopModal, setShowStopModal] = useState(false);
   const [showTopUpModal, setShowTopUpModal] = useState(false);
 
-  // ✅ State untuk countdown (calculated dari end_time)
   const [timeRemaining, setTimeRemaining] = useState(null);
+
+  const isFinished = auction?.status === 'ended' || auction?.status === 'cancelled';
+  const isSeller = user?.role === 'SELLER';
+  const showBidForm = isBuyer && auction?.status === 'active';
+
+  const isFullWidthLayout = isFinished || isSeller;
+  const gridLayoutClass = isFullWidthLayout ? "lg:grid-cols-1" : "lg:grid-cols-3";
+  const bidHistorySpanClass = isFullWidthLayout ? "lg:col-span-3" : "lg:col-span-2";
 
   // 1. Fetch Data Awal
   useEffect(() => {
@@ -678,8 +685,8 @@ export default function AuctionDetailPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
+        <div className={`grid grid-cols-1 ${gridLayoutClass} gap-6`}>
+          <div className={bidHistorySpanClass}>
             
             {bidHistory.length === 0 ? (
               <>
@@ -740,19 +747,18 @@ export default function AuctionDetailPage() {
             )}
           </div>
 
+          {showBidForm && (
           <div className="lg:col-span-1">
-            {isBuyer && auction.status === 'active' && (
-              
-              <BidForm 
-                auction={auction} 
-                user={user} 
-                socket={socket}
-                connected={connected}
-                userBalance={userBalance}
-                onTopUpClick={() => setShowTopUpModal(true)}
-              />
-            )}
+            <BidForm 
+              auction={auction} 
+              user={user} 
+              socket={socket}
+              connected={connected}
+              userBalance={userBalance}
+              onTopUpClick={() => setShowTopUpModal(true)}
+            />
           </div>
+          )}
         </div>
       </main>
 
