@@ -154,6 +154,13 @@ class AuctionController {
             $stmt->execute([':auction_id' => $auctionId]);
             
             $auction = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($auction['end_time']) {
+                $auction['end_time'] = gmdate('Y-m-d\TH:i:s.000\Z', strtotime($auction['end_time']));
+            }
+            if ($auction['start_time']) {
+                $auction['start_time'] = gmdate('Y-m-d\TH:i:s.000\Z', strtotime($auction['start_time']));
+            }
             
             if (!$auction) {
                 http_response_code(404);
@@ -347,6 +354,75 @@ class AuctionController {
             if (http_response_code() === 200) http_response_code(400); 
             error_log('Stop Auction error: ' . $e->getMessage());
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
+
+    public function getList() {
+        header('Content-Type: application/json');
+
+        try {
+            $status = $_GET['status'] ?? 'active';
+            $search = $_GET['search'] ?? '';
+
+            // Validasi status
+            $validStatuses = ['active', 'scheduled', 'ended', 'cancelled'];
+            if (!in_array($status, $validStatuses)) {
+                $status = 'active';
+            }
+
+            $sql = "SELECT 
+                        a.auction_id,
+                        a.current_price,
+                        a.start_time,
+                        a.end_time,
+                        a.status,
+                        p.product_name,
+                        p.main_image_path,
+                        s.store_name,
+                        (SELECT COUNT(*) FROM auction_bids WHERE auction_id = a.auction_id) as bid_count
+                    FROM auctions a
+                    JOIN product p ON a.product_id = p.product_id
+                    JOIN store s ON p.store_id = s.store_id
+                    WHERE a.status = :status";
+
+            if (!empty($search)) {
+                $sql .= " AND p.product_name ILIKE :search";
+            }
+
+            $sql .= " ORDER BY a.start_time DESC";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->bindValue(':status', $status);
+            
+            if (!empty($search)) {
+                $stmt->bindValue(':search', '%' . $search . '%');
+            }
+
+            $stmt->execute();
+            $auctions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            foreach ($auctions as &$auction) {
+                if ($auction['end_time']) {
+                    $auction['end_time'] = gmdate('Y-m-d\TH:i:s.000\Z', strtotime($auction['end_time']));
+                }
+                $auction['start_time'] = gmdate('Y-m-d\TH:i:s.000\Z', strtotime($auction['start_time']));
+            }
+
+            error_log('Auction List Query Result Count: ' . count($auctions));
+            error_log('First Auction Item Data (JSON): ' . json_encode($auctions[0] ?? null));
+
+            echo json_encode([
+                'status' => 'success',
+                'data' => $auctions
+            ]);
+
+        } catch (Exception $e) {
+            error_log('Error getting auction list: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan server'
+            ]);
         }
     }
 }

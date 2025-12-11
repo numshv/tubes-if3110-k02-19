@@ -106,6 +106,13 @@ class AuctionSocketHandler {
       // 1. Broadcast pembaruan harga (update current price, bidder name, bid count)
       this.io.to(roomKey).emit("auction:update", result.auctionUpdate);
 
+      this.io.emit("auction:update_global", {
+          auction_id: result.auctionUpdate.auction_id,
+          current_price: result.auctionUpdate.current_price,
+          bid_count: result.auctionUpdate.bid_count,
+          end_time: result.auctionUpdate.end_time  // ✅ INI YANG PENTING
+      });
+
       // 2. Broadcast bid baru ke bid history
       this.io.to(roomKey).emit("auction:bid_history", {
         ...result.bid,

@@ -136,6 +136,15 @@ switch($path) {
       $auctionController->stop();
     }
     break;
+  
+  case 'auction/list':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+      $auctionController->getList();
+    } else {
+      http_response_code(405);
+      echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
 
   case 'login':
     if (isLoggedIn()) {

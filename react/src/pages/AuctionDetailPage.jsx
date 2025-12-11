@@ -16,7 +16,7 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
     return (
       <div className="bg-red-50 border border-[#E02954] rounded-lg px-8 py-4">
         <h3 className="text-[#E02954] text-xl font-bold mb-1">CANCELLED</h3>
-        <p className="text-[#40444E] text-sm">Lelang ini telah dibatalkan oleh penjual.</p>
+        <p className="text-[#40444E] text-sm">Reason for cancelling is {auction.cancelReason}</p>
       </div>
     );
   }
@@ -37,25 +37,13 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
             {new Date(auction.end_time).toLocaleString('id-ID')}
           </span>
         </div>
-        <div className="relative w-full h-2 bg-green-200 rounded-full mb-4">
-          <div 
-            className="absolute h-2 bg-green-500 rounded-full transition-all"
-            style={{ width: `${progressPercent}%` }}
-          />
-          <div 
-            className="absolute w-4 h-4 bg-green-600 rounded-full border-2 border-white -top-1 transition-all"
-            style={{ left: `calc(${progressPercent}% - 8px)` }}
-          />
-        </div>
-        <div className="bg-white border border-green-300 rounded p-3">
-          <h3 className="text-green-800 text-lg font-bold mb-1">
-            Winning Bid - {auction.winner_name || 'No Winner'}
-          </h3>
-          <p className="text-green-700 text-2xl font-bold">
-            Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
-            <span className="text-sm font-normal ml-2">({auction.bid_count} bids)</span>
-          </p>
-        </div>
+        <h3 className="text-black text-lg font-bold mb-1">
+          Winning Bid - {auction.winner_name || 'No Winner'}
+        </h3>
+        <p className="text-[#42B549] text-2xl font-bold">
+          Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
+          <span className="text-sm font-normal ml-2">({auction.bid_count} bids)</span>
+        </p>
       </div>
     );
   }
@@ -63,16 +51,6 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
   if (auction.status === 'scheduled') {
     return (
       <div className="bg-green-50 border border-[#42B549] rounded-lg px-8 py-4">
-        <div className="relative w-full h-2 bg-gray-200 rounded-full mb-1">
-          <div 
-            className="absolute h-2 bg-green-500 rounded-full"
-            style={{ width: '0%' }}
-          />
-          <div 
-            className="absolute w-4 h-4 bg-[#42B549] rounded-full border-2 border-white -top-1"
-            style={{ left: '0' }}
-          />
-        </div>
         <div className="flex justify-between items-center">
           <span className="text-[#6F7071] text-[12px] font-semibold">Started from</span>
           <span className="text-[#6F7071] text-[12px] font-semibold">End at</span>
@@ -86,12 +64,10 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
           </span>
         </div>
         <div className='flex justify-between items-center'>
-          <div className='flex flex-col'>
-            <h3 className="text-black text-lg font-bold">Starting Bid</h3>
-            <p className="text-[#42B549] text-xl font-bold">
-              Rp {parseInt(auction.starting_price).toLocaleString('id-ID')}
-            </p>
-          </div>
+          <h3 className="text-black text-lg font-bold">Starting Bid</h3>
+          <p className="text-[#42B549] text-xl font-bold">
+            Rp {parseInt(auction.starting_price).toLocaleString('id-ID')}
+          </p>
           {isSeller && (
             <div>
               <button 
@@ -109,19 +85,8 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
   }
 
   // Active status
-  const progressPercent = 50;
   return (
     <div className="bg-green-50 border border-[#42B549] rounded-lg px-8 py-4">
-      <div className="relative w-full h-2 bg-gray-200 rounded-full mb-1">
-        <div 
-          className="absolute h-2 bg-green-500 rounded-full"
-          style={{ width: `${progressPercent}%` }}
-        />
-        <div 
-          className="absolute w-4 h-4 bg-[#42B549] rounded-full border-2 border-white -top-1"
-          style={{ left: `calc(${progressPercent}% - 8px)` }}
-        />
-      </div>
       <div className="flex justify-between items-center">
         <span className="text-[#6F7071] text-[12px] font-semibold">Started from</span>
         <span className="text-[#6F7071] text-[12px] font-semibold">End at</span>
@@ -135,14 +100,12 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
         </span>
       </div>
       <div className='flex justify-between items-center'>
-          <div className='flex flex-col'>
-            <h3 className="text-black text-lg font-bold">
-              {auction.bid_count === 0 ? 'Starting Bid' : `Current Winning Bid - ${auction.highest_bidder_name || 'Anonymous'}`}
-            </h3>
-            <p className="text-[#42B549] text-xl font-bold">
-              Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
-            </p>
-          </div>
+          <h3 className="text-black text-lg font-bold">
+            {auction.bid_count === 0 ? 'Starting Bid' : `Current Winning Bid - ${auction.highest_bidder_name || 'Anonymous'}`}
+          </h3>
+          <p className="text-[#42B549] text-xl font-bold">
+            Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
+          </p>
           {isSeller && (
             <div>
               {!hasBids ? (
@@ -165,37 +128,6 @@ function AuctionStatusCard({ auction, timeRemaining, user, onCancel, onStop, isL
             </div>
           )}
         </div>
-      {/* <h3 className="text-black text-lg font-bold">
-        {auction.bid_count === 0 ? 'Starting Bid' : `Current Winning Bid - ${auction.highest_bidder_name || 'Anonymous'}`}
-      </h3>
-      <div className='flex gap-2 items-center'>
-        <p className="text-[#42B549] text-xl font-bold">
-          Rp {parseInt(auction.current_price).toLocaleString('id-ID')} 
-        </p>
-        <p className="text-sm font-semibold text-[#6F7071]">({auction.bid_count} bids)</p>
-      </div>
-
-      {isSeller && (
-        <div>
-          {!hasBids ? (
-            <button 
-              onClick={onCancel}
-              disabled={isLoadingAction}
-              className="w-full py-2 bg-red-100 text-red-600 border border-red-200 rounded-lg font-bold hover:bg-red-200 transition-colors disabled:opacity-50"
-            >
-              {isLoadingAction ? 'Memproses...' : 'Batalkan Lelang'}
-            </button>
-          ) : (
-            <button 
-              onClick={onStop}
-              disabled={isLoadingAction}
-              className="w-full py-2 bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-lg font-bold hover:bg-yellow-200 transition-colors disabled:opacity-50"
-            >
-              {isLoadingAction ? 'Memproses...' : 'Hentikan Lelang Sekarang'}
-            </button>
-          )}
-        </div>
-      )} */}
     </div>
   );
 }
@@ -308,7 +240,7 @@ function BidForm({ auction, user, socket, connected, userBalance = 0, onTopUpCli
 export default function AuctionDetailPage() {
   const { auctionId } = useParams();
   const navigate = useNavigate();
-  const { user, isAuthenticated, checkSession } = useAuth();
+  const { user, checkSession } = useAuth();
   const { socket, connected } = useSocket();
   const { showToast } = useToast();
 
@@ -325,14 +257,12 @@ export default function AuctionDetailPage() {
   const userBalance = user?.balance || 0;
   const isBuyer = user?.role === 'BUYER';
 
-  
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showStopModal, setShowStopModal] = useState(false);
   const [showTopUpModal, setShowTopUpModal] = useState(false);
 
-  const [timeRemaining, setTimeRemaining] = useState(15); 
-  const timerRef = useRef(null); 
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  // ✅ State untuk countdown (calculated dari end_time)
+  const [timeRemaining, setTimeRemaining] = useState(null);
 
   // 1. Fetch Data Awal
   useEffect(() => {
@@ -361,121 +291,164 @@ export default function AuctionDetailPage() {
     fetchAuctionDetail();
   }, [auctionId, navigate, showToast]);
 
+  // ✅ 2. Countdown Timer Logic (berdasarkan end_time dari server)
   useEffect(() => {
-    if (!auction || auction.status !== 'active' || !connected) {
-        if (timerRef.current) {
-            clearInterval(timerRef.current);
-            timerRef.current = null;
-            setIsTimerRunning(false);
+    if (!auction) return;
+
+    // Helper function untuk hitung remaining time
+    const calculateTimeRemaining = () => {
+      const { status, end_time, start_time, bid_count } = auction;
+      
+      // Case 1: Scheduled - countdown ke start_time
+      if (status === 'scheduled') {
+        const startTime = new Date(start_time).getTime();
+        const now = Date.now();
+        const diff = startTime - now;
+        
+        if (diff <= 0) return 0;
+        return Math.round(diff / 1000); // dalam detik
+      }
+      
+      // Case 2: Active tanpa bid - freeze di 15 detik
+      if (status === 'active' && bid_count === 0) {
+        return 15;
+      }
+      
+      // Case 3: Active dengan bid - countdown dari end_time
+      if (status === 'active' && bid_count > 0 && end_time) {
+        const endTime = new Date(end_time).getTime();
+        const now = Date.now();
+        const diff = endTime - now;
+        
+        console.log('=== COUNTDOWN DEBUG ===');
+        console.log('end_time (raw):', end_time);
+        console.log('end_time (parsed):', new Date(end_time).toISOString());
+        console.log('endTime (ms):', endTime);
+        console.log('now (ms):', now);
+        console.log('diff (ms):', diff);
+        console.log('diff (seconds):', Math.round(diff / 1000));
+        console.log('======================');
+        
+        if (diff <= 0) return 0;
+        return Math.round(diff / 1000); // dalam detik
+      }
+      
+      // Case 4: Ended/Cancelled
+      return 0;
+    };
+
+    // Initial calculation
+    setTimeRemaining(calculateTimeRemaining());
+
+    // Setup interval untuk update setiap detik (HANYA untuk active dengan bid atau scheduled)
+    if (
+      (auction.status === 'active' && auction.bid_count > 0 && auction.end_time) ||
+      auction.status === 'scheduled'
+    ) {
+      const interval = setInterval(() => {
+        const remaining = calculateTimeRemaining();
+        setTimeRemaining(remaining);
+        
+        // Jika countdown habis, stop interval
+        if (remaining <= 0) {
+          clearInterval(interval);
         }
-        // Jika Lelang Aktif tapi Belum ada Bid (Sesuai QnA: timer freeze di 15)
-        if (auction?.status === 'active' && auction.bid_count === 0) {
-            setTimeRemaining(15);
+      }, 1000);
+
+      const syncInterval = setInterval(async () => {
+        try {
+          const response = await fetch(`/auction/${auctionId}`, {
+            headers: { 'Accept': 'application/json' }
+          });
+          if (response.ok) {
+            const data = await response.json();
+            setAuction(prev => ({
+              ...prev,
+              end_time: data.data.end_time,
+              start_time: data.data.start_time
+            }));
+            console.log('✅ Drift correction: synced with server');
+          }
+        } catch (err) {
+          console.error('Drift sync error:', err);
         }
-        return;
+      }, 30000);
+      
+      return () => {
+        clearInterval(interval);
+        clearInterval(syncInterval);
+      };
     }
     
-    if (isTimerRunning) {
-        // Jika timer sudah berjalan, biarkan saja
-        if (timerRef.current) return;
-        
-        // Setup interval (hanya sekali)
-        timerRef.current = setInterval(() => {
-            setTimeRemaining(prev => {
-                if (prev <= 1) {
-                    clearInterval(timerRef.current);
-                    timerRef.current = null;
-                    setIsTimerRunning(false);
-                    // Trigger reload data atau handle auction end (Otomatis di Node.js)
-                    // Jika timer habis, asumsikan Node.js akan mengirim event 'auction:ended'
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-        
-        return () => {
-            if (timerRef.current) {
-                clearInterval(timerRef.current);
-            }
-        };
-    } else if (auction?.status === 'active' && auction.bid_count > 0 && timeRemaining === 0) {
-        // Jika status aktif, ada bid, tapi timer 0 (kasus join saat lelang akan berakhir)
-        // Node.js harus segera mengirim event ended, tapi kita jaga-jaga
-        setTimeRemaining(0); 
-    }
+  }, [auction]); // Re-run saat auction data berubah
 
-  }, [auction, connected, isTimerRunning]);
-
-  // Helper untuk memformat tampilan waktu (Hours, Minutes, Seconds)
+  // Helper untuk format display
   const formatTimeDisplay = (totalSeconds) => {
-      const hours = Math.floor(totalSeconds / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
-      
-      return {
-        hours: String(hours).padStart(2, '0'),
-        minutes: String(minutes).padStart(2, '0'),
-        seconds: String(seconds).padStart(2, '0'),
-      };
+    if (totalSeconds === null) return { hours: '00', minutes: '00', seconds: '00' };
+    
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    
+    return {
+      hours: String(hours).padStart(2, '0'),
+      minutes: String(minutes).padStart(2, '0'),
+      seconds: String(seconds).padStart(2, '0'),
+    };
   };
+  
   const timeDisplay = formatTimeDisplay(timeRemaining);
 
   // 3. WebSocket Integration
   useEffect(() => {
-      if (!socket || !auctionId || !auction) return; // Pastikan data auction sudah ada
+    if (!socket || !auctionId) return;
 
-      const roomKey = `auction:${auctionId}`;
-      socket.emit('auction:join', { auctionId });
+    socket.emit('auction:join', { auctionId });
 
-      const handleAuctionUpdate = (updatedAuctionData) => {
-          setAuction(prev => ({ ...prev, ...updatedAuctionData }));
-          showToast("Penawaran baru masuk!", "info");
-          
-          // <<< Logika Reset Timer 15 Detik saat ada bid baru >>>
-          setTimeRemaining(15);
-          setIsTimerRunning(true);
-          // <<< End Logika Reset Timer >>>
-      };
+    // ✅ Handler untuk bid update (dengan end_time baru)
+    const handleAuctionUpdate = (updatedAuctionData) => {
+      console.log('Auction update received:', updatedAuctionData);
       
-      // Listener untuk event saat Node.js secara eksplisit mengakhiri lelang
-      const handleAuctionEnded = (finalAuctionData) => {
-          setAuction(prev => ({ ...prev, ...finalAuctionData, status: 'ended' }));
-          showToast("Lelang telah berakhir!", "success");
-          setIsTimerRunning(false);
-      };
-
-      // Listener untuk sinkronisasi balance setelah bid berhasil
-      const handleBalanceUpdateSuccess = () => {
-          checkSession(); // Panggil fungsi dari useAuth untuk refresh saldo user
-      };
+      // Update auction state dengan end_time baru
+      setAuction(prev => ({ 
+        ...prev, 
+        ...updatedAuctionData 
+      }));
       
-      // Tambahkan listener baru
-      socket.on('auction:update', handleAuctionUpdate);
-      socket.on('auction:ended', handleAuctionEnded); // Event saat timer 15 detik berakhir
-      socket.on('auction:balance_update_success', handleBalanceUpdateSuccess);
-      socket.on('auction:bid_history', (newBid) => {
-        setBidHistory(prev => [newBid, ...prev]);
-      });
+      showToast("Penawaran baru masuk!", "info");
+    };
+    
+    const handleAuctionEnded = (finalAuctionData) => {
+      setAuction(prev => ({ ...prev, ...finalAuctionData, status: 'ended' }));
+      showToast("Lelang telah berakhir!", "success");
+    };
 
-      socket.on('auction:error', (data) => {
-        const errorMessage = typeof data === 'string' ? data : (data?.message || 'Terjadi kesalahan');
-        showToast(errorMessage, "error");
-      });
-      
-      // ... (listener lama: auction:bid_history, auction:error)
+    const handleBalanceUpdateSuccess = () => {
+      checkSession();
+    };
+    
+    socket.on('auction:update', handleAuctionUpdate);
+    socket.on('auction:ended', handleAuctionEnded);
+    socket.on('auction:balance_update_success', handleBalanceUpdateSuccess);
+    socket.on('auction:bid_history', (newBid) => {
+      setBidHistory(prev => [newBid, ...prev]);
+    });
+    socket.on('auction:error', (data) => {
+      const errorMessage = typeof data === 'string' ? data : (data?.message || 'Terjadi kesalahan');
+      showToast(errorMessage, "error");
+    });
 
-      return () => {
-          socket.emit('auction:leave', { auctionId });
-          socket.off('auction:update', handleAuctionUpdate);
-          socket.off('auction:ended', handleAuctionEnded);
-          socket.off('auction:balance_update_success', handleBalanceUpdateSuccess);
-          socket.off('auction:bid_history');
-          socket.off('auction:error');
-          // ... (cleanup listener lama)
-      };
-  }, [socket, auctionId, showToast, auction, checkSession]); // Tambahkan auction & checkSession ke dependency array
+    return () => {
+      socket.emit('auction:leave', { auctionId });
+      socket.off('auction:update', handleAuctionUpdate);
+      socket.off('auction:ended', handleAuctionEnded);
+      socket.off('auction:balance_update_success', handleBalanceUpdateSuccess);
+      socket.off('auction:bid_history');
+      socket.off('auction:error');
+    };
+  }, [socket, auctionId, showToast, checkSession]);
 
+  // Description overflow check
   useEffect(() => {
     if (auction && descriptionRef.current) {
         const limitHeight = 100; 
@@ -503,14 +476,9 @@ export default function AuctionDetailPage() {
 
   const displayedBids = showAllBids ? bidHistory : bidHistory.slice(0, 10);
 
-
-  const handleCancelClick = () => {
-    setShowCancelModal(true);
-  };
-
-  const handleStopClick = () => {
-    setShowStopModal(true);
-  };
+  // Handler functions (sama seperti sebelumnya)
+  const handleCancelClick = () => setShowCancelModal(true);
+  const handleStopClick = () => setShowStopModal(true);
 
   const handleConfirmCancel = async () => {
     setActionLoading(true);
@@ -678,7 +646,6 @@ export default function AuctionDetailPage() {
               <div 
                 ref={descriptionRef}
                 className="text-black leading-relaxed text-[14px] description-content"
-                // use dangerouslySetInnerHTML to render HTML tags
                 dangerouslySetInnerHTML={{ __html: auction.description }}
               />
               

@@ -9,6 +9,7 @@ const pool = require("./config/database");
 const { verifySocketSession } = require("./middleware/auth");
 const ChatSocketHandler = require("./socket/chatHandler");
 const AuctionSocketHandler = require("./socket/auctionSocketHandler");
+const AuctionService = require("./services/auctionService");
 
 const chatRoutes = require("./routes/chat");
 const pushRoutes = require("./routes/push");
@@ -64,6 +65,8 @@ app.use((err, req, res, next) => {
   console.error("Error:", err);
   res.status(500).json({ error: "Internal server error" });
 });
+
+AuctionService.startScheduledMonitor();
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {

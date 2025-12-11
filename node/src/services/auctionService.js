@@ -6,6 +6,7 @@ class AuctionService {
   constructor() {
     // Map untuk melacak timeout 15 detik per lelang
     this.auctionTimeouts = new Map();
+    this.scheduledCheckTimeouts = new Map();
   }
 
   async placeBid(auctionId, bidAmount, userId) {
@@ -93,11 +94,20 @@ class AuctionService {
         [auctionId, userId, bidAmount]
       );
 
-      // d. Update status lelang (Harga terbaru & waktu berakhir)
-      await client.query(
-        `UPDATE auctions SET current_price = $1 WHERE auction_id = $2`,
-        [bidAmount, auctionId]
-      );
+        const newEndTime = new Date(Date.now() + 15000);
+
+        console.log('=== BACKEND END_TIME DEBUG ===');
+        console.log('Current server time:', new Date().toISOString());
+        console.log('New end_time:', newEndTime.toISOString());
+        console.log('New end_time (ms):', newEndTime.getTime());
+        console.log('==============================');
+
+        await client.query(
+        `UPDATE auctions 
+        SET current_price = $1, end_time = $2 
+        WHERE auction_id = $3`,
+        [bidAmount, newEndTime, auctionId]
+        );
 
       await client.query("COMMIT");
 
@@ -120,7 +130,7 @@ class AuctionService {
           current_price: bidAmount,
           bid_count: (await this.getBidCount(auctionId)).count,
           highest_bidder_name: user.name,
-          // Tambahkan data lain yang perlu di-update di frontend
+          end_time: newEndTime.toISOString(),
         },
         oldHighestBidderId,
         
@@ -146,20 +156,25 @@ class AuctionService {
 
   // Reset timer 15 detik
   resetAuctionTimer(auctionId, latestBid) {
+    // Clear existing timer
     if (this.auctionTimeouts.has(auctionId)) {
       clearTimeout(this.auctionTimeouts.get(auctionId));
     }
 
+    // Set new timer (15 seconds)
     const timer = setTimeout(async () => {
-      // Panggil fungsi untuk mengakhiri lelang setelah 15 detik
       await this.endAuction(auctionId, latestBid);
     }, 15000); 
 
     this.auctionTimeouts.set(auctionId, timer);
 
-    // Broadcast ke semua client bahwa timer telah direset
-    this.io.to(`auction:${auctionId}`).emit("auction:timer_reset", {
-        auctionId,
+    console.log(`Timer reset for auction ${auctionId}`);
+
+    this.io.emit("auction:update_global", {
+        auction_id: auctionId,
+        status: 'active',
+        bid_count: latestBid ? 1 : 0,
+        has_bids: true
     });
   }
 
@@ -167,7 +182,6 @@ class AuctionService {
   async endAuction(auctionId, latestBid) {
     console.log(`Auction ${auctionId} ending automatically.`);
     
-    // Hapus timer dari map
     this.auctionTimeouts.delete(auctionId);
 
     try {
@@ -176,19 +190,23 @@ class AuctionService {
 
         console.log(`Finalizing auction ${auctionId} - Winner: ${winnerId}, Price: ${winningPrice}`);
 
-        // Panggil logika Node.js untuk Finalisasi Lelang (Update status, buat Order)
         const finalizationResult = await this.finalizeAuction(auctionId, winnerId, winningPrice);
         
         console.log(`Auction ${auctionId} finalized successfully`);
         
-        // Broadcast pemenang
+        // Broadcast winner
         this.io.to(`auction:${auctionId}`).emit("auction:ended", finalizationResult.auction);
+        
+        // Broadcast ke list page juga
+        this.io.emit("auction:ended_global", {
+            auction_id: auctionId,
+            status: 'ended'
+        });
+        
         this.sendWinNotification(winnerId, auctionId);
         
     } catch (error) {
         console.error(`Failed to finalize auction ${auctionId}:`, error);
-        console.error('Error stack:', error.stack);
-        // Broadcast error jika gagal
         this.io.to(`auction:${auctionId}`).emit("auction:error", {
             message: "Gagal menyelesaikan lelang otomatis. Silakan hubungi admin.",
         });
@@ -342,6 +360,88 @@ class AuctionService {
     const result = await pool.query(query, [auctionId, storeId]);
     return result.rows[0];
   }
+
+    async startScheduledMonitor() {
+    // Jalankan setiap 1 menit
+        if (this.monitorInterval) {
+            clearInterval(this.monitorInterval);
+        }
+        this.monitorInterval = setInterval(() => this.checkUpcomingAuctions(), 60000); 
+        console.log("Auction Monitor started, checking every 60 seconds.");
+        this.checkUpcomingAuctions(); // Jalankan sekali saat startup
+    }
+
+    /**
+    * Mencari lelang yang statusnya 'scheduled' dan sudah waktunya 'active'.
+    */
+    async checkUpcomingAuctions() {
+        try {
+            const now = new Date().toISOString();
+            
+            // Cari lelang yang start_time sudah lewat/saat ini, dan status masih 'scheduled'
+            const query = `
+                SELECT a.auction_id
+                FROM auctions a
+                WHERE a.status = 'scheduled'
+                AND a.start_time <= $1
+                ORDER BY a.start_time ASC
+            `;
+            const result = await pool.query(query, [now]);
+
+            if (result.rows.length === 0) return;
+
+            console.log(`[MONITOR] Found ${result.rows.length} auctions ready to start.`);
+
+            // Aktifkan lelang satu per satu
+            for (const row of result.rows) {
+                await this.activateAuction(row.auction_id);
+            }
+
+        } catch (error) {
+            console.error("Error in scheduled auction monitor:", error);
+        }
+    }
+
+    /**
+     * Mengubah status lelang dari 'scheduled' menjadi 'active'.
+     */
+    async activateAuction(auctionId) {
+        const client = await pool.connect();
+        try {
+            await client.query("BEGIN");
+
+            // 1. Update status
+            const updateRes = await client.query(
+                `UPDATE auctions 
+                SET status = 'active'
+                WHERE auction_id = $1 AND status = 'scheduled'
+                RETURNING auction_id`,
+                [auctionId]
+            );
+
+            if (updateRes.rowCount > 0) {
+                // 2. Broadcast perubahan status ke semua client (untuk AuctionList Page)
+                this.io.to(`auction:${auctionId}`).emit("auction:status_update", {
+                    auction_id: auctionId,
+                    status: 'active',
+                    bid_count: 0
+                });
+                this.io.emit("auction:status_update", {
+                    auction_id: auctionId,
+                    status: 'active'
+                });
+                console.log(`Auction ${auctionId} successfully set to ACTIVE.`);
+            }
+
+            await client.query("COMMIT");
+
+        } catch (error) {
+            await client.query("ROLLBACK");
+            console.error(`Failed to activate auction ${auctionId}:`, error);
+        } finally {
+            client.release();
+        }
+    }
 }
 
 module.exports = new AuctionService();
