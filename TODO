@@ -9,6 +9,5 @@ EDGE CASES NEED TO BE HANDLED:
 - fleksibel timezone. for now langsung ditambel pake asumsi jakarta
 - kalau blm login ya gk bisa ke page auction related  
 - kalau done tabel auctionnya isi w-full
-- kenapa notif lelang berakhirnya jadi dua kali yak kalau naturally habis timernya
 - bersihin comment dan logging
 - abis topup fe gk otomatis keupdate

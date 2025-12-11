@@ -205,14 +205,14 @@ class AuctionService {
         
         console.log(`Auction ${auctionId} finalized successfully`);
         
-        // Broadcast winner
-        this.io.to(`auction:${auctionId}`).emit("auction:ended", finalizationResult.auction);
+        // // Broadcast winner
+        // this.io.to(`auction:${auctionId}`).emit("auction:ended", finalizationResult.auction);
         
-        // Broadcast ke list page juga
-        this.io.emit("auction:ended_global", {
-            auction_id: auctionId,
-            status: 'ended'
-        });
+        // // Broadcast ke list page juga
+        // this.io.emit("auction:ended_global", {
+        //     auction_id: auctionId,
+        //     status: 'ended'
+        // });
         
         this.sendWinNotification(winnerId, auctionId);
         
