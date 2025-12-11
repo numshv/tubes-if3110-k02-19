@@ -29,11 +29,17 @@ router.post("/finalize_stop", async (req, res) => {
         const result = await auctionService.finalizeAuction(
             auction_id, 
             winnerBid.bidder_id, 
-            winnerBid.bid_amount
+            winnerBid.bid_amount,
+            false
         );
         
         if (result.success) {
-            // auctionService sudah mengirim broadcast 'auction:ended'
+            auctionService.auctionTimeouts.delete(auction_id);
+            
+            // Broadcast manual di sini
+            const io = auctionService.io;
+            io.to(`auction:${auction_id}`).emit("auction:ended", result.auction);
+            io.emit("auction:ended_global", { auction_id, status: 'ended' });
             res.json({ success: true, message: "Lelang berhasil diselesaikan." });
         } else {
             throw new Error(result.error);

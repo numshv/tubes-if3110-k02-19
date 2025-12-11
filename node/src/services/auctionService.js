@@ -185,6 +185,16 @@ class AuctionService {
     this.auctionTimeouts.delete(auctionId);
 
     try {
+        const statusCheck = await pool.query(
+            `SELECT status FROM auctions WHERE auction_id = $1`,
+            [auctionId]
+        );
+        
+        if (statusCheck.rows[0]?.status === 'ended') {
+            console.log(`Auction ${auctionId} already ended, skipping`);
+            return; 
+        }
+        
         const winnerId = latestBid.bidder_id;
         const winningPrice = latestBid.bid_amount;
 
@@ -213,7 +223,7 @@ class AuctionService {
     }
   }
   
-  async finalizeAuction(auctionId, winnerId, winningPrice) {
+  async finalizeAuction(auctionId, winnerId, winningPrice, shouldBroadcast = true) {
     const client = await pool.connect();
     try {
         await client.query("BEGIN");
@@ -298,6 +308,22 @@ class AuctionService {
                 console.error('Error sending notification:', notifError);
             }
         });
+        
+        if (shouldBroadcast){
+          this.io.to(`auction:${auctionId}`).emit("auction:ended", {
+              auction_id: auctionId,
+              status: 'ended',
+              winner_id: winnerId,
+              winning_price: winningPrice,
+              end_time: end_time.toISOString(),
+              winner_name: buyerInfo.buyer_name
+          });
+
+          this.io.emit("auction:ended_global", {
+              auction_id: auctionId,
+              status: 'ended'
+          });
+        }
         
         return { 
             success: true, 
