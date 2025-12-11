@@ -106,6 +106,8 @@ class AuctionController {
             $this->productModel->deductStock($productId, $quantity, $this->db);
             $this->db->commit(); 
 
+            $this->notifyNewAuction($auctionId);
+
             echo json_encode([
                 'status' => 'success', 
                 'message' => 'Lelang berhasil dibuat!',
@@ -117,6 +119,57 @@ class AuctionController {
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
         }
+    }
+
+
+    /**
+     * Notify Node.js about new auction creation
+     */
+    private function notifyNewAuction($auctionId) {
+        // Use async call so it doesn't block the response
+        $nodeApiUrl = NODE_API_URL . "/api/auction/notify_new";
+        
+        $data = [
+            'auction_id' => $auctionId
+        ];
+        
+        // Call Node.js API asynchronously (fire and forget)
+        $this->callNodeApiAsync($nodeApiUrl, $data);
+    }
+
+    /**
+     * Asynchronous call to Node.js API (non-blocking)
+     */
+    private function callNodeApiAsync($url, $data) {
+        $jsonData = json_encode($data);
+        
+        // Use curl with very short timeout for fire-and-forget behavior
+        $ch = curl_init($url);
+        
+        if ($ch === false) {
+            error_log('CURL initialization failed for async call to: ' . $url);
+            return;
+        }
+
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Content-Length: ' . strlen($jsonData)
+        ]);
+        curl_setopt($ch, CURLOPT_TIMEOUT_MS, 500); // 500ms timeout
+        curl_setopt($ch, CURLOPT_NOSIGNAL, 1); // Required for timeout < 1000ms
+        
+        // Execute and don't wait for response
+        curl_exec($ch);
+        
+        // Log if there's an error, but don't block the main flow
+        if (curl_errno($ch)) {
+            error_log('Async Node API call failed: ' . curl_error($ch));
+        }
+        
+        curl_close($ch);
     }
 
     public function getDetail($auctionId) {

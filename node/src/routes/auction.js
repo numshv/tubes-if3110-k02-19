@@ -66,4 +66,44 @@ router.get("/list", verifySession, async (req, res) => {
     }
 });
 
+// POST /api/auction/notify_new
+// Dipanggil oleh PHP setelah membuat auction baru untuk broadcast ke semua client
+router.post("/notify_new", async (req, res) => {
+    try {
+        const { auction_id } = req.body;
+        
+        if (!auction_id) {
+            return res.status(400).json({ success: false, message: "auction_id diperlukan" });
+        }
+        
+        // Fetch detail auction yang baru dibuat
+        const auctionDetail = await auctionService.getAuctionDetail(auction_id);
+        
+        if (!auctionDetail) {
+            return res.status(404).json({ success: false, message: "Auction tidak ditemukan" });
+        }
+        
+        // Broadcast new auction to all connected clients
+        const io = auctionService.io;
+        io.emit("auction:new", {
+            auction_id: auctionDetail.auction_id,
+            product_name: auctionDetail.product_name,
+            store_name: auctionDetail.store_name,
+            current_price: auctionDetail.current_price,
+            status: auctionDetail.status,
+            main_image_path: auctionDetail.main_image_path,
+            start_time: auctionDetail.start_time,
+            end_time: auctionDetail.end_time
+        });
+        
+        console.log(`Broadcasted new auction ${auction_id} to all clients`);
+        
+        res.json({ success: true, message: "Notifikasi auction baru berhasil dikirim" });
+        
+    } catch (error) {
+        console.error("Error notifying new auction:", error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
 module.exports = router;

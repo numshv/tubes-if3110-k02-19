@@ -111,6 +111,32 @@ export default function AuctionListPage() {
           ));
       };
 
+      const handleNewAuction = (data) => {
+          console.log('New auction created:', data);
+          
+          // Check if auction status matches current tab
+          const shouldShow = (activeTab === 'active' && data.status === 'active') || 
+                            (activeTab === 'upcoming' && data.status === 'scheduled');
+          
+          if (shouldShow) {
+              // Transform the data to match our auction structure
+              const newAuction = {
+                  auction_id: data.auction_id,
+                  title: data.product_name,
+                  storeName: data.store_name,
+                  currentBid: parseInt(data.current_price || 0),
+                  bidderCount: 0,
+                  status: data.status,
+                  imageUrl: data.main_image_path,
+                  startDateTime: data.start_time,
+                  endDateTime: data.end_time
+              };
+              
+              // Add to the beginning of the list
+              setAuctions(prev => [newAuction, ...prev]);
+          }
+    };
+
       const handleAuctionEnded = (data) => {
           console.log('Auction ended globally:', data);
           setAuctions(prev => prev.filter(auction => auction.auction_id !== data.auction_id));
@@ -125,6 +151,7 @@ export default function AuctionListPage() {
       };
       
       socket.on('connect', handleConnect);
+      socket.on('auction:new', handleNewAuction);
       socket.on('auction:status_update', handleStatusUpdate);
       socket.on('auction:update_global', handleGlobalUpdate);
       socket.on('auction:ended_global', handleAuctionEnded);
@@ -137,6 +164,7 @@ export default function AuctionListPage() {
 
       return () => {
           socket.off('connect', handleConnect);
+          socket.off('auction:new', handleNewAuction);
           socket.off('auction:status_update', handleStatusUpdate);
           socket.off('auction:update_global', handleGlobalUpdate);
           socket.off('auction:ended_global', handleAuctionEnded);

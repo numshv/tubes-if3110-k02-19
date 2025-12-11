@@ -387,6 +387,26 @@ class AuctionService {
     return result.rows[0];
   }
 
+  async getAuctionDetail(auctionId) {
+    const query = `
+        SELECT 
+            a.auction_id,
+            a.status,
+            a.current_price,
+            a.start_time,
+            a.end_time,
+            p.product_name,
+            p.main_image_path,
+            s.store_name
+        FROM auctions a
+        JOIN product p ON a.product_id = p.product_id
+        JOIN store s ON p.store_id = s.store_id
+        WHERE a.auction_id = $1
+    `;
+    const result = await pool.query(query, [auctionId]);
+    return result.rows[0];
+  }
+
     async startScheduledMonitor() {
     // Jalankan setiap 1 menit
         if (this.monitorInterval) {
