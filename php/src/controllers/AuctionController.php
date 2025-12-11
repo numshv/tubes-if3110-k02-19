@@ -274,6 +274,11 @@ class AuctionController {
             if (!$auctionId) {
                 throw new Exception("ID lelang tidak valid.");
             }
+            $this->db->beginTransaction();
+
+            error_log("=== CANCEL AUCTION START ===");
+            error_log("Auction ID: " . $auctionId);
+            error_log("Store ID: " . $storeId);
 
             $cancelledAuction = $this->auctionModel->cancelAuction($auctionId, $storeId, $this->db); 
 
@@ -284,6 +289,8 @@ class AuctionController {
                 
                 $this->productModel->restoreStock($productId, $quantity, $this->db); 
                 $this->db->commit(); 
+                error_log("=== CANCEL SUCCESS ===");
+                $this->notifyAuctionCancelled($auctionId);
                 
                 echo json_encode([
                     'status' => 'success',
@@ -296,10 +303,27 @@ class AuctionController {
 
         }
         catch (Exception $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             error_log('Error canceling auction: ' . $e->getMessage());
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Notify Node.js about auction cancellation
+     */
+    private function notifyAuctionCancelled($auctionId) {
+        $nodeApiUrl = NODE_API_URL . "/api/auction/notify_cancelled";
+        
+        $data = [
+            'auction_id' => $auctionId
+        ];
+        
+        // Call Node.js API asynchronously
+        $this->callNodeApiAsync($nodeApiUrl, $data);
     }
 
     /**

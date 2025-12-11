@@ -106,4 +106,38 @@ router.post("/notify_new", async (req, res) => {
     }
 });
 
+// POST /api/auction/notify_cancelled
+// Dipanggil oleh PHP setelah membatalkan auction untuk broadcast ke semua client
+router.post("/notify_cancelled", async (req, res) => {
+    try {
+        const { auction_id } = req.body;
+        
+        if (!auction_id) {
+            return res.status(400).json({ success: false, message: "auction_id diperlukan" });
+        }
+        
+        const io = auctionService.io;
+
+        // Broadcast to specific auction room
+        io.to(`auction:${auction_id}`).emit("auction:cancelled", {
+            auction_id:  parseInt(auction_id),
+            status: 'cancelled'
+        });
+        
+        // Broadcast to list page (global)
+        io.emit("auction:ended_global", {
+            auction_id:  parseInt(auction_id),
+            status: 'cancelled'
+        });
+        
+        console.log(`Broadcasted auction cancellation ${auction_id}`);
+        
+        res.json({ success: true, message: "Notifikasi pembatalan auction berhasil dikirim" });
+        
+    } catch (error) {
+        console.error("Error notifying auction cancellation:", error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
 module.exports = router;

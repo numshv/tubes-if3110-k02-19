@@ -138,8 +138,13 @@ export default function AuctionListPage() {
     };
 
       const handleAuctionEnded = (data) => {
-          console.log('Auction ended globally:', data);
-          setAuctions(prev => prev.filter(auction => auction.auction_id !== data.auction_id));
+          // Remove the ended auction from the list immediately
+          setAuctions(prev => {
+              const filtered = prev.filter(auction => auction.auction_id !== data.auction_id);
+              console.log('Auctions after filter:', filtered.length);
+              return filtered;
+          });
+          
       };
 
       const handleConnect = () => {

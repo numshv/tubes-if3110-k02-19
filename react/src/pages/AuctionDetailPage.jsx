@@ -405,7 +405,6 @@ export default function AuctionDetailPage() {
 
     socket.emit('auction:join', { auctionId });
 
-    // ✅ Handler untuk bid update (dengan end_time baru)
     const handleAuctionUpdate = (updatedAuctionData) => {
       console.log('Auction update received:', updatedAuctionData);
       
@@ -423,12 +422,19 @@ export default function AuctionDetailPage() {
       showToast("Lelang telah berakhir!", "success");
     };
 
+    const handleAuctionCancelled = (data) => {
+      console.log('Auction cancelled:', data);
+      setAuction(prev => ({ ...prev, status: 'cancelled' }));
+      showToast("Lelang telah dibatalkan", "info");
+    };
+
     const handleBalanceUpdateSuccess = () => {
       checkSession();
     };
     
     socket.on('auction:update', handleAuctionUpdate);
     socket.on('auction:ended', handleAuctionEnded);
+    socket.on('auction:cancelled', handleAuctionCancelled);
     socket.on('auction:balance_update_success', handleBalanceUpdateSuccess);
     socket.on('auction:bid_history', (newBid) => {
       setBidHistory(prev => [newBid, ...prev]);
@@ -442,6 +448,7 @@ export default function AuctionDetailPage() {
       socket.emit('auction:leave', { auctionId });
       socket.off('auction:update', handleAuctionUpdate);
       socket.off('auction:ended', handleAuctionEnded);
+      socket.off('auction:cancelled', handleAuctionCancelled);
       socket.off('auction:balance_update_success', handleBalanceUpdateSuccess);
       socket.off('auction:bid_history');
       socket.off('auction:error');

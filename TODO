@@ -1,18 +1,15 @@
 BLM DIBIKIN/DICEK:
-- logika kalau udah selesai dan ada yang menang
+- logika kalau udah selesai dan ada yang menang (udah kebuat order but blm fully cek apakah konsisten datanya etc etc)
+- konsistensi balance dan stok produk throughout auction
 
 EDGE CASES NEED TO BE HANDLED:
 - kalau ada perubahan lelang langsung self updated di product management seller
 - kalau ada perubahan lelang langsung self updated di auction detail
-- kalau ada perubahan lelang langsung self updated di auction list
 - handle kalau seorang buyer lagi jadi current highest bidder dia gk bisa ngebid lagi until ada yg outbid that guy
 - navbar di react
-- topup handling
 - fleksibel timezone. for now langsung ditambel pake asumsi jakarta
 - kalau blm login ya gk bisa ke page auction related
 - end time somehow fucked up
-- styling statuscard di auction balikin
-- hapus ajalah si progress barnya anying
-
-YANG UDAH DICEK SEMUAAAAA/SEBAGIAN:
-- handling cancel auction
+- kalau done tabel auctionnya isi w-full
+- kenapa notif lelang berakhirnya jadi dua kali yak
+- dihentikan juga fucked up lagi
