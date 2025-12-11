@@ -111,6 +111,11 @@ export default function AuctionListPage() {
           ));
       };
 
+      const handleAuctionEnded = (data) => {
+          console.log('Auction ended globally:', data);
+          setAuctions(prev => prev.filter(auction => auction.auction_id !== data.auction_id));
+      };
+
       const handleConnect = () => {
           console.log('Socket connected to auction service');
       };
@@ -122,6 +127,7 @@ export default function AuctionListPage() {
       socket.on('connect', handleConnect);
       socket.on('auction:status_update', handleStatusUpdate);
       socket.on('auction:update_global', handleGlobalUpdate);
+      socket.on('auction:ended_global', handleAuctionEnded);
       socket.on('connect_error', handleError);
 
       // Connect socket saat component mount
@@ -133,6 +139,7 @@ export default function AuctionListPage() {
           socket.off('connect', handleConnect);
           socket.off('auction:status_update', handleStatusUpdate);
           socket.off('auction:update_global', handleGlobalUpdate);
+          socket.off('auction:ended_global', handleAuctionEnded);
           socket.off('connect_error', handleError);
       };
   }, [fetchAuctions, activeTab]);
