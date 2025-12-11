@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { io } from 'socket.io-client';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import AuctionCard from '../components/auction/AuctionCard'; 
+import BuyerNavbar from '../components/common/BuyerNavbar'; 
+import TopUpModal from '../components/common/TopUpModal';
 
 const socket = io('http://localhost:3000', {
   withCredentials: true,
@@ -19,6 +21,7 @@ export default function AuctionListPage() {
   const [auctions, setAuctions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showTopUpModal, setShowTopUpModal] = useState(false);
 
   // Hanya buyer yg bisa akses page
   useEffect(() => {
@@ -193,13 +196,7 @@ export default function AuctionListPage() {
 
   return (
     <div className="min-h-screen bg-white">
-       <header className="bg-white shadow-sm border-b px-4 py-3 flex items-center justify-between sticky top-0 z-10">
-        <div className="flex items-center gap-3">
-          <span className="text-xl font-bold text-green-600">wbdpedia</span>
-          <span className="text-gray-400">|</span>
-          <h1 className="text-lg font-semibold text-gray-700">Lelang</h1>
-        </div>
-      </header>
+       <BuyerNavbar onTopUpClick={() => setShowTopUpModal(true)} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex justify-center mb-8">

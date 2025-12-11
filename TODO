@@ -7,7 +7,12 @@ BLM DIBIKIN/DICEK:
 EDGE CASES NEED TO BE HANDLED:
 - kalau ada perubahan lelang langsung self updated di product management seller
 - navbar di react
-- fleksibel timezone. for now langsung ditambel pake asumsi jakarta
 - bersihin comment dan logging
 - abis topup fe gk otomatis keupdate
 - notif lelang berhasil dihentikan muncul 2 kali
+- load more gk muncul anjay pas udah selesai
+
+
+MINOR, STYLING STUFF:
+- icon di navbar react lmao
+- styling di auction detail

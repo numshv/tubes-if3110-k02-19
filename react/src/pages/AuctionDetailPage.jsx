@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ConfirmationModal from '../components/common/ConfirmationModal';
 import TopUpModal from '../components/common/TopUpModal';
+import BuyerNavbar from '../components/common/BuyerNavbar'; 
 
 function AuctionStatusCard({ auction, user, onCancel, onStop, isLoadingAction }) {
   const isSeller = user?.role === 'SELLER' && parseInt(user?.storeId) === parseInt(auction.store_id);
@@ -567,37 +568,7 @@ export default function AuctionDetailPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b px-4 py-3 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate('/app/auction')}
-              className="text-gray-600 hover:text-gray-800"
-            >
-              ← Back
-            </button>
-            <span className="text-xl font-bold text-green-600">wbdpedia</span>
-            <span className="text-gray-400">|</span>
-            <h1 className="text-lg font-semibold text-gray-700">Auction</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            {user && (
-              <>
-                <button 
-                  onClick={() => setShowTopUpModal(true)} 
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold"
-                >
-                  Rp {userBalance.toLocaleString('id-ID')}
-                </button>
-                <div className="flex items-center gap-2">
-                  <User className="w-6 h-6 text-gray-600" />
-                  <span className="font-semibold">{user.name}</span>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      <BuyerNavbar onTopUpClick={() => setShowTopUpModal(true)} />
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-6">
