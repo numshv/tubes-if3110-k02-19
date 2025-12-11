@@ -1,16 +1,58 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useToast } from '../../context/ToastContext';
+
+const loadMidtransScript = async (showToast) => {
+  if (window.snap) return true; 
+
+  let clientKey = '';
+  try {
+    const response = await fetch('/api/payment/client-key'); 
+    const data = await response.json();
+
+    if (data.status === 'success' && data.client_key) {
+      clientKey = data.client_key;
+    } else {
+      console.warn('Gagal memuat client key dari backend.');
+      throw new Error("Gagal memuat Midtrans Client Key.");
+    }
+  } catch (error) {
+    console.error('Error fetching Midtrans client key:', error);
+    showToast("Gagal memuat kunci Midtrans. Coba muat ulang halaman.", "error", 5000, "Error Init");
+    return false;
+  }
+
+  // load script Snap
+  return new Promise((resolve) => {
+    const midtransScript = document.createElement('script');
+    midtransScript.src = 'https://app.sandbox.midtrans.com/snap/snap.js'; 
+    midtransScript.setAttribute('data-client-key', clientKey);
+    midtransScript.onload = () => resolve(true);
+    midtransScript.onerror = () => {
+      showToast("Gagal memuat script Midtrans.", "error", 3000, "Error Init");
+      resolve(false);
+    };
+    document.head.appendChild(midtransScript);
+  });
+};
 
 export default function TopUpModal({ show, onClose, onSuccess }) {
   const [amount, setAmount] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { showToast } = useToast();
+  const scriptLoaded = useRef(false);
   
   const presetAmounts = [10000, 50000, 100000, 200000, 500000];
 
   useEffect(() => {
-    if (show) setAmount('');
-  }, [show]);
+    if (show) {
+        setAmount('');
+        if (!scriptLoaded.current) {
+            loadMidtransScript(showToast).then(success => {
+                scriptLoaded.current = success;
+            });
+        }
+    }
+  }, [show, showToast]);
 
   const handlePresetClick = (val) => {
     setAmount(val.toString());
@@ -20,27 +62,59 @@ export default function TopUpModal({ show, onClose, onSuccess }) {
     e.preventDefault();
     if (!amount || parseInt(amount) <= 0) return;
 
+    if (!scriptLoaded.current || !window.snap) {
+        showToast("Midtrans belum siap. Harap tunggu sebentar atau muat ulang halaman.", "warning");
+        return;
+    }
+
     setIsLoading(true);
     try {
-      const formData = new FormData();
-      formData.append('amount', amount);
-
-      const response = await fetch('/balance/topup', {
+      // Panggil backend to get the Snap Token
+      const response = await fetch('/api/payment/create-topup', { 
         method: 'POST',
-        body: formData
+        body: JSON.stringify({ amount: parseInt(amount) }), 
+        headers: {
+            'Content-Type': 'application/json'
+        }
       });
+      
+      const data = await response.json();
 
-      if (response.ok) {
-        showToast('Top up berhasil!', 'success');
-        if (onSuccess) onSuccess(); 
-        onClose();
+      if (response.ok && data.snap_token) {
+        
+        // use token untuk menampilkan Midtrans Snap Modal
+        window.snap.pay(data.snap_token, {
+          onSuccess: function (result) {
+            console.log("Payment success trigger from Snap", result);
+            showToast("Top up berhasil! Saldo Anda akan segera diperbarui.", "success", 3000, "Pembayaran Berhasil");
+            setIsLoading(false);
+            if (onSuccess) onSuccess(); 
+            onClose();
+          },
+          onPending: function (result) {
+            console.log("Payment pending trigger from Snap", result);
+            showToast("Silakan selesaikan pembayaran Anda di jendela Midtrans.", "warning", 5000, "Pembayaran Pending");
+            setIsLoading(false);
+            onClose();
+          },
+          onError: function (result) {
+            console.log("Payment error trigger from Snap", result);
+            showToast("Pembayaran gagal. Silakan coba lagi.", "error", 3000, "Pembayaran Gagal");
+            setIsLoading(false);
+          },
+          onClose: function () {
+            console.log("User closed the popup");
+            showToast("Anda menutup popup sebelum menyelesaikan pembayaran.", "warning", 3000, "Pembayaran Dibatalkan");
+            setIsLoading(false);
+          }
+        });
+
       } else {
-        showToast('Gagal melakukan top up', 'error');
+        throw new Error(data.message || 'Gagal mendapatkan token pembayaran dari server.');
       }
     } catch (error) {
       console.error(error);
-      showToast('Terjadi kesalahan koneksi', 'error');
-    } finally {
+      showToast(error.message || 'Terjadi kesalahan saat memproses top up.', 'error');
       setIsLoading(false);
     }
   };

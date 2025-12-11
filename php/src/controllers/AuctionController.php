@@ -59,7 +59,8 @@ class AuctionController {
             }
             $this->db->beginTransaction();
 
-            $localTz = new DateTimeZone('Asia/Jakarta'); 
+            $userTimezone = $_SESSION['timezone'] ?? 'Asia/Jakarta';
+            $localTz = new DateTimeZone($userTimezone); 
             $utcTz = new DateTimeZone('UTC');
 
             // waktu Saat Ini di Server (UTC)
