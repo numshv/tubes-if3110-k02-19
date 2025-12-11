@@ -18,8 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentProductId = null;
 
   // Global Auction Status
-  const hasActiveAuction = window.hasActiveAuction || false;
-  const auctionActiveProductId = window.auctionActiveProductId || null;
+  let hasActiveAuction = window.hasActiveAuction || false;
+  let auctionActiveProductId = window.auctionActiveProductId || null;
 
   // DOM Elements
   const searchInput = document.getElementById("search-input");
@@ -48,6 +48,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const cancelAuctionBtn = document.getElementById('cancel-auction-btn');
   const auctionError = document.getElementById('auction-error');
 
+  let pollingInterval = null;
+
   init();
 
   function init() {
@@ -64,7 +66,69 @@ document.addEventListener("DOMContentLoaded", () => {
     cancelDeleteBtn.addEventListener("click", closeDeleteModal);
     deleteModalOverlay.addEventListener("click", closeDeleteModal);
     confirmDeleteBtn.addEventListener("click", handleDelete);
+    startAuctionStatusPolling();
   }
+
+  function startAuctionStatusPolling() {
+    checkAuctionStatus();
+    pollingInterval = setInterval(() => {
+        checkAuctionStatus();
+    }, 5000); 
+  }
+
+  async function checkAuctionStatus() {
+    try {
+        const response = await fetch('/auction/status');
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            const previousHasActive = hasActiveAuction;
+            const previousActiveProductId = auctionActiveProductId;
+            
+            // Update global state
+            window.hasActiveAuction = data.has_active_auction;
+            window.auctionActiveProductId = data.active_auction ? data.active_auction.product_id : null;
+            window.activeAuctionId = data.active_auction ? data.active_auction.auction_id : null;
+            
+            // Jika status berubah (dari ada auction ke tidak ada, atau sebaliknya)
+            if (previousHasActive !== hasActiveAuction || 
+                previousActiveProductId !== auctionActiveProductId) {
+                
+                console.log('Auction status changed, re-rendering products...');
+                
+                // Rerender products untuk update tombol
+                renderProducts();
+                
+                if (!hasActiveAuction && previousHasActive) {
+                    showToast('Lelang telah berakhir. Anda dapat membuat lelang baru.', 'info');
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error checking auction status:', error);
+    }
+  }
+
+  window.addEventListener('beforeunload', () => {
+      if (pollingInterval) {
+          clearInterval(pollingInterval);
+      }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        // Tab tidak aktif, stop polling
+        if (pollingInterval) {
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+    } else {
+        // Tab aktif kembali, restart polling
+        if (!pollingInterval) {
+            startAuctionStatusPolling();
+        }
+    }
+});
 
   function debounce(func, wait) {
     let timeout;

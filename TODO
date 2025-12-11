@@ -5,7 +5,6 @@ BLM DIBIKIN/DICEK:
 - see more auction
 
 EDGE CASES NEED TO BE HANDLED:
-- kalau ada perubahan lelang langsung self updated di product management seller
 - bersihin comment dan logging
 - abis topup fe gk otomatis keupdate
 - notif lelang berhasil dihentikan muncul 2 kali

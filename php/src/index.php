@@ -169,6 +169,15 @@ switch($path) {
     }
     break;
 
+  case 'auction/status':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $auctionController->checkAuctionStatus();
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+
   case 'login':
     if (isLoggedIn()) {
       header('Location: /');

@@ -489,5 +489,42 @@ class AuctionController {
             ]);
         }
     }
+
+    public function checkAuctionStatus() {
+        header('Content-Type: application/json');
+
+        if (!isLoggedIn() || $_SESSION['user_role'] !== 'SELLER') {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
+            exit;
+        }
+
+        try {
+            $storeId = $_SESSION['store_id'];
+            
+            // Cek apakah ada auction aktif/scheduled
+            $hasActive = $this->auctionModel->hasActiveAuction($storeId);
+            
+            // Ambil detail auction aktif jika ada
+            $activeAuction = null;
+            if ($hasActive) {
+                $activeAuction = $this->auctionModel->getActiveAuctionDetails($storeId);
+            }
+
+            echo json_encode([
+                'status' => 'success',
+                'has_active_auction' => $hasActive,
+                'active_auction' => $activeAuction
+            ]);
+
+        } catch (Exception $e) {
+            error_log('Error checking auction status: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan server'
+            ]);
+        }
+    }
 }
 ?>
