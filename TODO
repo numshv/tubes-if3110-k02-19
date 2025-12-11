@@ -1,5 +1,5 @@
 BLM DIBIKIN/DICEK:
-- logika kalau udah selesai dan ada yang menang (udah kebuat order but blm fully cek apakah konsisten datanya etc etc)
+- logika kalau udah selesai dan ada yang menang (harusnya udh aman but not entirely sure yet)
 - konsistensi balance dan stok produk throughout auction (harusnya udh aman but not entirely sure yet)
 - end time somehow udh gk fucked up but not entirely sure yet
 
@@ -7,7 +7,6 @@ EDGE CASES NEED TO BE HANDLED:
 - kalau ada perubahan lelang langsung self updated di product management seller
 - navbar di react
 - fleksibel timezone. for now langsung ditambel pake asumsi jakarta
-- kalau blm login ya gk bisa ke page auction related  
 - bersihin comment dan logging
 - abis topup fe gk otomatis keupdate
 - notif lelang berhasil dihentikan muncul 2 kali
