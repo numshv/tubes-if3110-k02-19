@@ -1,4 +1,4 @@
-# Milestone 1 Tugas Besar IF3110 Pengembangan Aplikasi Web
+# Milestone 1 & 2 Tugas Besar IF3110 Pengembangan Aplikasi Web
 > Kelompok 19 K2
 
 <br/>
@@ -6,9 +6,18 @@
 ## Deskripsi Program
 **Nimonspedia** adalah aplikasi web e-commerce sederhana yang memungkinkan para *buyer* dan *seller* untuk melakukan transaksi jual-beli di dunia Nimons. Aplikasi ini dibuat menggunakan HTML, CSS, dan JavaScript murni di sisi *client*, serta PHP murni di sisi *server*. Data disimpan menggunakan basis data relasional (in this case, kami menggunakan PostgreSQL). 
 
+Client-side (M1 pages): HTML, CSS, JavaScript
+
+Server-side: PHP murni
+
+Database: PostgreSQL
+
+
+Pada Milestone 2, arsitektur aplikasi diperluas dengan React untuk halaman Chat, Auction, Admin Dashboard, Node.js backend untuk WebSocket, JWT Admin, dan Push Notifications, Nginx sebagai reverse proxy dan static file server namun untuk fitur pada milestone 1 tetap menggunakan stack utama pada milestone 1:
+
 <br/>
 
-## Daftar Requirement
+## Daftar Requirement M1
 
 | No | Requirement | Keterangan |
 |----|--------------|------------|
@@ -24,6 +33,25 @@
 | 10 | **Responsivitas** | Minimal untuk ukuran 1280×768 dan 400×800. |
 | 11 | **Docker** | Aplikasi dapat dijalankan penuh menggunakan Docker Compose. |
 | 12 | **Bonus** | Yang dikerjakan adalah responsive penuh, UI/UX seperti Tokopedia, Data Export, dan skor Google Lighthouse tinggi. |
+<br/>
+
+## Daftar Requirement M2
+
+| No | Requirement                        | Keterangan                                                                                                          |
+| -- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1  | **React SPA**                      | Wajib digunakan untuk halaman Auction List, Auction Detail, Chat, Admin Login, dan Admin Dashboard.                 |
+| 2  | **Node.js Backend**                | Menangani WebSocket, JWT Admin Auth, Push Notifications, Auction Logic, dan API terkait admin.                      |
+| 3  | **WebSocket**                      | Real-time untuk Auction dan Chat. Autentikasi menggunakan PHP session cookie.                                       |
+| 4  | **JWT Admin Authentication**       | Admin login menggunakan JWT yang disimpan di localStorage.                                                          |
+| 5  | **Nginx Reverse Proxy**            | Meneruskan request ke PHP atau Node.js serta menjadi static server untuk React build.                               |
+| 6  | **Push Notifications**             | Menggunakan Service Worker & Web Push API untuk notifikasi chat, auction, dan order.                                |
+| 7  | **Feature Flags System**           | Mendukung global flags dan user-specific flags (auction, chat, checkout).                                           |
+| 8  | **Update Halaman M1**              | Product Detail (Start Chat, Pergi ke Lelang), Product Management (Jadikan Lelang), Profile (Pengaturan Notifikasi). |
+| 9  | **Error & State Handling (React)** | Loading state, error state, toast, connection indicator, optimistic UI.                                             |
+| 10 | **Responsivitas Chat**             | Halaman Chat wajib responsif minimal untuk 1280×768 dan 400×800.                                                    |
+| 11 | **Pagination M2**                  | Bebas bentuk (server/infinite/cursor). Minimal 1 wajib cursor-based.                                                |
+| 13 | **Docker (Extended)**              | Seluruh service M2 (nginx, php, node, db) wajib berjalan via Docker Compose.                                        |
+
 <br/>
 
 ## Getting Started
@@ -60,6 +88,11 @@ Lalu aplikasi akan berjalan di `http://localhost:8000`
 | Product Management | ![Product Management](./images/sellerproduct.png) |
 | Order Management   | ![Order Management](./images/sellerorder.png)     |
 | Edit/Add Product   | ![Edit Add Product](./images/editproduct.png)     |
+| Auction List   | ![Edit Add Product](./images/auctionlist.png)     |
+| Auction Detail  | ![Edit Add Product](./images/auctiondetail.png)     |
+| Chat  | ![Edit Add Product](./images/chat.png)     |
+| Admin Dashboard  | ![Edit Add Product](./images/admindashboard.png)     |
+| Admin Login  | ![Edit Add Product](./images/adminlogin.png)     |
 
 <br/>
 
@@ -80,6 +113,11 @@ Lalu aplikasi akan berjalan di `http://localhost:8000`
 | Add Product  | ![Add Product Page](./images/b-AddProduct.png)      | -    | -              |
 | Edit Product  | ![Edit Product Page](./images/b-EditProduct.png)      | -     | -      |
 | Order Management  | ![Order Management Page](./images/b-SellerOrders.png)      |    -   | -            |
+| Auction List  | ![Order Management Page](./images/b-AuctionList.png)      |    -   | -            |
+| Auction Detail  | ![Order Management Page](./images/b-AuctionDetail.png)      |    -   | -            |
+| Chat  | ![Order Management Page](./images/b-Chat.png)      |    -   | -            |
+| Admin Dashboard  | ![Order Management Page](./images/b-AdminDashboard.png)      |    -   | -            |
+| Admin Login  | ![Order Management Page](./images/b-AdminLogin.png)      |    -   | -            |
 
 <br/>
 
