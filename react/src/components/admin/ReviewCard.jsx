@@ -146,12 +146,12 @@ export default function ReviewCard({ review, onHide, onRespond }) {
             {review.is_hidden ? (
               <>
                 <Eye className="w-3.5 h-3.5" />
-                Show
+                Tampilkan
               </>
             ) : (
               <>
                 <EyeOff className="w-3.5 h-3.5" />
-                Hide
+                Sembunyikan
               </>
             )}
           </button>
@@ -160,7 +160,7 @@ export default function ReviewCard({ review, onHide, onRespond }) {
         {!review.admin_reply && (
           <div className="mt-3 pt-3 border-t border-gray-200">
             <label className="block text-xs font-medium text-gray-700 mb-1.5">
-              Reply as Admin
+              Balas sebagai Admin
             </label>
             <textarea
               value={responseText}
@@ -190,7 +190,7 @@ export default function ReviewCard({ review, onHide, onRespond }) {
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  Send Reply
+                  Kirim Balasan
                 </>
               )}
             </button>

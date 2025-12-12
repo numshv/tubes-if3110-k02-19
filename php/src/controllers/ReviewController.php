@@ -1,12 +1,15 @@
 <?php
 require_once __DIR__ . '/../model/Review.php';
+require_once __DIR__ . '/../model/Product.php';
 require_once __DIR__ . '/../includes/utils.php';
 
 class ReviewController {
     private $reviewModel;
+    private $productModel;
 
     public function __construct() {
         $this->reviewModel = new Review();
+        $this->productModel = new Product();
     }
 
     public function getReviews() {
@@ -115,6 +118,100 @@ class ReviewController {
                 throw new Exception('Gagal menyimpan review.');
             }
 
+        } catch (Exception $e) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
+
+    // seller methods
+    public function getProductReviews() {
+        header('Content-Type: application/json');
+        
+        if (!isLoggedIn() || $_SESSION['user_role'] !== 'SELLER') {
+            http_response_code(401);
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
+            exit;
+        }
+
+        try {
+            $productId = $_GET['product_id'] ?? null;
+            $page = max(1, intval($_GET['page'] ?? 1));
+            $limit = 10;
+
+            if (!$productId) {
+                throw new Exception('Product ID required');
+            }
+
+            $product = $this->productModel->getProductById($productId);
+            if (!$product || $product['store_id'] != $_SESSION['store_id']) {
+                throw new Exception('Produk tidak ditemukan atau bukan milik Anda');
+            }
+
+            $reviews = $this->reviewModel->getByProductIdForSeller($productId, $page, $limit);
+            $totalReviews = $this->reviewModel->countByProductId($productId);
+            $totalPages = ceil($totalReviews / $limit);
+
+            foreach ($reviews as &$review) {
+                $review['images'] = json_decode($review['images'] ?? '[]');
+                $review['created_at_formatted'] = date('d M Y, H:i', strtotime($review['created_at']));
+                if ($review['seller_reply_at']) {
+                    $review['seller_reply_at_formatted'] = date('d M Y, H:i', strtotime($review['seller_reply_at']));
+                }
+                if ($review['admin_reply_at']) {
+                    $review['admin_reply_at_formatted'] = date('d M Y, H:i', strtotime($review['admin_reply_at']));
+                }
+            }
+
+            echo json_encode([
+                'status' => 'success',
+                'data' => [
+                    'reviews' => $reviews,
+                    'pagination' => [
+                        'current_page' => $page,
+                        'total_pages' => $totalPages,
+                        'total_reviews' => $totalReviews
+                    ]
+                ]
+            ]);
+        } catch (Exception $e) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
+
+    public function replyToReview() {
+        header('Content-Type: application/json');
+
+        if (!isLoggedIn() || $_SESSION['user_role'] !== 'SELLER') {
+            http_response_code(401);
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
+            exit;
+        }
+
+        try {
+            $reviewId = $_POST['review_id'] ?? null;
+            $replyText = trim($_POST['reply_text'] ?? '');
+
+            if (!$reviewId) {
+                throw new Exception('Review ID required');
+            }
+
+            if (strlen($replyText) < 10) {
+                throw new Exception('Balasan harus minimal 10 karakter');
+            }
+
+            if (strlen($replyText) > 500) {
+                throw new Exception('Balasan maksimal 500 karakter');
+            }
+
+            $result = $this->reviewModel->addSellerReply($reviewId, $replyText, $_SESSION['store_id']);
+            
+            if ($result['success']) {
+                echo json_encode(['status' => 'success', 'message' => $result['message']]);
+            } else {
+                throw new Exception($result['message']);
+            }
         } catch (Exception $e) {
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);

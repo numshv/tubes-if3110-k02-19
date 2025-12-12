@@ -215,6 +215,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const actionButtons = document.createElement("div");
     actionButtons.className = "action-buttons";
 
+    const reviewBtn = document.createElement("a");
+    reviewBtn.href = `/products/reviews/${product.product_id}`;
+    reviewBtn.className = "btn-icon btn-review";
+    reviewBtn.innerHTML = `Review`;
+    reviewBtn.title = "Lihat Review";
+
     const editBtn = document.createElement("a");
     editBtn.href = `/products/edit/${product.product_id}`;
     editBtn.className = "btn-icon btn-edit";
@@ -225,6 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
     deleteBtn.textContent = "Hapus";
     deleteBtn.onclick = () => openDeleteModal(product);
 
+    actionButtons.appendChild(reviewBtn);
     actionButtons.appendChild(editBtn);
     actionButtons.appendChild(deleteBtn);
     tdActions.appendChild(actionButtons);

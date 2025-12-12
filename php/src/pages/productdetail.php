@@ -78,18 +78,6 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
                 <button class="expand-toggle" data-target="product-description-content">Lihat Selengkapnya</button>
             </section>
 
-            <hr class="section-divider">
-            <section class="product-reviews" id="reviews-section">
-                <h2>Ulasan Pembeli</h2>
-                
-                <div id="review-stats-container" class="review-stats">
-                    </div>
-
-                <div id="reviews-list" class="reviews-list">
-                    </div>
-                
-                <button id="load-more-reviews" class="button button-outline" style="display: none;">Muat Lebih Banyak</button>
-            </section>    
             <hr class="section-divider"> 
             <section class="store-info">
                  <a href="/store/<?php echo htmlspecialchars($productData['store_id']); ?>" class="store-profile-link">
@@ -128,6 +116,19 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
                  </div>
                  <button class="expand-toggle" data-target="store-description-content">Lihat Selengkapnya</button>
             </section>
+
+            <hr class="section-divider">
+            <section class="product-reviews" id="reviews-section">
+                <h2>Ulasan Pembeli</h2>
+                
+                <div id="review-stats-container" class="review-stats">
+                </div>
+
+                <div id="reviews-list" class="reviews-list">
+                </div>
+                
+                <button id="load-more-reviews" class="button button-outline" style="display: none;">Muat Lebih Banyak</button>
+            </section>    
 
         </main>
 

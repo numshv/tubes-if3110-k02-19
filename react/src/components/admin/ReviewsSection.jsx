@@ -83,11 +83,11 @@ export default function ReviewsSection() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <MessageSquare className="w-6 h-6 text-nimons-green" />
-          <h2 className="text-xl font-bold text-gray-900">Pantau Review</h2>
+          <h2 className="text-xl font-bold text-gray-900">Pantau Ulasan</h2>
         </div>
         {totalReviews > 0 && (
           <span className="px-3 py-1 bg-nimons-green/10 text-nimons-green text-sm font-medium rounded-full">
-            {totalReviews} Review
+            {totalReviews} Ulasan
           </span>
         )}
       </div>
@@ -99,7 +99,7 @@ export default function ReviewsSection() {
       ) : reviews.length === 0 ? (
         <div className="text-center py-12">
           <MessageSquare className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500">Belum ada review</p>
+          <p className="text-gray-500">Belum ada ulasan</p>
         </div>
       ) : (
         <>
@@ -122,7 +122,7 @@ export default function ReviewsSection() {
                 className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
-                Previous
+                Prev
               </button>
 
               <span className="text-sm text-gray-600">

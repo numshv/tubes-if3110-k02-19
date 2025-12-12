@@ -498,21 +498,8 @@ class ProductController {
         }
     }
 
-    private function getProductCategory($productId) {
-        try {
-            $stmt = $this->db->prepare("
-                SELECT c.category_id, c.name 
-                FROM category c
-                JOIN category_item ci ON c.category_id = ci.category_id
-                WHERE ci.product_id = ?
-                LIMIT 1
-            ");
-            $stmt->execute([$productId]);
-            return $stmt->fetch(PDO::FETCH_ASSOC);
-        } catch (Exception $e) {
-            error_log('Error fetching product category: ' . $e->getMessage());
-            return null;
-        }
+    public function getProductById($productId) {
+        return $this->productModel->getProductById($productId);
     }
 
     private function getProductCategories($productId) {

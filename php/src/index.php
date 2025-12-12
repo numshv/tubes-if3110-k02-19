@@ -47,7 +47,7 @@ switch($path) {
   case '':
     if (isLoggedIn() && $_SESSION['user_role'] === 'SELLER') {
         header('Location: /dashboard');
-        exit;
+        break;
     }
     require __DIR__ . '/pages/home.php';
     break;
@@ -334,7 +334,20 @@ switch($path) {
         http_response_code(405);
     }
     break;
-  default:
+
+  case 'api/seller/reviews':
+    $reviewController->getProductReviews();
+    break;
+
+  case 'api/seller/reviews/reply':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $reviewController->replyToReview();
+    } else {
+        http_response_code(405);
+    }
+    break;
+
+  default:    
     if (preg_match('#^/product/(\d+)$#', $request_uri, $matches)) {
         $productId = $matches[1];
         // If seller, redirect to edit page instead of product detail
@@ -343,6 +356,18 @@ switch($path) {
             exit;
         }
         $productController->show($productId);
+    } elseif (preg_match('#^/products/reviews/(\d+)$#', $request_uri, $matches)) {
+        $productId = $matches[1];
+        if (!isLoggedIn() || $_SESSION['user_role'] !== 'SELLER') {
+            redirectToError(403, 'Akses ditolak');
+            exit;
+        }
+        $product = $productController->getProductById($productId);
+        if (!$product || $product['store_id'] != $_SESSION['store_id']) {
+            redirectToError(404, 'Produk tidak ditemukan');
+            exit;
+        }
+        require __DIR__ . '/pages/seller/product_reviews.php';
     } elseif (preg_match('#^/products/delete/(\d+)$#', $request_uri, $matches)) {
         $productId = $matches[1];
         $productController->delete($productId);
