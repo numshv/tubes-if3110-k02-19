@@ -146,10 +146,21 @@ class AuctionService {
 
   // Reset timer 15 detik
   resetAuctionTimer(auctionId, latestBid) {
-    // Clear existing timer
+    // Clear existing timers
     if (this.auctionTimeouts.has(auctionId)) {
       clearTimeout(this.auctionTimeouts.get(auctionId));
     }
+    // Also clear any ending soon notification timer
+    const endingSoonKey = `${auctionId}_ending_soon`;
+    if (this.auctionTimeouts.has(endingSoonKey)) {
+      clearTimeout(this.auctionTimeouts.get(endingSoonKey));
+    }
+
+    // Set timer for ending soon notification (10 seconds = 5 seconds before auction ends)
+    const endingSoonTimer = setTimeout(async () => {
+      await this.sendAuctionEndingSoonNotification(auctionId);
+    }, 10000);
+    this.auctionTimeouts.set(endingSoonKey, endingSoonTimer);
 
     // Set new timer (15 detik)
     const timer = setTimeout(async () => {
@@ -348,6 +359,42 @@ class AuctionService {
         data: { auctionId, url: `/app/order-history` },
         tag: `auction-win-${auctionId}`,
     }, 'auction');
+  }
+
+  async sendAuctionEndingSoonNotification(auctionId) {
+    try {
+      // Get all bidders for this auction
+      const biddersRes = await pool.query(
+        `SELECT DISTINCT ab.bidder_id 
+         FROM auction_bids ab 
+         WHERE ab.auction_id = $1`,
+        [auctionId]
+      );
+
+      // Get auction details for the notification
+      const auctionRes = await pool.query(
+        `SELECT p.product_name 
+         FROM auctions a 
+         JOIN product p ON a.product_id = p.product_id 
+         WHERE a.auction_id = $1`,
+        [auctionId]
+      );
+      const productName = auctionRes.rows[0]?.product_name || 'Auction';
+
+      // Send notification to all bidders
+      for (const bidder of biddersRes.rows) {
+        pushService.sendToUser(bidder.bidder_id, {
+          type: 'auction',
+          title: 'Lelang Akan Segera Berakhir!',
+          body: `Lelang "${productName}" akan berakhir dalam 5 detik. Segera lakukan bid jika ingin menang!`,
+          data: { auctionId, url: `/app/auction/${auctionId}` },
+          tag: `auction-ending-${auctionId}`,
+        }, 'auction');
+      }
+      console.log(`Sent ending soon notification for auction ${auctionId} to ${biddersRes.rows.length} bidders`);
+    } catch (error) {
+      console.error(`Error sending ending soon notification for auction ${auctionId}:`, error);
+    }
   }
 
   setIo(io) {

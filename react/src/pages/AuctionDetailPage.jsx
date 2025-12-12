@@ -442,18 +442,18 @@ export default function AuctionDetailPage() {
         ...updatedAuctionData 
       }));
       
-      showToast("Penawaran baru masuk!", "info");
+      // Toast dihapus - push notification sudah handle outbid notification
     };
     
     const handleAuctionEnded = (finalAuctionData) => {
       setAuction(prev => ({ ...prev, ...finalAuctionData, status: 'ended' }));
-      showToast("Lelang telah berakhir!", "success");
+      // Toast dihapus - push notification sudah handle win notification
     };
 
     const handleAuctionCancelled = (data) => {
       console.log('Auction cancelled:', data);
       setAuction(prev => ({ ...prev, status: 'cancelled' }));
-      showToast("Lelang telah dibatalkan", "info");
+      // Toast dihapus - tidak perlu manual notification
     };
 
     const handleBalanceUpdateSuccess = () => {
