@@ -22,6 +22,10 @@ export default {
           "green-light": "#E8F5E9",
         },
       },
+      fontFamily: {
+        nunito: ['Nunito Sans', 'sans-serif'],
+        jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+      },
     },
   },
   plugins: [],

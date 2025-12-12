@@ -386,8 +386,8 @@ export default function ChatPage() {
     <div className="h-screen flex flex-col bg-gray-100">
       <header className="bg-white shadow-sm border-b px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <a href="/" className="text-xl font-bold text-nimons-green">
-            Nimonspedia
+          <a href="/" className="text-xl font-bold text-nimons-green font-jakarta tracking-wider">
+            wbdpedia
           </a>
           <span className="text-gray-400">|</span>
           <h1 className="text-lg font-semibold text-gray-700">Chat</h1>
