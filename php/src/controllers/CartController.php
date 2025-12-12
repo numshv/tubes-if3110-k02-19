@@ -18,6 +18,17 @@ class CartController {
             return;
         }
         
+        $featureAccess = checkFeatureAccess('checkout_enabled');
+        if (!$featureAccess['enabled']) {
+            $_SESSION['feature_disabled'] = [
+                'feature' => 'checkout',
+                'reason' => $featureAccess['reason'] ?: 'Fitur checkout sedang tidak tersedia',
+                'is_global' => $featureAccess['is_global']
+            ];
+            header('Location: /feature-disabled');
+            exit;
+        }
+        
         $userId = $_SESSION['user_id'];
         $cartItems = $this->cartModel->getCartItemsByUserId($userId); 
         
@@ -86,6 +97,23 @@ class CartController {
         if (!isLoggedIn() || ($_SESSION['user_role'] ?? '') !== 'BUYER') {
              $this->redirect('/login', 'Login sebagai Buyer untuk menambah keranjang.', 'error');
              return;
+        }
+        
+        $featureAccess = checkFeatureAccess('checkout_enabled');
+        $isAjax = isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false;
+        
+        if (!$featureAccess['enabled']) {
+            if ($isAjax) {
+                $this->jsonResponse(403, 'error', $featureAccess['reason'] ?: 'Fitur checkout sedang tidak tersedia');
+            } else {
+                $_SESSION['feature_disabled'] = [
+                    'feature' => 'checkout',
+                    'reason' => $featureAccess['reason'] ?: 'Fitur checkout sedang tidak tersedia',
+                    'is_global' => $featureAccess['is_global']
+                ];
+                header('Location: /feature-disabled');
+            }
+            exit;
         }
 
         $productId = $_POST['product_id'] ?? null;

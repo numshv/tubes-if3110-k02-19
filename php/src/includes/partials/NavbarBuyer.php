@@ -9,6 +9,8 @@ $balance = 0;
 $unreadChatCount = 0;
 $userName = htmlspecialchars($_SESSION['user_name'] ?? 'User');
 $userImage = "";
+$checkoutFeature = checkFeatureAccess('checkout_enabled');
+$isCheckoutEnabled = $checkoutFeature['enabled'];
 
 if ($currentUserId){
     $cartCount = $user->getCartItemCount($currentUserId);
@@ -60,6 +62,7 @@ if ($currentUserId){
                 </span>
             </div>
 
+            <?php if ($isCheckoutEnabled): ?>
             <div class="cart-section">
                 <a href="/cart" class="navbar-cart-link">
                     <img alt="keranjang" src="/public/assets/icons/cart.svg" alt="Keranjang" class="navbar-cart-icon">
@@ -75,6 +78,7 @@ if ($currentUserId){
                     ?>
                 </span>
             </div>
+            <?php endif; ?>
 
             
             <button type="button" class="button button-balance" id="top-up-button">

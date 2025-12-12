@@ -40,7 +40,6 @@ unset($_SESSION['feature_disabled']);
       
     <div class="button-group">
       <a href="/" class="btn btn-primary">Kembali ke Beranda</a>
-      <button onclick="window.location.reload()" class="btn btn-secondary">Coba Lagi</button>
     </div>
   </div>
 </body>
