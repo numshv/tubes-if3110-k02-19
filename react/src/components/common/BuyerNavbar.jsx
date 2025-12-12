@@ -10,7 +10,6 @@ const useCartCount = () => {
   const fetchCartCount = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
-      // Asumsi ada API endpoint untuk mengambil jumlah keranjang
       const response = await fetch('/api/cart/count', {
         headers: { 'Accept': 'application/json' }
       });

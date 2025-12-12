@@ -25,6 +25,17 @@ class CheckoutController {
             redirectToError(401, 'Silakan login sebagai Buyer untuk melakukan checkout');
         }
 
+        $featureAccess = checkFeatureAccess('checkout_enabled');
+        if (!$featureAccess['enabled']) {
+            $_SESSION['feature_disabled'] = [
+                'feature' => 'checkout',
+                'reason' => $featureAccess['reason'] ?: 'Fitur checkout sedang tidak tersedia',
+                'is_global' => $featureAccess['is_global']
+            ];
+            header('Location: /feature-disabled');
+            exit;
+        }
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/cart', 'Pilih item dari keranjang Anda.', 'error');
             return;

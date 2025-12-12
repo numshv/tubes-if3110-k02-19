@@ -5,15 +5,15 @@ export default function FeatureFlagsModal({ user, onClose, onSave }) {
   const [flags, setFlags] = useState({
     auction_enabled: {
       is_enabled: user.feature_flags?.find(f => f.feature_name === "auction_enabled")?.is_enabled ?? true,
-      reason: "",
+      reason: user.feature_flags?.find(f => f.feature_name === "auction_enabled")?.reason || "",
     },
     chat_enabled: {
       is_enabled: user.feature_flags?.find(f => f.feature_name === "chat_enabled")?.is_enabled ?? true,
-      reason: "",
+      reason: user.feature_flags?.find(f => f.feature_name === "chat_enabled")?.reason || "",
     },
     checkout_enabled: {
       is_enabled: user.feature_flags?.find(f => f.feature_name === "checkout_enabled")?.is_enabled ?? true,
-      reason: "",
+      reason: user.feature_flags?.find(f => f.feature_name === "checkout_enabled")?.reason || "",
     },
   });
 

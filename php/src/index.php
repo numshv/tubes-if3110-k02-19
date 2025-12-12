@@ -221,6 +221,10 @@ switch($path) {
   case 'checkout/process':
     $CheckoutController->process();
     break;
+
+  case 'feature-disabled':
+    require __DIR__ . '/pages/feature_disabled.php';
+    break;
    
   case 'auth/login':
     $authController->login();

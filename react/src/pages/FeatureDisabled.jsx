@@ -1,4 +1,4 @@
-import { useLocation, Link } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 export default function FeatureDisabled() {
   const location = useLocation();
@@ -42,12 +42,12 @@ export default function FeatureDisabled() {
         )}
 
         <div className="flex flex-col gap-3">
-          <Link
-            to="/"
+          <button
+            onClick={() => window.location.href = '/'}
             className="w-full py-2 px-4 bg-nimons-green text-white rounded-lg hover:bg-nimons-green-dark transition-colors"
           >
             Kembali ke Beranda
-          </Link>
+          </button>
           <button
             onClick={() => window.location.reload()}
             className="w-full py-2 px-4 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
