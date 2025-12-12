@@ -177,6 +177,13 @@ switch($path) {
         echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
     }
     break;
+  
+  case (preg_match('#^auction/(\d+)/bids$#', $path, $matches) ? true : false):
+    $auctionId = $matches[1];
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $auctionController->getBids($auctionId);
+    }
+    break;
 
   case 'login':
     if (isLoggedIn()) {

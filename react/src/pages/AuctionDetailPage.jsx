@@ -260,7 +260,6 @@ export default function AuctionDetailPage() {
   const [bidHistory, setBidHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
-  const [showAllBids, setShowAllBids] = useState(false);
 
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [isDescriptionOverflow, setIsDescriptionOverflow] = useState(false);
@@ -274,6 +273,10 @@ export default function AuctionDetailPage() {
   const [showTopUpModal, setShowTopUpModal] = useState(false);
 
   const [timeRemaining, setTimeRemaining] = useState(null);
+
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMoreBids, setHasMoreBids] = useState(true);
+
 
   const isFinished = auction?.status === 'ended' || auction?.status === 'cancelled';
   const isSeller = user?.role === 'SELLER';
@@ -506,7 +509,22 @@ export default function AuctionDetailPage() {
 
   if (!auction) return null;
 
-  const displayedBids = showAllBids ? bidHistory : bidHistory.slice(0, 10);
+  const loadMoreBids = async () => {
+    setLoadingMore(true);
+    try {
+      const response = await fetch(`/auction/${auctionId}/bids?offset=${bidHistory.length}&limit=10`);
+      const data = await response.json();
+      
+      if (data.status === 'success') {
+        setBidHistory(prev => [...prev, ...data.bids]);
+        setHasMoreBids(data.has_more);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingMore(false);
+    }
+};
 
   const handleCancelClick = () => setShowCancelModal(true);
   const handleStopClick = () => setShowStopModal(true);
@@ -693,7 +711,7 @@ export default function AuctionDetailPage() {
                       </tr>
                     </thead>
                     <tbody className='text-[14px] text-[#6F7071] font-semibold'>
-                      {displayedBids.map((bid, index) => (
+                      {bidHistory.map((bid, index) => (
                         <tr
                           key={index}
                           className={`border-b border-gray-200 ${
@@ -715,13 +733,14 @@ export default function AuctionDetailPage() {
                   </table>
                 </div>
                 
-                {!showAllBids && bidHistory.length > 10 && (
+                {hasMoreBids && bidHistory.length >= 10 &&  (
                   <div className="text-center mt-4">
                     <button
-                      onClick={() => setShowAllBids(true)}
+                      onClick={loadMoreBids}
+                      disabled={loadingMore}
                       className="text-[#00AA5B] hover:underline font-semibold"
                     >
-                      Load More
+                      {loadingMore ? 'Loading...' : 'Load More'}
                     </button>
                   </div>
                 )}

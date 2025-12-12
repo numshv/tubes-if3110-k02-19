@@ -526,5 +526,44 @@ class AuctionController {
             ]);
         }
     }
+
+    public function getBids($auctionId) {
+        header('Content-Type: application/json');
+
+        try {
+            $offset = isset($_GET['offset']) ? (int)$_GET['offset'] : 0;
+            $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+
+            $bidSql = "SELECT 
+                            ab.bid_id,
+                            ab.bid_amount,
+                            ab.bid_time,
+                            ab.bidder_id,
+                            u.name as user_name
+                    FROM auction_bids ab
+                    JOIN users u ON ab.bidder_id = u.user_id
+                    WHERE ab.auction_id = :auction_id
+                    ORDER BY ab.bid_time DESC
+                    LIMIT :limit OFFSET :offset";
+            
+            $stmt = $this->db->prepare($bidSql);
+            $stmt->bindValue(':auction_id', $auctionId, PDO::PARAM_INT);
+            $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+            $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+            $stmt->execute();
+            
+            $bids = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            echo json_encode([
+                'status' => 'success',
+                'bids' => $bids,
+                'has_more' => count($bids) === $limit
+            ]);
+
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
 }
 ?>
