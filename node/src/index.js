@@ -8,11 +8,14 @@ require("dotenv").config();
 const pool = require("./config/database");
 const { verifySocketSession } = require("./middleware/auth");
 const ChatSocketHandler = require("./socket/chatHandler");
+const AuctionSocketHandler = require("./socket/auctionSocketHandler");
+const AuctionService = require("./services/auctionService");
 
 const chatRoutes = require("./routes/chat");
 const pushRoutes = require("./routes/push");
 const adminRoutes = require("./routes/admin");
 const adminActionRoutes = require("./routes/adminAction");
+const auctionRoutes = require("./routes/auction");
 
 const app = express();
 const server = http.createServer(app);
@@ -52,16 +55,22 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/push", pushRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin-action", adminActionRoutes);
+app.use("/api/auction", auctionRoutes);
 
 io.use(verifySocketSession);
 
 const chatHandler = new ChatSocketHandler(io);
 chatHandler.initialize();
 
+const auctionHandler = new AuctionSocketHandler(io);
+auctionHandler.initialize();
+
 app.use((err, req, res, next) => {
   console.error("Error:", err);
   res.status(500).json({ error: "Internal server error" });
 });
+
+AuctionService.startScheduledMonitor();
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {

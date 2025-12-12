@@ -23,7 +23,7 @@ class SessionController {
             $userId = $_SESSION['user_id'];
             
             $stmt = $this->pdo->prepare(
-                "SELECT u.user_id, u.email, u.name, u.role, s.store_id 
+                "SELECT u.user_id, u.email, u.name, u.role, u.balance, s.store_id 
                  FROM users u 
                  LEFT JOIN store s ON u.user_id = s.user_id 
                  WHERE u.user_id = ?"
@@ -48,6 +48,7 @@ class SessionController {
                     'email' => $user['email'],
                     'name' => $user['name'],
                     'role' => $user['role'],
+                    'balance' => (float)$user['balance'],
                     'storeId' => $user['store_id'] ? (int)$user['store_id'] : null
                 ]
             ]);

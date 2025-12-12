@@ -10,6 +10,8 @@ define('BASE_URL', 'http://localhost:8000');
 define('UPLOAD_PATH', __DIR__ . '/public/uploads/');
 define('MAX_FILE_SIZE', 100 * 1024 * 1024); 
 
+define('NODE_API_URL', 'http://node:3000');
+
 function getDatabase() {
   static $pdo = null;
   

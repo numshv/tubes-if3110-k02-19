@@ -19,11 +19,16 @@ require_once __DIR__ . '/controllers/ChatController.php';
 require_once __DIR__ . '/controllers/SessionController.php';
 require_once __DIR__ . '/controllers/PaymentController.php';
 require_once __DIR__ . '/controllers/ReviewController.php';
+require_once __DIR__ . '/controllers/AuctionController.php';
 
 $request = $_SERVER['REQUEST_URI'];
 $request = parse_url($request, PHP_URL_PATH);
 
 $path = trim($request,'/');
+
+file_put_contents('debug.log', date('Y-m-d H:i:s') . " - Path: '$path'" . PHP_EOL, FILE_APPEND);
+file_put_contents('debug.log', "Request URI: " . $_SERVER['REQUEST_URI'] . PHP_EOL, FILE_APPEND);
+file_put_contents('debug.log', "Method: " . $_SERVER['REQUEST_METHOD'] . PHP_EOL . PHP_EOL, FILE_APPEND);
 
 $productController = new ProductController();
 $userController = new UserController();
@@ -37,6 +42,7 @@ $chatController = new ChatController();
 $sessionController = new SessionController();
 $paymentController = new PaymentController();
 $reviewController = new ReviewController();
+$auctionController = new AuctionController();
 
 if (isset($_SESSION['checkout_data']) && !in_array($path, ['checkout', 'checkout/process']) && 
     strpos($path, 'api/') !== 0) {
@@ -118,7 +124,67 @@ switch($path) {
     header('Location: /app/chat');
     exit;
     break;
-    
+        
+  case 'auction':
+    if (!isLoggedIn()){
+      header('Location: /login');
+      exit;
+    }
+    header('Location: /app/auction');
+    exit;
+    break; 
+  
+  case 'auction/create':
+    $auctionController->create();
+    break;
+  
+  case (preg_match('#^auction/(\d+)$#', $path, $matches) ? true : false):
+    $auctionId = $matches[1];
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $auctionController->getDetail($auctionId);
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+  
+  case 'auction/cancel': 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+      $auctionController->cancel();
+    }
+    break;
+
+  case 'auction/stop': 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+      $auctionController->stop();
+    }
+    break;
+  
+  case 'auction/list':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+      $auctionController->getList();
+    } else {
+      http_response_code(405);
+      echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+
+  case 'auction/status':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $auctionController->checkAuctionStatus();
+    } else {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method Not Allowed']);
+    }
+    break;
+  
+  case (preg_match('#^auction/(\d+)/bids$#', $path, $matches) ? true : false):
+    $auctionId = $matches[1];
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $auctionController->getBids($auctionId);
+    }
+    break;
+
   case 'login':
     if (isLoggedIn()) {
       header('Location: /');
@@ -137,6 +203,16 @@ switch($path) {
   case 'cart':
     $cartController->index();
     break; 
+  
+  case 'api/cart/count':
+    header('Content-Type: application/json');
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $cartController->getCartItemCountApi();
+    } else {
+        http_response_code(405);
+        echo json_encode(['error' => 'Method not allowed']);
+    }
+    break;
     
   case 'checkout':
     $CheckoutController->index();
