@@ -273,6 +273,7 @@ export default function AuctionDetailPage() {
   const [showTopUpModal, setShowTopUpModal] = useState(false);
 
   const [timeRemaining, setTimeRemaining] = useState(null);
+  const fiveSecondsToastShown = useRef(false); 
 
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMoreBids, setHasMoreBids] = useState(true);
@@ -377,6 +378,13 @@ export default function AuctionDetailPage() {
         const remaining = calculateTimeRemaining();
         setTimeRemaining(remaining);
         
+        if (remaining === 5 && !fiveSecondsToastShown.current && auction.status === 'active') {
+            showToast("PERINGATAN! Lelang akan berakhir dalam 5 detik!", "warning");
+            fiveSecondsToastShown.current = true; 
+        } else if (remaining > 5) {
+             fiveSecondsToastShown.current = false;
+        }
+
         // if countdown habis, stop interval
         if (remaining <= 0) {
           clearInterval(interval);
@@ -442,12 +450,19 @@ export default function AuctionDetailPage() {
         ...updatedAuctionData 
       }));
       
-      showToast("Penawaran baru masuk!", "info");
+      showToast("Penawaran baru masuk!", "info"); 
     };
     
     const handleAuctionEnded = (finalAuctionData) => {
       setAuction(prev => ({ ...prev, ...finalAuctionData, status: 'ended' }));
-      showToast("Lelang telah berakhir!", "success");
+      
+      if (finalAuctionData.winner_id && parseInt(finalAuctionData.winner_id) === parseInt(user?.userId)) {
+        showToast("SELAMAT! Anda Memenangkan Lelang!", "success");
+      } else {
+        showToast("Lelang telah berakhir!", "success");
+      }
+      
+      fiveSecondsToastShown.current = false;
     };
 
     const handleAuctionCancelled = (data) => {
@@ -481,7 +496,7 @@ export default function AuctionDetailPage() {
       socket.off('auction:bid_history');
       socket.off('auction:error');
     };
-  }, [socket, auctionId, showToast, checkSession]);
+  }, [socket, auctionId, showToast, checkSession, user?.userId]); 
 
   // Description overflow
   useEffect(() => {
