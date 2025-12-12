@@ -127,6 +127,6 @@ Pembagian dilakukan secara per page. Setiap orang mengerjakan client side sekali
 
 | NIM      | Nama         | Tugas                                                     |
 | -------- | ------------ | --------------------------------------------------------- |
-| 13523058 | Noumisyifa Nabila Nareswari   | Product Detail, Store Detail, Cart, Checkout, Components (seperti Navbar, Toast, Topup, etc.)                       |
-| 13523112 | Aria Judhistira   | Baseline web, Auth (Login and Register Page), Product Discovery, Order History, Profile                        |
-| 13523118 | Farrel Athalla Putra | Seluruh bagian seller                                 |
+| 13523058 | Noumisyifa Nabila Nareswari   | Product Detail, Store Detail, Cart, Checkout, Components (seperti Navbar, Toast, Topup, etc.), auction                       |
+| 13523112 | Aria Judhistira   | Baseline web, Auth (Login and Register Page), Product Discovery, Order History, Profile, admin, review                        |
+| 13523118 | Farrel Athalla Putra | Seluruh bagian seller, chat, payment, review                                 |
