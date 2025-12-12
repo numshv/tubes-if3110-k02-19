@@ -96,7 +96,7 @@ const checkFeatureAccess = (featureName) => {
       if (globalResult.rows.length > 0 && !globalResult.rows[0].is_enabled) {
         return res.status(403).json({
           error: "Feature disabled",
-          reason: "Fitur sedang dalam maintenance",
+          reason: globalResult.rows[0].reason || "Fitur sedang dalam maintenance",
           isGlobal: true,
         });
       }
@@ -143,7 +143,7 @@ const checkSocketFeatureAccess = async (userId, featureName) => {
     if (globalResult.rows.length > 0 && !globalResult.rows[0].is_enabled) {
       return {
         allowed: false,
-        reason: "Fitur sedang dalam maintenance",
+        reason: globalResult.rows[0].reason || "Fitur sedang dalam maintenance",
         isGlobal: true,
       };
     }

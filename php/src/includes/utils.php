@@ -54,6 +54,45 @@ function isLoggedIn() {
   return isset($_SESSION['user_id']);
 }
 
+function checkFeatureAccess($featureName) {
+  $db = getDatabase();
+  $userId = $_SESSION['user_id'] ?? null;
+
+  $stmt = $db->prepare(
+    "SELECT is_enabled, reason FROM user_feature_access 
+     WHERE user_id IS NULL AND feature_name = ?"
+  );
+  $stmt->execute([$featureName]);
+  $globalFlag = $stmt->fetch(PDO::FETCH_ASSOC);
+  
+  if ($globalFlag) {
+    return [
+      'enabled' => $globalFlag['is_enabled'],
+      'reason' => $globalFlag['reason'],
+      'is_global' => true
+    ];
+  }
+  
+  if ($userId) {
+    $stmt = $db->prepare(
+      "SELECT is_enabled, reason FROM user_feature_access 
+       WHERE user_id = ? AND feature_name = ?"
+    );
+    $stmt->execute([$userId, $featureName]);
+    $userFlag = $stmt->fetch(PDO::FETCH_ASSOC);
+    
+    if ($userFlag) {
+      return [
+        'enabled' => $userFlag['is_enabled'],
+        'reason' => $userFlag['reason'],
+        'is_global' => false
+      ];
+    }
+  }
+  
+  return ['enabled' => true, 'reason' => null, 'is_global' => false];
+}
+
 function syncSessionToDatabase() {
     if (!isLoggedIn()) {
         return false;

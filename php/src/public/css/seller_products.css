@@ -333,6 +333,15 @@ body {
   height: 14px;
 }
 
+.btn-review {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.btn-review:hover {
+  background-color: #bbdefb;
+}
+
 .btn-edit {
   color: #1976d2;
 }

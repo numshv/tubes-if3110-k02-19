@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
 
 export default function AdminLogin() {
@@ -118,7 +118,7 @@ export default function AdminLogin() {
       <div className="flex flex-col justify-center items-center w-1/2 h-screen">
         <div className="flex flex-col justify-center items-center p-8 px-16 shadow-xl rounded-lg bg-white">
           <div className="flex justify-center items-center mb-8">
-            <h1 className="text-4xl font-bold tracking-wider text-[#42B549] m-0 font-jakarta">
+            <h1 className="text-4xl font-bold tracking-wider text-nimons-green m-0 font-jakarta">
               wbdpedia
             </h1>
           </div>
@@ -228,6 +228,10 @@ export default function AdminLogin() {
             <a
               href="/login"
               className="text-[#42B549] hover:text-green-700 font-semibold text-sm"
+              onClick={(e) => {
+                e.preventDefault();
+                window.location.href = "/login";
+              }}
             >
               ← Kembali ke halaman login pengguna
             </a>

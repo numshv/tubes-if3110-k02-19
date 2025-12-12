@@ -158,7 +158,7 @@ class ChatController {
             if ($global && !$global['is_enabled']) {
                 echo json_encode([
                     'enabled' => false,
-                    'reason' => 'Fitur sedang dalam maintenance',
+                    'reason' => $global['reason'] ?? "Fitur sedang dinonaktifkan",
                     'isGlobal' => true
                 ]);
                 return;

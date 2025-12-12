@@ -6,7 +6,9 @@ $isLoggedIn = isLoggedIn();
 $availableStock = (int)($productData['stock'] ?? 0);
 $currentCartQuantity = (int)($productData['current_cart_quantity'] ?? 0);
 $maxAddableQuantity = $availableStock - $currentCartQuantity;
-$isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
+$checkoutFeature = checkFeatureAccess('checkout_enabled');
+$isCheckoutEnabled = $checkoutFeature['enabled'];
+$isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0) || !$isCheckoutEnabled;
 
 ?>
 <!DOCTYPE html>
@@ -78,18 +80,6 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
                 <button class="expand-toggle" data-target="product-description-content">Lihat Selengkapnya</button>
             </section>
 
-            <hr class="section-divider">
-            <section class="product-reviews" id="reviews-section">
-                <h2>Ulasan Pembeli</h2>
-                
-                <div id="review-stats-container" class="review-stats">
-                    </div>
-
-                <div id="reviews-list" class="reviews-list">
-                    </div>
-                
-                <button id="load-more-reviews" class="button button-outline" style="display: none;">Muat Lebih Banyak</button>
-            </section>    
             <hr class="section-divider"> 
             <section class="store-info">
                  <a href="/store/<?php echo htmlspecialchars($productData['store_id']); ?>" class="store-profile-link">
@@ -128,6 +118,19 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
                  </div>
                  <button class="expand-toggle" data-target="store-description-content">Lihat Selengkapnya</button>
             </section>
+
+            <hr class="section-divider">
+            <section class="product-reviews" id="reviews-section">
+                <h2>Ulasan Pembeli</h2>
+                
+                <div id="review-stats-container" class="review-stats">
+                </div>
+
+                <div id="reviews-list" class="reviews-list">
+                </div>
+                
+                <button id="load-more-reviews" class="button button-outline" style="display: none;">Muat Lebih Banyak</button>
+            </section>    
 
         </main>
 
@@ -172,7 +175,8 @@ $isAddToCartDisabled = ($availableStock <= 0) || ($maxAddableQuantity <= 0);
 
                 <button type="submit" 
                         class="button button-solid add-to-cart-box <?php echo !$isLoggedIn ? 'requires-login' : ''; ?>"
-                        <?php echo $isAddToCartDisabled ? 'disabled' : ''; ?>>
+                        <?php echo $isAddToCartDisabled ? 'disabled' : ''; ?>
+                        <?php if (!$isCheckoutEnabled): ?>title="Fitur checkout sedang tidak tersedia"<?php endif; ?>>
                     + Keranjang
                 </button>
 

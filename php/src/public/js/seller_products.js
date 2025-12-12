@@ -303,6 +303,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const actionButtons = document.createElement("div");
     actionButtons.className = "action-buttons";
 
+    const reviewBtn = document.createElement("a");
+    reviewBtn.href = `/products/reviews/${product.product_id}`;
+    reviewBtn.className = "btn-icon btn-review";
+    reviewBtn.innerHTML = `Review`;
+    reviewBtn.title = "Lihat Review";
+
     const editBtn = document.createElement("a");
     editBtn.href = `/products/edit/${product.product_id}`;
     editBtn.className = "btn-icon btn-edit";
@@ -334,6 +340,28 @@ document.addEventListener("DOMContentLoaded", () => {
         actionButtons.appendChild(auctionBtn);
     } 
 
+    if (isThisProductAuctioned) {
+        const viewBtn = document.createElement("a");
+        const auctionId = window.activeAuctionId; 
+        viewBtn.href = auctionId ? `/app/auction/${auctionId}` : `/app/auction`;
+        viewBtn.className = "btn btn-sm btn-info btn-view-auction";
+        viewBtn.textContent = "Lihat Lelang";
+        viewBtn.target = "_blank"; 
+        actionButtons.appendChild(viewBtn);
+
+    } else if (canStartAuction) {
+        // Tampilkan Tombol Jadikan Lelang
+        const auctionBtn = document.createElement("button");
+        auctionBtn.className = "btn btn-sm btn-outline-success btn-auction";
+        auctionBtn.textContent = "Jadikan Lelang";
+        auctionBtn.dataset.id = product.product_id;
+        auctionBtn.dataset.name = product.product_name;
+        auctionBtn.dataset.stock = product.stock;
+        auctionBtn.dataset.price = product.price;
+        actionButtons.appendChild(auctionBtn);
+    } 
+
+    actionButtons.appendChild(reviewBtn);
     actionButtons.appendChild(editBtn);
     actionButtons.appendChild(deleteBtn);
     tdActions.appendChild(actionButtons);

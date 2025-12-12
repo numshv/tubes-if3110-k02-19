@@ -6,6 +6,7 @@ import SearchBar from "../components/admin/SearchBar";
 import RoleFilter from "../components/admin/RoleFilter";
 import UserTable from "../components/admin/UserTable";
 import GlobalFlagsSection from "../components/admin/GlobalFlagsSection";
+import ReviewsSection from "../components/admin/ReviewsSection";
 import LoadingSpinner from "../components/common/LoadingSpinner";
 
 export default function AdminDashboard() {
@@ -215,6 +216,10 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
+        </div>
+
+        <div className="mt-6">
+          <ReviewsSection />
         </div>
       </main>
     </div>

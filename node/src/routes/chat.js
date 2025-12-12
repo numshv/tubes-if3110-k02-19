@@ -296,7 +296,7 @@ router.get("/feature-status", verifySession, async (req, res) => {
     if (globalResult.rows.length > 0 && !globalResult.rows[0].is_enabled) {
       return res.json({
         enabled: false,
-        reason: "Fitur sedang dalam maintenance",
+        reason: globalResult.rows[0].reason || "Fitur sedang dinonaktifkan",
         isGlobal: true,
       });
     }

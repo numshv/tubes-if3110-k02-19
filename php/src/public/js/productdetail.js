@@ -170,6 +170,32 @@ function renderReviews(reviews) {
       imagesHtml += "</div>";
     }
 
+    let sellerReplyHtml = "";
+    if (review.seller_reply && review.seller_reply.trim() !== "") {
+      sellerReplyHtml = `
+        <div class="review-reply seller-reply">
+          <div class="reply-header">
+            <span class="reply-badge seller-badge">Balasan Penjual</span>
+            <span class="reply-date">${review.seller_reply_at_formatted || ""}</span>
+          </div>
+          <p class="reply-text">${review.seller_reply}</p>
+        </div>
+      `;
+    }
+
+    let adminReplyHtml = "";
+    if (review.admin_reply && review.admin_reply.trim() !== "") {
+      adminReplyHtml = `
+        <div class="review-reply admin-reply">
+          <div class="reply-header">
+            <span class="reply-badge admin-badge">Balasan Admin</span>
+            <span class="reply-date">${review.admin_reply_at_formatted || ""}</span>
+          </div>
+          <p class="reply-text">${review.admin_reply}</p>
+        </div>
+      `;
+    }
+
     const item = document.createElement("div");
     item.className = "review-item";
     item.innerHTML = `
@@ -180,6 +206,8 @@ function renderReviews(reviews) {
             <div class="review-stars">${stars}</div>
             <p class="review-text">${review.review_text}</p>
             ${imagesHtml}
+            ${sellerReplyHtml}
+            ${adminReplyHtml}
         `;
     list.appendChild(item);
   });

@@ -71,6 +71,20 @@ export function useAdminApi() {
     getGlobalFlags: () => get("/api/admin-action/global-flags"),
     
     updateGlobalFlags: (flags) => post("/api/admin-action/global-flags", { flags }),
+
+    // reviews
+    getReviews: (page = 1, limit = 4) => {
+      const params = new URLSearchParams();
+      params.append("page", page);
+      params.append("limit", limit);
+      return get(`/api/admin-action/reviews?${params.toString()}`);
+    },
+
+    getReviewDetail: (reviewId) => get(`/api/admin-action/reviews/${reviewId}`),
+
+    hideReview: (reviewId, isHidden) => post(`/api/admin-action/reviews/${reviewId}/hide`, { isHidden }),
+
+    respondToReview: (reviewId, responseText) => post(`/api/admin-action/reviews/${reviewId}/respond`, { responseText }),
   };
 
   return { get, post, fetchApi, ...adminActions };

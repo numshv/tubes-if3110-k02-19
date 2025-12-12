@@ -557,6 +557,62 @@ body {
   border: 1px solid #eee;
 }
 
+.review-reply {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f8f9fa;
+}
+
+.review-reply.seller-reply {
+  background: #ECF8ED;
+  border-left-color: #42b549;
+}
+
+.review-reply.admin-reply {
+  background: #e8f4fd;
+  border-left-color: #2196f3;
+}
+
+.reply-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.reply-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.reply-badge.seller-badge {
+  background: #42b549;
+  color: white;
+}
+
+.reply-badge.admin-badge {
+  background: #2196f3;
+  color: white;
+}
+
+.reply-date {
+  font-size: 11px;
+  color: #999;
+}
+
+.reply-text {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
 .rating-big {
   display: flex;
   align-items: baseline;
